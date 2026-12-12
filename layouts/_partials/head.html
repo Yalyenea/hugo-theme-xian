@@ -19,6 +19,29 @@
   {{ range .AllTranslations }}
   <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
   {{ end }}
+  {{ if and .IsHome (eq .RelPermalink "/") .Translations }}
+  <script>
+    (() => {
+      if (location.pathname !== "/") return;
+      const language = locale => locale.split("-")[0].toLowerCase();
+      const homes = new Map();
+      for (const link of document.querySelectorAll("link[hreflang]")) {
+        homes.set(language(link.hreflang), new URL(link.href).pathname);
+      }
+      function followLanguage() {
+        const selected = sessionStorage.getItem("xian-language");
+        for (const locale of selected ? [selected] : navigator.languages) {
+          const path = homes.get(language(locale));
+          if (!path) continue;
+          if (path !== location.pathname) location.replace(path + location.search + location.hash);
+          return;
+        }
+      }
+      followLanguage();
+      window.addEventListener("languagechange", followLanguage);
+    })();
+  </script>
+  {{ end }}
   {{ partial "seo" . }}
 
   {{- if .IsHome -}}

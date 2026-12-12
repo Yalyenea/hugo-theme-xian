@@ -25,6 +25,9 @@
     }
   });
   document.querySelector('#theme-toggle').onclick = window.toggleTheme;
+  document.querySelector('.lang-switch-btn')?.addEventListener('click', event => {
+    sessionStorage.setItem('xian-language', event.currentTarget.hreflang);
+  });
   const mode = document.getElementById('list-mode');
   if (mode) {
     const root = document.documentElement;

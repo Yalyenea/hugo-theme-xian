@@ -132,7 +132,7 @@
         const langBtn = document.querySelector('.lang-switch-btn');
         if (langBtn) {
           event.preventDefault();
-          window.location.href = langBtn.href;
+          langBtn.click();
         }
         return;
       }
