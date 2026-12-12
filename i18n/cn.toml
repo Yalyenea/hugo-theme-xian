@@ -1,0 +1,164 @@
+[backHome]
+other = "返回首页"
+
+[codeCopied]
+other = "已复制"
+
+[codeCopy]
+other = "复制"
+
+[codePlainText]
+other = "文本"
+
+[langSwitchLabel]
+other = "切换语言"
+
+[navRss]
+other = "RSS"
+
+[navSearch]
+other = "搜索"
+
+[notFound]
+other = "页面不存在。"
+
+[postNavigation]
+other = "文章导航"
+
+[shortcutBottom]
+other = "跳到底部"
+
+[shortcutClose]
+other = "关闭提示"
+
+[shortcutComments]
+other = "跳到评论区"
+
+[shortcutContent]
+other = "跳到正文"
+
+[shortcutHalfPageDown]
+other = "向下半屏"
+
+[shortcutHalfPageUp]
+other = "向上半屏"
+
+[shortcutLang]
+other = "切换语言"
+
+[shortcutNext]
+other = "下一篇"
+
+[shortcutPrev]
+other = "上一篇"
+
+[shortcutScrollDown]
+other = "向下滚动"
+
+[shortcutScrollUp]
+other = "向上滚动"
+
+[shortcutSearch]
+other = "搜索"
+
+[shortcutSubtitle]
+other = "Vim 风格阅读导航"
+
+[shortcutTheme]
+other = "切换主题"
+
+[shortcutTitle]
+other = "快捷键"
+
+[shortcutToggle]
+other = "打开或关闭提示"
+
+[shortcutTop]
+other = "跳到顶部"
+
+[siteNavigation]
+other = "站点导航"
+
+[themeSwitchToDark]
+other = "切换到深色模式"
+
+[themeSwitchToLight]
+other = "切换到浅色模式"
+
+[themeToggleLabel]
+other = "切换主题"
+
+[tocTitle]
+other = "目录"
+
+[skip]
+other = "跳至正文"
+
+[feeds]
+other = "订阅"
+
+[all]
+other = "全部"
+
+[links]
+other = "链接"
+
+[menu]
+other = "菜单"
+
+[about]
+other = "关于"
+
+[viewAll]
+other = "全部往期"
+
+[allPosts]
+other = "全部文章"
+
+[compact]
+other = "紧凑"
+
+[summaries]
+other = "摘要"
+
+[empty]
+other = "暂无公开文章"
+
+[continue]
+other = "继续阅读"
+
+[copySection]
+other = "复制章节链接"
+
+[input]
+other = "搜索全站"
+
+[close]
+other = "关闭"
+
+[loading]
+other = "正在搜索…"
+
+[noResults]
+other = "没有匹配的结果"
+
+[error]
+other = "搜索失败，请重试"
+
+[more]
+other = "显示更多"
+
+[top]
+other = "回到顶部"
+
+[clearSearch]
+other = "清空搜索"
+
+[cancel]
+other = "取消"
+
+[searchScope]
+other = "搜索范围"
+
+[searchLinks]
+other = "搜索链接"

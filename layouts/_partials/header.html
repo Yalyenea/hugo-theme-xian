@@ -1,0 +1,48 @@
+{{ $home := .Site.Home.RelPermalink }}
+{{ $alternate := index hugo.Sites 0 }}
+{{ range hugo.Sites }}{{ if ne .Language.Lang $.Site.Language.Lang }}{{ $alternate = . }}{{ end }}{{ end }}
+{{ $switch := $alternate.Home.RelPermalink }}
+{{ with .Translations }}{{ $switch = (index . 0).RelPermalink }}{{ end }}
+<header class="mast" id="mast">
+  <div class="wrap mast-string" aria-hidden="true">
+    <svg viewBox="0 0 104 16" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M0 8H9C21 8 24 5 31 5S44 14 52 14 65 2 73 2 85 8 95 8H104"/>
+      <path d="M9 8C24 8 27 10 35 10S46 4 53 4 65 12 73 12 85 8 95 8"/>
+    </svg>
+  </div>
+  <div class="wrap nav-row">
+    <a class="brand" href="{{ $home }}">{{ .Site.Title }}<span>.</span></a>
+    <nav id="sections" aria-label="{{ i18n "siteNavigation" }}">
+      {{ range slice "/posts" "/weekly" "/projects" "/about" }}
+        {{ with $.Site.GetPage . }}
+        <a href="{{ .RelPermalink }}" {{ if or (eq . $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ if eq .TranslationKey "about" }}{{ i18n "about" }}{{ else }}{{ .Title }}{{ end }}</a>
+        {{ end }}
+      {{ end }}
+      <div class="mobile-only">{{ partial "feeds.html" . }}</div>
+    </nav>
+    <div class="tools">
+      <a href="{{ $home }}search/" id="open-search" aria-label="{{ i18n "navSearch" }}" title="{{ i18n "navSearch" }} (⌘K)">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      </a>
+      <details id="feeds" class="rss">
+        <summary aria-label="{{ i18n "feeds" }} RSS" title="RSS">
+          <svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="1" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>
+        </summary>
+        <div>{{ partial "feeds.html" . }}</div>
+      </details>
+      <button id="theme-toggle" aria-label="{{ i18n "themeToggleLabel" }}">
+        <svg viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      {{ if hugo.IsMultilingual }}<a class="lang-switch-btn" href="{{ $switch }}" hreflang="{{ $alternate.Language.Locale }}" aria-label="{{ i18n "langSwitchLabel" }}">{{ if eq .Language.Lang "cn" }}EN{{ else }}中{{ end }}</a>{{ end }}
+      <button class="mobile-only" id="menu" aria-expanded="false" aria-controls="sections" aria-label="{{ i18n "menu" }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g fill="currentColor" stroke="none">
+            <circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/>
+            <circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>

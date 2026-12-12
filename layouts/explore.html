@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{ $en := eq .Site.Language.Lang "en" }}
+<section id="discovery" class="discovery wrap" data-mode="map" data-index="{{ "weekly-links.json" | relURL }}" data-language="{{ .Site.Language.Lang }}" aria-labelledby="discovery-title" data-pagefind-ignore>
+  <h1 id="discovery-title" class="sr-only">{{ if $en }}Explore Weekly{{ else }}发现 Weekly{{ end }}</h1>
+  <nav class="discovery-nav" aria-label="{{ if $en }}Explore{{ else }}发现{{ end }}">
+    <div class="discovery-views" role="group" aria-label="{{ if $en }}View{{ else }}查看方式{{ end }}">
+      <button type="button" data-view="map" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="13" cy="18" r="2.5"/><path d="m7.5 6 8-.7M6 8l6 8m2-1 3-8"/></svg>
+        {{ if $en }}Map{{ else }}地图{{ end }}</button>
+      <button type="button" data-view="cloud" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h8m4 0h6M6 12h12M3 18h5m4 0h9"/></svg>
+        {{ if $en }}Words{{ else }}词云{{ end }}</button>
+      <button type="button" data-view="list" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.6M3 12h.6M3 19h.6"/></svg>
+        {{ if $en }}List{{ else }}列表{{ end }}</button>
+      <button id="group-toggle" type="button" aria-pressed="false" aria-controls="link-map" aria-label="{{ if $en }}Group links by topic{{ else }}按分类分组{{ end }}" disabled>{{ if $en }}Group{{ else }}分组{{ end }}</button>
+    </div>
+    <span id="visible-count" aria-live="polite"></span>
+    {{ partial "search-field.html" (dict "id" "link-search" "hint" (i18n "searchLinks") "label" (i18n "searchLinks") "results" "results") }}
+  </nav>
+  <div class="discovery-surface" aria-busy="true">
+    <div id="topics" class="topics" role="group" aria-label="{{ if $en }}Filter by topic{{ else }}按主题筛选{{ end }}" hidden></div>
+    <div id="map-view" class="discovery-view">
+      <canvas id="link-map" tabindex="0" role="img" aria-label="{{ if $en }}Link map. Drag to pan and scroll to zoom. Arrow keys select a link; Enter opens it. Escape resets the map.{{ else }}链接地图。拖拽平移，滚轮缩放。方向键选择链接，回车打开，Esc 重置地图。{{ end }}"></canvas>
+      <div class="map-total" id="map-total" hidden aria-hidden="true">
+        <strong id="map-count"></strong>
+        <span>{{ if $en }}Weekly links{{ else }}周刊链接{{ end }}</span>
+      </div>
+      <button type="button" id="reset-map" hidden>{{ if $en }}Reset view{{ else }}复位{{ end }}</button>
+      <aside id="link-preview" class="link-preview" aria-live="polite" hidden>
+        <h2><a id="preview-title" target="_blank" rel="noopener noreferrer"></a></h2>
+        <p id="preview-description"></p>
+        <span id="preview-domain"></span>
+      </aside>
+    </div>
+    <div id="cloud-view" class="discovery-view" hidden>
+      <div id="word-cloud" class="word-cloud" aria-label="{{ if $en }}Keywords from Weekly links{{ else }}Weekly 链接关键词{{ end }}"></div>
+    </div>
+    <aside id="results" class="results" tabindex="-1" aria-label="{{ i18n "links" }}" hidden></aside>
+    <p id="discovery-message" class="discovery-message" role="status" hidden></p>
+
+  </div>
+  <noscript><p class="discovery-message"><a href="{{ .Site.Home.RelPermalink }}weekly/">{{ if $en }}Read Weekly{{ else }}阅读 Weekly{{ end }}</a></p></noscript>
+</section>
+{{ end }}

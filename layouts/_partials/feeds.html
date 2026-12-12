@@ -1,0 +1,6 @@
+{{ range slice .Site.Home (.Site.GetPage "/posts") (.Site.GetPage "/weekly") }}
+  {{ with . }}
+  {{ $name := cond .IsHome (i18n "all") .Title }}
+  {{ with .OutputFormats.Get "RSS" }}<a href="{{ .RelPermalink }}">{{ $name }} RSS</a>{{ end }}
+  {{ end }}
+{{ end }}

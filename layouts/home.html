@@ -1,0 +1,44 @@
+{{ define "main" }}
+<div class="wrap">
+  <div class="intro">
+    <div>
+      <h1>{{ .Site.Title }}<span>.</span></h1>
+      <div class="intro-links">
+        {{ with .Site.GetPage "/about" }}<a href="{{ .RelPermalink }}">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+          {{ i18n "about" }}
+        </a>{{ end }}
+        {{ with .Site.GetPage "/projects" }}
+          <a href="{{ .RelPermalink }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></svg>
+            {{ .Title }}
+          </a>
+        {{ end }}
+      </div>
+    </div>
+    {{ partial "orbit.html" . }}
+  </div>
+  {{ $posts := .Site.GetPage "/posts" }}
+  {{ $hasPosts := and $posts $posts.RegularPages }}
+  {{ if $hasPosts }}
+    <section class="latest-posts">
+      <div class="line">
+        <h2>{{ $posts.Title }}</h2>
+        {{ partial "list-mode.html" . }}
+        <a href="{{ $posts.RelPermalink }}">{{ i18n "allPosts" }}</a>
+      </div>
+      {{ partial "entries.html" (first 3 $posts.RegularPages.ByDate.Reverse) }}
+    </section>
+  {{ end }}
+  {{ with .Site.GetPage "/weekly" }}
+    <section class="latest">
+      <div class="line">
+        <h2>{{ .Title }}</h2>
+        {{ if not $hasPosts }}{{ partial "list-mode.html" . }}{{ end }}
+        <a href="{{ .RelPermalink }}">{{ i18n "viewAll" }}</a>
+      </div>
+      {{ partial "entries.html" (first 4 .RegularPages.ByDate.Reverse) }}
+    </section>
+  {{ end }}
+</div>
+{{ end }}

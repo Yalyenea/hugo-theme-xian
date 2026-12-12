@@ -1,0 +1,29 @@
+{{ define "main" }}
+<section class="wrap archive projects">
+  <div class="line"><h1 data-pagefind-meta="title">{{ .Title }}</h1></div>
+  <div data-pagefind-body>
+    {{ range hugo.Data.projects.item }}
+      <article class="project" id="{{ .name | anchorize }}">
+        <div class="project-copy">
+          <h2>
+            <a href="{{ .url }}">
+              {{ with .icon }}<img src="{{ . }}" alt="" width="38" height="38">{{ end }}
+              {{ .name }}
+            </a>
+          </h2>
+          <p>{{ index . $.Language.Lang }}</p>
+          <div class="project-links">
+            <a href="{{ .url }}">{{ (urls.Parse .url).Host }}</a>
+            {{ with .article }}
+              {{ with $.Site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+            {{ end }}
+          </div>
+        </div>
+        {{ with .cover }}
+          <img class="project-cover" src="{{ . }}" alt="" loading="lazy">
+        {{ end }}
+      </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

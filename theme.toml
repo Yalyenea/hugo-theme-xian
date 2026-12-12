@@ -1,0 +1,16 @@
+name = "Orbit"
+description = "A bilingual Hugo theme with a blog, weekly reading archive and selected projects."
+homepage = "https://github.com/Yalyenea/hugo-theme-orbit"
+licenselink = "https://github.com/Yalyenea/hugo-theme-orbit/blob/main/LICENSE.md"
+license = "MIT"
+min_version = "0.171.2"
+tags = ["blog", "weekly", "bilingual", "responsive"]
+
+[author]
+name = "yfff"
+homepage = "https://yfff.me/"
+
+[original]
+name = "YinYang"
+homepage = "https://github.com/joway/hugo-theme-yinyang"
+repo = "https://github.com/joway/hugo-theme-yinyang"

@@ -1,0 +1,33 @@
+.intro {
+  display: flex;
+  position: relative;
+  align-items: center;
+  min-height: clamp(240px, 33vw, 355px);
+}
+.intro h1 { color: var(--link-color); letter-spacing: -.075em; font-size: clamp(4.4rem, 9vw, 7rem); line-height: 1; }
+.intro-links { display: flex; align-items: center; gap: 20px; margin-top: 22px; }
+.intro-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: .97rem;
+  color: var(--text-color);
+}
+.intro-links svg { width: 18px; color: var(--link-color); }
+.intro-links a:hover { color: var(--link-color); text-underline-offset: .35em; }
+.intro .site-orbit { width: min(48%, 452px); position: absolute; right: 0; bottom: auto; opacity: .86; }
+.latest-posts { margin-bottom: 48px; }
+.latest .line, .latest-posts .line { padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+.is-home main { padding-bottom: 48px; }
+@media (max-width: 740px) {
+  .intro .site-orbit { right: -4vw; width: 52vw; }
+}
+@media (max-width: 480px) {
+  .intro { min-height: clamp(192px, 54vw, 236px); }
+  .intro h1 { font-size: 4rem; }
+  .intro-links { gap: 14px; margin-top: 12px; }
+  .intro-links a { font-size: .88rem; gap: 5px; }
+  .intro-links svg { width: 15px; }
+  .intro .site-orbit { width: 48vw; }
+}

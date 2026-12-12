@@ -1,0 +1,96 @@
+@view-transition {
+  navigation: auto;
+}
+
+/* Keep the signal behind the content inside the body's isolated paint layer. */
+.site-orbit {
+  position: fixed;
+  width: clamp(240px, 28vw, 360px);
+  aspect-ratio: 1;
+  right: -28px;
+  bottom: -28px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.4;
+  mask-image: none;
+  view-transition-name: orbit-signal;
+}
+
+.site-orbit svg { display: block; width: 100%; height: 100%; }
+.site-orbit use { stroke-width: 1.6; }
+.site-orbit .echo { stroke-width: 1; opacity: .34; }
+.site-orbit .orbit-highlight {
+  opacity: 0;
+  stroke-width: 2.3;
+  stroke-dasharray: 0.025 0.975;
+}
+
+::view-transition-group(orbit-signal) {
+  animation-duration: 780ms;
+  animation-timing-function: cubic-bezier(0.22, 0.68, 0, 1);
+}
+
+::view-transition-image-pair(orbit-signal) {
+  isolation: isolate;
+}
+
+::view-transition-old(orbit-signal),
+::view-transition-new(orbit-signal) {
+  height: 100%;
+  mix-blend-mode: normal;
+  object-fit: fill;
+  transform-origin: center;
+  animation-duration: 780ms;
+  animation-timing-function: cubic-bezier(0.22, 0.68, 0, 1);
+}
+
+::view-transition-old(orbit-signal) {
+  animation-name: orbit-fold;
+}
+
+::view-transition-new(orbit-signal) {
+  animation-name: orbit-unfold;
+}
+
+/* Returning home reverses the small turn while the browser restores its size. */
+html:has(body.is-home) {
+  --orbit-enter-turn: 14deg;
+  --orbit-exit-turn: -14deg;
+}
+
+@keyframes orbit-fold {
+  from { opacity: 1; transform: rotate(0deg); }
+  to { opacity: 0; transform: rotate(var(--orbit-exit-turn, 14deg)); }
+}
+
+@keyframes orbit-unfold {
+  from { opacity: 0; transform: rotate(var(--orbit-enter-turn, -14deg)); }
+  to { opacity: 1; transform: rotate(0deg); }
+}
+
+::view-transition-group(root) {
+  animation-duration: 180ms;
+}
+
+@media (max-width: 600px) {
+  .site-orbit .echo { display: none; }
+  .site-orbit {
+    width: 180px;
+    right: -14px;
+    bottom: -14px;
+    opacity: 0.2;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@media print {
+  .site-orbit {
+    display: none;
+  }
+}

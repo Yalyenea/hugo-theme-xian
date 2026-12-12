@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{ $post := in .Site.Params.mainSections .Type }}
+{{ $prev := .PrevInSection }}
+{{ $next := .NextInSection }}
+<article id="article" class="post{{ if eq .TranslationKey "about" }} profile{{ end }}"
+  data-copy="{{ i18n "codeCopy" }}" data-copied="{{ i18n "codeCopied" }}"
+  data-plain="{{ i18n "codePlainText" }}" data-section="{{ i18n "copySection" }}"
+  {{ if $post }}
+    data-pagefind-filter="section:{{ .Section }}"
+    {{ with $prev }}data-shortcut-prev="{{ .RelPermalink }}"{{ end }}
+    {{ with $next }}data-shortcut-next="{{ .RelPermalink }}"{{ end }}
+  {{ end }}>
+  <header class="post-header">
+    <h1 class="post-title" data-pagefind-meta="title">{{ .Title }}</h1>
+    {{ if $post }}
+      <time data-pagefind-meta="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    {{ end }}
+    <button hidden id="resume">{{ i18n "continue" }} ↓</button>
+  </header>
+  {{ if findRE "<li>" .TableOfContents }}
+    <aside class="toc" id="toc">
+      <strong>{{ i18n "tocTitle" }}</strong>
+      <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-body">
+        {{ i18n "tocTitle" }}<span class="toc-toggle-icon" aria-hidden="true"></span>
+      </button>
+      <div class="toc-body" id="toc-body">
+        {{ .TableOfContents }}
+        <a href="#main">{{ i18n "top" }} ↑</a>
+      </div>
+    </aside>
+  {{ end }}
+  <div class="post-body">
+    <div class="post-content markdown-body" id="post-content" data-pagefind-body>{{ .Content }}</div>
+    {{ if $post }}
+      {{ if and .Site.Params.showPostNavigation (or $prev $next) }}
+        <nav class="post-nav" aria-label="{{ i18n "postNavigation" }}" data-pagefind-ignore>
+          <div>{{ with $prev }}<a rel="prev" href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}</div>
+          <div>{{ with $next }}<a rel="next" href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</div>
+        </nav>
+      {{ end }}
+      {{ partial "giscus.html" . }}
+    {{ end }}
+  </div>
+</article>
+{{ end }}

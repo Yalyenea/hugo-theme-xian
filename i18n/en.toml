@@ -1,0 +1,164 @@
+[backHome]
+other = "Back to home"
+
+[codeCopied]
+other = "Copied"
+
+[codeCopy]
+other = "Copy"
+
+[codePlainText]
+other = "Text"
+
+[langSwitchLabel]
+other = "Switch language"
+
+[navRss]
+other = "RSS"
+
+[navSearch]
+other = "Search"
+
+[notFound]
+other = "Page not found."
+
+[postNavigation]
+other = "Article navigation"
+
+[shortcutBottom]
+other = "Jump to the bottom"
+
+[shortcutClose]
+other = "Close the help overlay"
+
+[shortcutComments]
+other = "Jump to comments"
+
+[shortcutContent]
+other = "Jump to article content"
+
+[shortcutHalfPageDown]
+other = "Half-page down"
+
+[shortcutHalfPageUp]
+other = "Half-page up"
+
+[shortcutLang]
+other = "Switch language"
+
+[shortcutNext]
+other = "Next post"
+
+[shortcutPrev]
+other = "Previous post"
+
+[shortcutScrollDown]
+other = "Scroll down"
+
+[shortcutScrollUp]
+other = "Scroll up"
+
+[shortcutSearch]
+other = "Search"
+
+[shortcutSubtitle]
+other = "Vim-style reading navigation"
+
+[shortcutTheme]
+other = "Toggle theme"
+
+[shortcutTitle]
+other = "Shortcuts"
+
+[shortcutToggle]
+other = "Open or close the help overlay"
+
+[shortcutTop]
+other = "Jump to the top"
+
+[siteNavigation]
+other = "Site navigation"
+
+[themeSwitchToDark]
+other = "Switch to dark mode"
+
+[themeSwitchToLight]
+other = "Switch to light mode"
+
+[themeToggleLabel]
+other = "Toggle theme"
+
+[tocTitle]
+other = "Contents"
+
+[skip]
+other = "Skip to content"
+
+[feeds]
+other = "Subscribe"
+
+[all]
+other = "All"
+
+[links]
+other = "Links"
+
+[menu]
+other = "Menu"
+
+[about]
+other = "About"
+
+[viewAll]
+other = "All issues"
+
+[allPosts]
+other = "All posts"
+
+[compact]
+other = "Compact"
+
+[summaries]
+other = "Summaries"
+
+[empty]
+other = "No published posts yet"
+
+[continue]
+other = "Resume reading"
+
+[copySection]
+other = "Copy section link"
+
+[input]
+other = "Search the site"
+
+[close]
+other = "Close"
+
+[loading]
+other = "Searching…"
+
+[noResults]
+other = "No matches"
+
+[error]
+other = "Search failed. Please try again."
+
+[more]
+other = "Show more"
+
+[top]
+other = "Back to top"
+
+[clearSearch]
+other = "Clear search"
+
+[cancel]
+other = "Cancel"
+
+[searchScope]
+other = "Search in"
+
+[searchLinks]
+other = "Search links"

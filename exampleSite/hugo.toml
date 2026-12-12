@@ -1,0 +1,69 @@
+baseURL = "https://example.org/"
+title = "Orbit"
+theme = "orbit"
+defaultContentLanguage = "cn"
+defaultContentLanguageInSubdir = false
+hasCJKLanguage = true
+disableKinds = ["taxonomy", "term"]
+
+[params]
+showPostNavigation = true
+mainSections = ["posts", "weekly"]
+publishMarkdown = false
+
+  [params.author]
+  name = "Orbit"
+  homepage = "https://example.org/"
+
+[languages]
+  [languages.cn]
+  contentDir = "content/cn"
+  label = "中文"
+  locale = "zh-CN"
+  weight = 1
+
+  [languages.en]
+  contentDir = "content/en"
+  label = "English"
+  locale = "en-US"
+  weight = 2
+
+[markup]
+  [markup.tableOfContents]
+  startLevel = 2
+  endLevel = 4
+  ordered = false
+
+  [markup.highlight]
+    noClasses = false
+    style = "rose-pine"
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+    unsafe = false
+
+    [markup.goldmark.extensions]
+    table = true
+    taskList = true
+    footnote = true
+    definitionList = true
+
+      [markup.goldmark.extensions.passthrough]
+      enable = true
+
+        [markup.goldmark.extensions.passthrough.delimiters]
+        block = [["\\[", "\\]"], ["$$", "$$"]]
+        inline = [["\\(", "\\)"], ["$", "$"]]
+
+
+[permalinks.section]
+posts = "/blog/"
+
+[permalinks.page]
+posts = "/blog/:slug/"
+weekly = "/weekly/:contentbasename/"
+
+[languages.cn.params]
+description = "关于设计与编程的随笔和每周阅读。"
+
+[languages.en.params]
+description = "Notes and weekly reading on design and programming."

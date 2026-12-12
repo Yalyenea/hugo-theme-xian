@@ -1,0 +1,19 @@
+{{ define "main" }}
+<div class="wrap archive">
+  <div class="line">
+    <h1>{{ .Title }}</h1>
+    {{ if .RegularPages }}{{ partial "list-mode.html" . }}{{ end }}
+    {{ with .GetPage "explore" }}
+      <a class="explore-link" href="{{ .RelPermalink }}">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>
+        {{ .Title }}
+      </a>
+    {{ end }}
+  </div>
+  {{ with .RegularPages.ByDate.Reverse }}
+    {{ partial "entries.html" . }}
+  {{ else }}
+    <p>{{ i18n "empty" }}</p>
+  {{ end }}
+</div>
+{{ end }}

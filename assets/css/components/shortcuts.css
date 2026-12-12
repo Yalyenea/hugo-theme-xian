@@ -1,0 +1,68 @@
+.shortcut-overlay[hidden] {
+    display: none;
+}
+
+.shortcut-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: color-mix(in srgb, var(--bg-color) 70%, transparent);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.shortcut-panel {
+    width: min(420px, 100%);
+    max-height: 90dvh;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-color);
+    padding: 18px 20px;
+    box-sizing: border-box;
+}
+
+.shortcut-title {
+    font-family: var(--font-title);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.shortcut-subtitle {
+    color: var(--secondary-text);
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+}
+
+.shortcut-divider {
+    border-top: 1px solid var(--border-color);
+    margin-bottom: 14px;
+}
+
+.shortcut-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 16px;
+    align-items: baseline;
+}
+
+.shortcut-list > [hidden] {
+    display: none;
+}
+
+.shortcut-key {
+    min-width: 64px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.shortcut-desc {
+    color: var(--secondary-text);
+    font-size: 0.95rem;
+}

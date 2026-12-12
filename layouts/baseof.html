@@ -1,0 +1,18 @@
+{{- if and .Site.Params.publishMarkdown (or .IsPage (eq .Layout "explore")) .File (in (slice "md" "mdown" "markdown") .File.Ext) -}}
+  {{- /* Publish the original source beside the rendered page, including front matter. */ -}}
+  {{- $pagePath := (urls.Parse .RelPermalink).Path -}}
+  {{- $basePath := (urls.Parse .Site.BaseURL).Path -}}
+  {{- $target := printf "%s.md" (strings.TrimSuffix "/" (strings.TrimPrefix $basePath $pagePath)) -}}
+  {{- (resources.FromString $target (os.ReadFile .File.Filename)).Publish -}}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale }}">
+{{ partial "head.html" . }}
+<body class="{{ if .IsHome }}is-home{{ else }}{{ .Layout }}{{ end }}">
+  <a class="skip" href="#main">{{ i18n "skip" }}</a>
+  {{ partial "header.html" . }}
+  {{ if and (not .IsHome) (ne .Layout "explore") }}{{ partial "orbit.html" . }}{{ end }}
+  <main id="main">{{ block "main" . }}{{ end }}</main>
+  {{ partial "scripts.html" . }}
+</body>
+</html>

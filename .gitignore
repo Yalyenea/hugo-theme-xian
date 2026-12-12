@@ -1,0 +1,8 @@
+.DS_Store
+.hugo_build.lock
+.tmp/
+public/
+resources/
+__pycache__/
+exampleSite/static/weekly-links.json
+exampleSite/static/weekly-search.json

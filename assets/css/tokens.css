@@ -1,0 +1,48 @@
+/* global */
+
+:root {
+    --bg-color: #faf4ed;
+    --text-color: #575279;
+    --link-color: #286983;
+    --border-color: #cecacd;
+    --secondary-text: #797593;
+    --code-bg: #fffaf3;
+    --code-text: #575279;
+    --blockquote-color: #797593;
+    --blockquote-border: #cecacd;
+    --orbit-pine: #56949f;
+    --orbit-iris: #907aa9;
+    --orbit-rose: #b4637a;
+    --orbit-gold: #ea9d34;
+    --font-body:
+        "Latin Modern Roman", "LM Roman 10", "STZhongsong", "华文中宋",
+        "Songti SC", serif;
+    --font-title: Georgia, "Songti SC", serif;
+    --wrap: 960px;
+    --mast-height: 76px;
+    --mast-inset: clamp(10px, 1.65vw, 22px);
+    --mast-space: calc(var(--mast-inset) + var(--mast-height));
+    --anchor-offset: calc(var(--mast-height) + 16px);
+    --reading: 720px;
+    --gutter: clamp(18px, 5vw, 64px);
+    --rule: color-mix(in srgb, var(--border-color) 64%, transparent);
+    --font-mono:
+        "Maple Mono NF", "Maple Mono", ui-monospace, SFMono-Regular, Menlo,
+        Consolas, monospace;
+}
+
+[data-theme="dark"] {
+    --bg-color: #232136;
+    --text-color: #e0def4;
+    --link-color: #c4a7e7;
+    --border-color: #56526e;
+    --secondary-text: #908caa;
+    --code-bg: #2a273f;
+    --code-text: #e0def4;
+    --blockquote-color: #908caa;
+    --blockquote-border: #56526e;
+    --orbit-pine: #9ccfd8;
+    --orbit-iris: #c4a7e7;
+    --orbit-rose: #eb6f92;
+    --orbit-gold: #f6c177;
+}

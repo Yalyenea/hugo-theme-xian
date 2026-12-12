@@ -1,0 +1,11 @@
+<section id="search" data-pagefind="{{ "pagefind/pagefind.js" | relURL }}" {{ if .Site.GetPage "/weekly/explore" }}data-links="{{ "weekly-search.json" | relURL }}"{{ end }} data-loading="{{ i18n "loading" }}" data-empty="{{ i18n "noResults" }}" data-error="{{ i18n "error" }}" data-more="{{ i18n "more" }}" data-pagefind-ignore>
+  {{ partial "search-field.html" (dict "id" "site-search" "hint" (i18n "input") "label" (i18n "navSearch") "results" "matches" "popup" (ne .Layout "search")) }}
+  <div class="search-scopes" role="group" aria-label="{{ i18n "searchScope" }}">
+    <button data-scope="all" aria-pressed="true">{{ i18n "all" }}</button>
+    {{ with .Site.GetPage "/posts" }}<button data-scope="posts" aria-pressed="false">{{ .Title }}</button>{{ end }}
+    {{ with .Site.GetPage "/weekly" }}<button data-scope="weekly" aria-pressed="false">{{ .Title }}</button>{{ end }}
+    {{ with .Site.GetPage "/weekly/explore" }}<button data-scope="links" aria-pressed="false">{{ i18n "links" }}</button>{{ end }}
+    <output id="search-status" aria-live="polite"></output>
+  </div>
+  <div id="matches"></div>
+</section>
