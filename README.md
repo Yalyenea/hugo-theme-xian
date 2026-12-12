@@ -1,22 +1,18 @@
 # Xian · 弦
 
-[中文说明](https://github.com/Yalyenea/hugo-theme-xian/blob/main/README.zh-CN.md) · [Example site](https://github.com/Yalyenea/hugo-theme-xian/tree/main/exampleSite) · [MIT](https://github.com/Yalyenea/hugo-theme-xian/blob/main/LICENSE.md)
+[中文说明](README.zh-CN.md) · [Example site](exampleSite/) · [MIT](LICENSE.md)
 
-A minimalist Hugo theme for writing and reading.
+Xian is a Hugo theme for bilingual blogs and weekly reading. Switch between summaries and compact lists, search posts and links with `/`, or explore past issues through a map, word cloud or list. Press `?` for keyboard shortcuts.
 
-Xian (弦) means “string.” A fine line runs through the navigation, and a set of signal curves moves between the home page and the reading view.
-
-![Xian home page with a signal curve, blog posts and a weekly archive](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/screenshot.png)
-
-## Reading views
+![Xian home page with signal curves, blog posts and weekly issues](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/screenshot.png)
 
 | Dark mode | Mobile |
 | --- | --- |
 | ![Weekly archive in dark mode](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/dark.png) | ![Mobile home page](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/mobile.png) |
 
-## Run the example locally
+## Try the example
 
-Use Hugo Extended 0.171.2 or later, Node.js 24 with npm, [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/). The first build downloads the indexer and search dependencies.
+Use Hugo Extended 0.171.2 or later, Node.js 24 with npm, [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/).
 
 ```sh
 git clone https://github.com/Yalyenea/hugo-theme-xian.git
@@ -24,22 +20,22 @@ cd hugo-theme-xian
 just dev
 ```
 
-Open [localhost:1313](http://127.0.0.1:1313/). Use `just dev 1315` for another port. Press `/` to search or `?` to see the keyboard shortcuts. Run the command again after editing content.
+Open [the home page](http://127.0.0.1:1313/). Rerun `just dev` after edits, or use `just dev 1315` for another port.
 
-## Start your own site
+Xian (弦) means “string.” Hover over the curves to pull them gently, or tap to pluck them. Drag horizontally to steer the curves and vertically to change their amplitude. Release to let them spring back. Click the period after the site title for a new pattern.
 
-In an empty directory, run the following commands. The example uses Chinese at the root and English under `/en/`.
+## Start a site
+
+In an empty directory, add the theme as a submodule and copy the example.
 
 ```sh
 git init
 git submodule add https://github.com/Yalyenea/hugo-theme-xian.git themes/xian
-git -C themes/xian checkout v1.1.0
-git add themes/xian
 cp -R themes/xian/exampleSite/content themes/xian/exampleSite/data .
 cp themes/xian/exampleSite/hugo.toml .
 ```
 
-Set `baseURL`, `title`, the author and descriptions in `hugo.toml`. Replace the example content and project data. Build from your site root and serve the result locally.
+Edit `baseURL`, `title`, author and descriptions in `hugo.toml`. Replace the example content and projects, then build from your site root.
 
 ```sh
 uv run themes/xian/scripts/build_weekly_index.py
@@ -48,31 +44,26 @@ npx -y pagefind@1.5.2 --site public
 uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 ```
 
-Deploy the contents of `public/`. Enable submodule checkout in CI. Use `git submodule update --init` when cloning your site.
+Deploy the contents of `public/`. Enable submodule checkout in CI and run `git submodule update --init` after cloning the site.
 
-## Content
+## Content and settings
 
-| Feature | Source | How it works |
-| --- | --- | --- |
-| Blog | `content/{cn,en}/posts/` | Use a dated Markdown file with a title and a short summary. |
-| Weekly | `content/{cn,en}/weekly/1.md` | Match numeric filenames and translation keys across languages. Use Markdown links under topic headings. |
-| Explore | `weekly/explore/_index.md` in each language | The Python indexer reads published issues and writes two JSON files under `static/`. It needs at least one external link. |
-| Projects | `data/projects.toml` | Each item has a name, URL and localized descriptions. Optional fields include `icon`, `cover` and a Hugo page path such as `article = "/posts/rhythm"`. |
-| Search | `search.md` in each language | Pagefind indexes the rendered site. Run it after Hugo. |
-| Feeds | Home, Blog and Weekly | Full-content RSS feeds for each language. |
+The example serves Chinese at `/` and English at `/en/`. Paths below are relative to `content/cn/` or `content/en/`.
 
-For a blog without Weekly, omit the weekly directories and the Python indexing step. Keep the search pages for direct links. Set `math = true` for KaTeX, loaded from jsDelivr. A fenced `pseudo` block enables algorithm rendering and math automatically.
+| Source | What to include |
+| --- | --- |
+| `posts/*.md` | A title, date and short summary. |
+| `weekly/1.md` | Matching issue numbers and `translationKey` values across languages. Group Markdown links under headings. |
+| `weekly/explore/_index.md` | The Python indexer needs at least one published external link. For a blog without Weekly, omit both `weekly/` directories and skip the indexer. |
+| `search.md` | Keep one search page per language. Pagefind indexes the HTML after Hugo builds it. |
 
-Markdown source publication is **off by default**. Setting `params.publishMarkdown = true` makes the full source of rendered pages available alongside the HTML, including front matter. Check your metadata first.
+- **Projects** live in [data/projects.toml](exampleSite/data/projects.toml). Each item has a name, URL and localized descriptions. Add `icon`, `cover` or a Hugo page reference such as `article = "/posts/rhythm"` as needed.
+- **RSS** includes full feeds for Home, Blog and Weekly in each language.
+- **Math** uses KaTeX from jsDelivr when `math = true`. A fenced `pseudo` block enables algorithm and math rendering automatically.
+- **Markdown** publication is off by default. Enabling `params.publishMarkdown` exposes the complete source of articles, including front matter.
 
-Change colors and typography in [tokens.css](https://github.com/Yalyenea/hugo-theme-xian/blob/main/assets/css/tokens.css). Override a theme file by placing a file with the same relative path in your site. The signal artwork is generated by [generate_signal.py](https://github.com/Yalyenea/hugo-theme-xian/blob/main/scripts/generate_signal.py).
+## Customization
 
-## Design and origins
+Override theme files at the same relative paths in your site. [tokens.css](assets/css/tokens.css) defines colors and fonts. [generate_signal.py](scripts/generate_signal.py) draws the static curves and [signal-play.js](assets/js/signal-play.js) animates them on the home page. Keep their curve parameters in sync.
 
-Xian evolved from [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff), a fork of [YinYang](https://github.com/joway/hugo-theme-yinyang). The [MIT license](https://github.com/Yalyenea/hugo-theme-xian/blob/main/LICENSE.md) retains the original notice.
-
-Xian adds three features to the original reading experience.
-
-- A bilingual home page separates essays from weekly issues. Readers can switch between summaries and a compact list, and keep that choice across pages.
-- The Weekly index groups external links by topic and connects them to the issues they came from. Readers can explore the collection as a map, a word cloud or a list.
-- A keyboard search palette combines Pagefind results with the external link index. Section filters narrow the results to essays, issues or links.
+Xian grew out of [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff), a fork of [YinYang](https://github.com/joway/hugo-theme-yinyang). The [MIT license](LICENSE.md) retains the original notice.

@@ -1,14 +1,10 @@
 # Xian · 弦
 
-[English](https://github.com/Yalyenea/hugo-theme-xian/blob/main/README.md) · [示例站](https://github.com/Yalyenea/hugo-theme-xian/tree/main/exampleSite) · [MIT 许可](https://github.com/Yalyenea/hugo-theme-xian/blob/main/LICENSE.md)
+[English](README.md) · [示例站](exampleSite/) · [MIT 许可](LICENSE.md)
 
-弦 · 漫游于文字与思想之间。
-
-Xian 是一个面向双语博客和周刊的极简 Hugo 主题。读者可以在摘要和紧凑列表之间切换，搜索文章与外链，也可以通过地图、词云和列表浏览历期周刊。
+弦是一个面向双语博客和周刊的 Hugo 主题。读者可以切换摘要和紧凑列表，按 `/` 搜索文章与外链，或通过地图、词云和列表浏览历期周刊。按 `?` 查看快捷键。
 
 ![Xian 示例首页](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/screenshot.png)
-
-## 阅读界面
 
 | 深色模式 | 移动端 |
 | --- | --- |
@@ -16,7 +12,7 @@ Xian 是一个面向双语博客和周刊的极简 Hugo 主题。读者可以在
 
 ## 本地预览
 
-准备 Hugo Extended 0.171.2 或更新版本、Node.js 24、npm、[uv](https://docs.astral.sh/uv/) 和 [just](https://just.systems/)。首次构建会下载索引和搜索依赖。
+准备 Hugo Extended 0.171.2 或更新版本、Node.js 24、npm、[uv](https://docs.astral.sh/uv/) 和 [just](https://just.systems/)。
 
 ```sh
 git clone https://github.com/Yalyenea/hugo-theme-xian.git
@@ -24,22 +20,22 @@ cd hugo-theme-xian
 just dev
 ```
 
-打开 [本地预览](http://127.0.0.1:1313/)，按 `/` 搜索，按 `?` 查看快捷键。可以用 `just dev 1315` 指定端口。修改内容后重新运行命令。
+打开 [本地首页](http://127.0.0.1:1313/)。修改后重新运行 `just dev`，可用 `just dev 1315` 切换端口。
 
-## 创建自己的站点
+鼠标靠近首页曲线时，线条会跟着轻轻移动。点一下可以拨弦，左右拖动改变方向，上下拖动改变振幅，松手后回弹。点击站名末尾的句点，换一个随机图案。
 
-在空目录执行以下命令。
+## 创建站点
+
+在空目录中添加主题子模块，复制示例内容和配置。
 
 ```sh
 git init
 git submodule add https://github.com/Yalyenea/hugo-theme-xian.git themes/xian
-git -C themes/xian checkout v1.1.0
-git add themes/xian
 cp -R themes/xian/exampleSite/content themes/xian/exampleSite/data .
 cp themes/xian/exampleSite/hugo.toml .
 ```
 
-在 `hugo.toml` 修改域名、站名、作者和简介。替换示例文章与项目后，在站点根目录构建。
+在 `hugo.toml` 中修改 `baseURL`、`title`、作者和简介。替换示例文章和项目后，在站点根目录构建。
 
 ```sh
 uv run themes/xian/scripts/build_weekly_index.py
@@ -48,18 +44,26 @@ npx -y pagefind@1.5.2 --site public
 uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 ```
 
-部署 `public/` 里的文件。CI 需要检出子模块，重新克隆站点时运行 `git submodule update --init`。
+部署 `public/` 中的文件。CI 需要检出子模块，重新克隆站点后运行 `git submodule update --init`。
 
 ## 写作与配置
 
-- 博客文章放进 `content/cn/posts/` 和 `content/en/posts/`。设置标题、日期和一句话简介。
-- 周刊使用 `content/{cn,en}/weekly/1.md` 这样的数字文件名，两种语言的期号和 `translationKey` 保持一致。
-- 发现页按小标题整理周刊里的 Markdown 链接。启用时至少需要一条已发布的外链。只写博客时可移除两个语言目录下的 `weekly/` 并跳过 Python 索引步骤。
-- 项目在 `data/projects.toml` 里手动维护。可用 `icon` 和 `cover` 配图，用 `article = "/posts/rhythm"` 关联文章。
-- 各语言保留 `search.md`，在 Hugo 构建后运行 Pagefind。首页、博客和周刊分别提供全文 RSS。
-- 文章设置 `math = true` 时从 jsDelivr 加载 KaTeX。`pseudo` 代码块自动启用算法和公式排版。
-- 默认关闭 Markdown 源文件发布。开启 `params.publishMarkdown = true` 会公开页面源文件及完整的文件头，请先检查元数据。
+示例站的中文首页在 `/`，英文首页在 `/en/`。下表路径相对于 `content/cn/` 或 `content/en/`。
 
-颜色和字体在 [tokens.css](https://github.com/Yalyenea/hugo-theme-xian/blob/main/assets/css/tokens.css) 中定义。自定义时可以在站点内用相同相对路径覆盖主题文件。首页曲线由 [generate_signal.py](https://github.com/Yalyenea/hugo-theme-xian/blob/main/scripts/generate_signal.py) 生成。
+| 源文件 | 写法 |
+| --- | --- |
+| `posts/*.md` | 填写标题、日期和一句话摘要。 |
+| `weekly/1.md` | 中英文使用相同的数字文件名和 `translationKey`，按小标题整理 Markdown 链接。 |
+| `weekly/explore/_index.md` | 发现页索引至少需要一条已发布的外链。只写博客时，可移除两种语言的 `weekly/` 目录并跳过 Python 索引步骤。 |
+| `search.md` | 每种语言保留一个搜索页。Pagefind 在 Hugo 构建后索引 HTML。 |
 
-Xian 从 [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff) 演化而来，保留了 [YinYang](https://github.com/joway/hugo-theme-yinyang) 的原始许可声明。
+- **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称、网址和双语简介。可用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。
+- **RSS** 按语言为首页、博客和周刊提供全文订阅。
+- **公式**排版通过 `math = true` 启用，从 jsDelivr 加载 KaTeX。`pseudo` 代码块会自动启用算法和公式排版。
+- **Markdown** 源文件默认不公开。开启 `params.publishMarkdown` 后，文章源码和完整文件头都会公开。
+
+## 自定义主题
+
+在站点内用相同的相对路径覆盖主题文件。颜色和字体见 [tokens.css](assets/css/tokens.css)。[generate_signal.py](scripts/generate_signal.py) 生成静态曲线，[signal-play.js](assets/js/signal-play.js) 处理首页交互，修改曲线参数时需保持两处一致。
+
+弦源自 [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff)，[MIT 许可](LICENSE.md) 保留了 [YinYang](https://github.com/joway/hugo-theme-yinyang) 的原始声明。

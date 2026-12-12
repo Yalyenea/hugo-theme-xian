@@ -1,6 +1,12 @@
 [backHome]
 other = "返回首页"
 
+[pluckSignal]
+other = "拨动弦"
+
+[shuffleSignal]
+other = "随机变换弦的形状"
+
 [codeCopied]
 other = "已复制"
 

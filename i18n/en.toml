@@ -1,6 +1,12 @@
 [backHome]
 other = "Back to home"
 
+[pluckSignal]
+other = "Pluck the strings"
+
+[shuffleSignal]
+other = "Shuffle the string pattern"
+
 [codeCopied]
 other = "Copied"
 

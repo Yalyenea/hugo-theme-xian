@@ -2,7 +2,9 @@
 <div class="wrap">
   <div class="intro">
     <div>
-      <h1>{{ .Site.Title }}<span>.</span></h1>
+      <h1{{ if gt (strings.RuneCount .Site.Title) 8 }} class="long-title"{{ end }} aria-label="{{ .Site.Title }}">
+        {{ .Site.Title }}<span>.<button class="signal-shuffle" aria-label="{{ i18n "shuffleSignal" }}" disabled></button></span>
+      </h1>
       <div class="intro-links">
         {{ with .Site.GetPage "/about" }}<a href="{{ .RelPermalink }}">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
