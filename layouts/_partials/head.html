@@ -36,7 +36,7 @@
   {{- end }}
   {{ with .Site.Params.favicon }}<meta property="og:image" content="{{ . | absURL }}" />{{ end }}
   {{ $bundle := "site" }}
-  {{ $files := slice "tokens" "base" "components/navigation" "components/search" "components/shortcuts" "components/entry" "pages/home" "pages/archive" "orbit-motion" }}
+  {{ $files := slice "tokens" "base" "components/navigation" "components/search" "components/shortcuts" "components/entry" "pages/home" "pages/archive" "signal-motion" }}
   {{ if eq .Layout "projects" }}
     {{ $bundle = "projects" }}
     {{ $files = $files | append "pages/projects" }}
@@ -52,8 +52,8 @@
   {{ $styles := $parts | resources.Concat (printf "css/%s.css" $bundle) | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
   {{ if ne .Layout "explore" }}
-    {{ $orbit := resources.Get "js/orbit-motion.js" | minify | fingerprint }}
-    <script src="{{ $orbit.RelPermalink }}"></script>
+    {{ $signal := resources.Get "js/signal-motion.js" | minify | fingerprint }}
+    <script src="{{ $signal.RelPermalink }}"></script>
   {{ end }}
   {{ if $hasPseudocode }}
     {{ $algorithmStyle := resources.Get "css/pseudocode.css" | minify | fingerprint }}

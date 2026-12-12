@@ -3,7 +3,7 @@
 }
 
 /* Keep the signal behind the content inside the body's isolated paint layer. */
-.site-orbit {
+.site-signal {
   position: fixed;
   width: clamp(240px, 28vw, 360px);
   aspect-ratio: 1;
@@ -13,29 +13,29 @@
   pointer-events: none;
   opacity: 0.4;
   mask-image: none;
-  view-transition-name: orbit-signal;
+  view-transition-name: xian-signal;
 }
 
-.site-orbit svg { display: block; width: 100%; height: 100%; }
-.site-orbit use { stroke-width: 1.6; }
-.site-orbit .echo { stroke-width: 1; opacity: .34; }
-.site-orbit .orbit-highlight {
+.site-signal svg { display: block; width: 100%; height: 100%; }
+.site-signal use { stroke-width: 1.6; }
+.site-signal .echo { stroke-width: 1; opacity: .34; }
+.site-signal .signal-highlight {
   opacity: 0;
   stroke-width: 2.3;
   stroke-dasharray: 0.025 0.975;
 }
 
-::view-transition-group(orbit-signal) {
+::view-transition-group(xian-signal) {
   animation-duration: 780ms;
   animation-timing-function: cubic-bezier(0.22, 0.68, 0, 1);
 }
 
-::view-transition-image-pair(orbit-signal) {
+::view-transition-image-pair(xian-signal) {
   isolation: isolate;
 }
 
-::view-transition-old(orbit-signal),
-::view-transition-new(orbit-signal) {
+::view-transition-old(xian-signal),
+::view-transition-new(xian-signal) {
   height: 100%;
   mix-blend-mode: normal;
   object-fit: fill;
@@ -44,27 +44,27 @@
   animation-timing-function: cubic-bezier(0.22, 0.68, 0, 1);
 }
 
-::view-transition-old(orbit-signal) {
-  animation-name: orbit-fold;
+::view-transition-old(xian-signal) {
+  animation-name: signal-fold;
 }
 
-::view-transition-new(orbit-signal) {
-  animation-name: orbit-unfold;
+::view-transition-new(xian-signal) {
+  animation-name: signal-unfold;
 }
 
 /* Returning home reverses the small turn while the browser restores its size. */
 html:has(body.is-home) {
-  --orbit-enter-turn: 14deg;
-  --orbit-exit-turn: -14deg;
+  --signal-enter-turn: 14deg;
+  --signal-exit-turn: -14deg;
 }
 
-@keyframes orbit-fold {
+@keyframes signal-fold {
   from { opacity: 1; transform: rotate(0deg); }
-  to { opacity: 0; transform: rotate(var(--orbit-exit-turn, 14deg)); }
+  to { opacity: 0; transform: rotate(var(--signal-exit-turn, 14deg)); }
 }
 
-@keyframes orbit-unfold {
-  from { opacity: 0; transform: rotate(var(--orbit-enter-turn, -14deg)); }
+@keyframes signal-unfold {
+  from { opacity: 0; transform: rotate(var(--signal-enter-turn, -14deg)); }
   to { opacity: 1; transform: rotate(0deg); }
 }
 
@@ -73,8 +73,8 @@ html:has(body.is-home) {
 }
 
 @media (max-width: 600px) {
-  .site-orbit .echo { display: none; }
-  .site-orbit {
+  .site-signal .echo { display: none; }
+  .site-signal {
     width: 180px;
     right: -14px;
     bottom: -14px;
@@ -90,7 +90,7 @@ html:has(body.is-home) {
 }
 
 @media print {
-  .site-orbit {
+  .site-signal {
     display: none;
   }
 }

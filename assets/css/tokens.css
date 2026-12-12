@@ -10,10 +10,10 @@
     --code-text: #575279;
     --blockquote-color: #797593;
     --blockquote-border: #cecacd;
-    --orbit-pine: #56949f;
-    --orbit-iris: #907aa9;
-    --orbit-rose: #b4637a;
-    --orbit-gold: #ea9d34;
+    --signal-pine: #56949f;
+    --signal-iris: #907aa9;
+    --signal-rose: #b4637a;
+    --signal-gold: #ea9d34;
     --font-body:
         "Latin Modern Roman", "LM Roman 10", "STZhongsong", "华文中宋",
         "Songti SC", serif;
@@ -41,8 +41,8 @@
     --code-text: #e0def4;
     --blockquote-color: #908caa;
     --blockquote-border: #56526e;
-    --orbit-pine: #9ccfd8;
-    --orbit-iris: #c4a7e7;
-    --orbit-rose: #eb6f92;
-    --orbit-gold: #f6c177;
+    --signal-pine: #9ccfd8;
+    --signal-iris: #c4a7e7;
+    --signal-rose: #eb6f92;
+    --signal-gold: #f6c177;
 }

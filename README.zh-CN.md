@@ -1,18 +1,26 @@
-# Orbit
+# Xian · 弦
 
-[English](README.md) · [示例站](exampleSite) · [MIT 许可](LICENSE.md)
+[English](https://github.com/Yalyenea/hugo-theme-xian/blob/main/README.md) · [示例站](https://github.com/Yalyenea/hugo-theme-xian/tree/main/exampleSite) · [MIT 许可](https://github.com/Yalyenea/hugo-theme-xian/blob/main/LICENSE.md)
 
-Orbit 是一个面向双语博客和周刊的 Hugo 主题。读者可以在摘要和紧凑列表之间切换，搜索文章与外链，也可以通过地图、词云和列表浏览历期周刊。
+弦 · 漫游于文字与思想之间。
 
-![Orbit 示例首页](images/screenshot.png)
+Xian 是一个面向双语博客和周刊的极简 Hugo 主题。读者可以在摘要和紧凑列表之间切换，搜索文章与外链，也可以通过地图、词云和列表浏览历期周刊。
+
+![Xian 示例首页](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/screenshot.png)
+
+## 阅读界面
+
+| 深色模式 | 移动端 |
+| --- | --- |
+| ![深色周刊列表](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/dark.png) | ![移动端首页](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/mobile.png) |
 
 ## 本地预览
 
 准备 Hugo Extended 0.171.2 或更新版本、Node.js 24、npm、[uv](https://docs.astral.sh/uv/) 和 [just](https://just.systems/)。首次构建会下载索引和搜索依赖。
 
 ```sh
-git clone https://github.com/Yalyenea/hugo-theme-orbit.git
-cd hugo-theme-orbit
+git clone https://github.com/Yalyenea/hugo-theme-xian.git
+cd hugo-theme-xian
 just dev
 ```
 
@@ -24,17 +32,17 @@ just dev
 
 ```sh
 git init
-git submodule add https://github.com/Yalyenea/hugo-theme-orbit.git themes/orbit
-git -C themes/orbit checkout v1.0.0
-git add themes/orbit
-cp -R themes/orbit/exampleSite/content themes/orbit/exampleSite/data .
-cp themes/orbit/exampleSite/hugo.toml .
+git submodule add https://github.com/Yalyenea/hugo-theme-xian.git themes/xian
+git -C themes/xian checkout v1.1.0
+git add themes/xian
+cp -R themes/xian/exampleSite/content themes/xian/exampleSite/data .
+cp themes/xian/exampleSite/hugo.toml .
 ```
 
 在 `hugo.toml` 修改域名、站名、作者和简介。替换示例文章与项目后，在站点根目录构建。
 
 ```sh
-uv run themes/orbit/scripts/build_weekly_index.py
+uv run themes/xian/scripts/build_weekly_index.py
 hugo --cleanDestinationDir --minify
 npx -y pagefind@1.5.2 --site public
 uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
@@ -52,6 +60,6 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 - 文章设置 `math = true` 时从 jsDelivr 加载 KaTeX。`pseudo` 代码块自动启用算法和公式排版。
 - 默认关闭 Markdown 源文件发布。开启 `params.publishMarkdown = true` 会公开页面源文件及完整的文件头，请先检查元数据。
 
-颜色和字体在 [tokens.css](assets/css/tokens.css) 中定义。自定义时可以在站点内用相同相对路径覆盖主题文件。首页曲线由 [generate_orbit.py](scripts/generate_orbit.py) 生成。
+颜色和字体在 [tokens.css](https://github.com/Yalyenea/hugo-theme-xian/blob/main/assets/css/tokens.css) 中定义。自定义时可以在站点内用相同相对路径覆盖主题文件。首页曲线由 [generate_signal.py](https://github.com/Yalyenea/hugo-theme-xian/blob/main/scripts/generate_signal.py) 生成。
 
-Orbit 从 [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff) 演化而来，保留了 [YinYang](https://github.com/joway/hugo-theme-yinyang) 的原始许可声明。
+Xian 从 [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff) 演化而来，保留了 [YinYang](https://github.com/joway/hugo-theme-yinyang) 的原始许可声明。

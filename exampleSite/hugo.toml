@@ -1,6 +1,6 @@
 baseURL = "https://example.org/"
-title = "Orbit"
-theme = "orbit"
+title = "Xian"
+theme = "xian"
 defaultContentLanguage = "cn"
 defaultContentLanguageInSubdir = false
 hasCJKLanguage = true
@@ -12,7 +12,7 @@ mainSections = ["posts", "weekly"]
 publishMarkdown = false
 
   [params.author]
-  name = "Orbit"
+  name = "yfff"
   homepage = "https://example.org/"
 
 [languages]
@@ -63,7 +63,7 @@ posts = "/blog/:slug/"
 weekly = "/weekly/:contentbasename/"
 
 [languages.cn.params]
-description = "关于设计与编程的随笔和每周阅读。"
+description = "弦 · 漫游于文字与思想之间。"
 
 [languages.en.params]
-description = "Notes and weekly reading on design and programming."
+description = "A minimalist Hugo theme for writing and reading."

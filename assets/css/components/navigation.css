@@ -15,11 +15,11 @@
 }
 .mast-string::before, .mast-string::after { content: ""; flex: 1; height: 1px; background: currentColor; }
 .mast-string::before { flex: 1.65; }
-.mast-string svg { width: 104px; height: 16px; color: var(--orbit-pine); opacity: .78; }
-.mast-string path + path { stroke: var(--orbit-rose); opacity: .72; }
+.mast-string svg { width: 104px; height: 16px; color: var(--signal-pine); opacity: .78; }
+.mast-string path + path { stroke: var(--signal-rose); opacity: .72; }
 .nav-row { height: var(--mast-height); padding-top: 10px; gap: 54px; }
 .brand { font: bold 2rem/1 var(--font-title); letter-spacing: -.06em; }
-.brand span, .intro span { color: var(--orbit-rose); }
+.brand span, .intro span { color: var(--signal-rose); }
 .brand:hover, #sections a:hover, .tools a:hover { text-decoration: none; }
 #sections { gap: 30px; height: 100%; font-size: .98rem; }
 #sections > a { position: relative; display: flex; align-items: center; height: 100%; color: var(--text-color); }
@@ -42,8 +42,8 @@
     border: 1px solid color-mix(in srgb, var(--secondary-text) 72%, transparent);
   }
   #sections > a:is([aria-current], :hover, :focus-visible)::after {
-    background: var(--orbit-rose);
-    border-color: var(--orbit-rose);
+    background: var(--signal-rose);
+    border-color: var(--signal-rose);
   }
 }
 @media (min-width: 741px) and (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,4 @@
-"""Draw a restrained three-part signal orbit for the shared site background."""
+"""Draw a restrained three-part signal for the shared site background."""
 
 from math import cos, pi, sin
 from pathlib import Path
@@ -10,7 +10,7 @@ CENTER = 400
 STEPS = ((-38, "pine"), (-4, "iris"), (29, "rose"))
 
 
-def orbit(steering: float, scale: float = 1.0) -> str:
+def signal(steering: float, scale: float = 1.0) -> str:
     angle = steering * pi / 180
     points = []
     for index in range(SAMPLES + 1):
@@ -36,9 +36,9 @@ def main() -> None:
     paths = []
     for steering, color in STEPS:
         for n, scale in enumerate((1.0, 0.92, 0.83)):
-            paths.append(f'<path id="{color}{n}" pathLength="1" d="{orbit(steering, scale)}"/>')
+            paths.append(f'<path id="{color}{n}" pathLength="1" d="{signal(steering, scale)}"/>')
     svg = '<svg xmlns="http://www.w3.org/2000/svg"><defs>\n' + "\n".join(paths) + "\n</defs></svg>\n"
-    output = Path(__file__).resolve().parents[1] / "assets/orbit.svg"
+    output = Path(__file__).resolve().parents[1] / "assets/signal.svg"
     output.write_text(svg)
 
 

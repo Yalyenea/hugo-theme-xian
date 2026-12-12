@@ -5,19 +5,19 @@
   // Register in the head so fresh documents and browser Back share this timing.
   window.addEventListener("pagereveal", (event) => {
     if (!event.viewTransition || reducedMotion.matches) return;
-    const stage = document.querySelector(".site-orbit");
+    const stage = document.querySelector(".site-signal");
     if (!stage) return;
     const opening = document.body.classList.contains("is-home");
-    let paths = stage.querySelectorAll(".orbit-highlight");
+    let paths = stage.querySelectorAll(".signal-highlight");
     if (!paths.length) {
       // Trace each colour's original path rather than adding another shape.
       stage.querySelectorAll("use.trace").forEach((path) => {
         const highlight = path.cloneNode(false);
-        highlight.classList.add("orbit-highlight");
+        highlight.classList.add("signal-highlight");
         highlight.setAttribute("pathLength", "1");
         path.parentNode.append(highlight);
       });
-      paths = stage.querySelectorAll(".orbit-highlight");
+      paths = stage.querySelectorAll(".signal-highlight");
     }
     event.viewTransition.finished.then(() => {
       highlights = Array.from(paths, (path, index) => path.animate([

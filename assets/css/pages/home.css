@@ -16,12 +16,12 @@
 }
 .intro-links svg { width: 18px; color: var(--link-color); }
 .intro-links a:hover { color: var(--link-color); text-underline-offset: .35em; }
-.intro .site-orbit { width: min(48%, 452px); position: absolute; right: 0; bottom: auto; opacity: .86; }
+.intro .site-signal { width: min(48%, 452px); position: absolute; right: 0; bottom: auto; opacity: .86; }
 .latest-posts { margin-bottom: 48px; }
 .latest .line, .latest-posts .line { padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
 .is-home main { padding-bottom: 48px; }
 @media (max-width: 740px) {
-  .intro .site-orbit { right: -4vw; width: 52vw; }
+  .intro .site-signal { right: -4vw; width: 52vw; }
 }
 @media (max-width: 480px) {
   .intro { min-height: clamp(192px, 54vw, 236px); }
@@ -29,5 +29,5 @@
   .intro-links { gap: 14px; margin-top: 12px; }
   .intro-links a { font-size: .88rem; gap: 5px; }
   .intro-links svg { width: 15px; }
-  .intro .site-orbit { width: 48vw; }
+  .intro .site-signal { width: 48vw; }
 }
