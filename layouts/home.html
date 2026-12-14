@@ -6,13 +6,15 @@
         {{ .Site.Title }}<span>.<button class="signal-shuffle" aria-label="{{ i18n "shuffleSignal" }}" disabled></button></span>
       </h1>
       <div class="intro-links">
-        {{ with .Site.GetPage "/about" }}<a href="{{ .RelPermalink }}">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
-          {{ i18n "about" }}
-        </a>{{ end }}
-        {{ with .Site.GetPage "/projects" }}
+        {{ with .Site.GetPage "/posts" }}
           <a href="{{ .RelPermalink }}">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4H5v16h15v-9M10 14l1-4 8-8 3 3-8 8Z"/></svg>
+            {{ .Title }}
+          </a>
+        {{ end }}
+        {{ with .Site.GetPage "/weekly" }}
+          <a href="{{ .RelPermalink }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 15h5"/></svg>
             {{ .Title }}
           </a>
         {{ end }}
@@ -36,6 +38,7 @@
     <section class="latest">
       <div class="line">
         <h2>{{ .Title }}</h2>
+        {{ partial "explore-link.html" . }}
         {{ if not $hasPosts }}{{ partial "list-mode.html" . }}{{ end }}
         <a href="{{ .RelPermalink }}">{{ i18n "viewAll" }}</a>
       </div>

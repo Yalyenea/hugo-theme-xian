@@ -69,7 +69,20 @@ html:has(body.is-home) {
 }
 
 ::view-transition-group(root) {
-  animation-duration: 180ms;
+  animation-duration: 100ms;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: page-enter 100ms ease-out both;
+}
+
+@keyframes page-enter {
+  from { opacity: .85; }
 }
 
 @media (max-width: 600px) {

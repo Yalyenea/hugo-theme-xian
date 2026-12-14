@@ -13,6 +13,11 @@
   {{ partial "header.html" . }}
   {{ if and (not .IsHome) (ne .Layout "explore") }}{{ partial "signal.html" . }}{{ end }}
   <main id="main">{{ block "main" . }}{{ end }}</main>
+  <footer class="wrap site-footer" data-pagefind-ignore>
+    {{ partial "feeds.html" . }}
+    {{ with .Site.Params.author.email }}<a href="mailto:{{ . }}">{{ i18n "contact" }}</a>{{ end }}
+    <a href="#top">{{ i18n "top" }} ↑</a>
+  </footer>
   {{ partial "scripts.html" . }}
 </body>
 </html>

@@ -128,12 +128,12 @@ html[lang^="zh"] .markdown-body,
 }
 
 .post .post-header {
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
 }
 
 .post .post-title {
     margin: 0;
-    font-size: 1.55rem;
+    font-size: 1.9rem;
     font-weight: 600;
     line-height: 1.25;
 }
@@ -144,13 +144,13 @@ html[lang^="zh"] .markdown-body,
 }
 
 .post .post-content h2 {
-    margin: 1.9em 0 0.55em;
+    margin: 2.3em 0 0.55em;
     font-size: 1.3em;
     line-height: 1.4;
 }
 
 .post .post-content h3 {
-    margin: 1.7em 0 0.5em;
+    margin: 1.95em 0 0.5em;
     font-size: 1.08em;
     font-weight: 600;
     line-height: 1.45;
@@ -205,6 +205,7 @@ html[lang^="zh"] .markdown-body,
 .toc nav a { display: block; padding: 5px 10px; color: var(--secondary-text); border-left: 1px solid var(--rule); }
 .toc nav .is-active { color: var(--link-color); border-color: currentColor; font-weight: 600; }
 @media (max-width: 1199px) {
+  body:has(.toc) .site-footer { padding-bottom: 84px; }
   .toc { position: fixed; z-index: 10; inset: auto 18px max(18px, env(safe-area-inset-bottom)) auto; display: flex; flex-direction: column-reverse; align-items: end; gap: 10px; max-width: min(340px, 90vw); }
   .toc-toggle, .toc-body { background: var(--code-bg); border: 1px solid var(--border-color); box-shadow: 0 4px 18px #23213612; }
   .toc > strong { display: none; }
@@ -215,7 +216,7 @@ html[lang^="zh"] .markdown-body,
 }
 @media (max-width: 600px) {
   .markdown-body { font-size: 16px; }
-  .post .post-title { font-size: 1.35rem; }
+  .post .post-title { font-size: 1.55rem; }
   .section-link { opacity: .6; }
 }
 

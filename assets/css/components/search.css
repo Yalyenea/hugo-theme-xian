@@ -10,7 +10,10 @@
   color: var(--text-color);
   box-shadow: 0 16px 60px #19152e24;
 }
-#palette::backdrop { background: rgb(32 28 53 / 23%); }
+#palette::backdrop {
+  background: rgb(24 21 40 / 48%);
+  backdrop-filter: blur(6px);
+}
 body:has(#palette[open]) { overflow: hidden; }
 #palette #search { padding: 6px 20px 8px; }
 .search-page { max-width: var(--reading); padding-block: 32px 54px; }

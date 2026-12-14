@@ -46,3 +46,16 @@ small, time { color: var(--secondary-text); font: .8rem/1.5 var(--font-mono); }
   white-space: nowrap;
   border: 0;
 }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-block: 20px 32px;
+  border-top: 1px solid var(--border-color);
+  font-size: .88rem;
+}
+.site-footer a:last-child { margin-inline-start: auto; }
+@media print {
+  .site-footer { display: none; }
+}
