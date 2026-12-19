@@ -4,6 +4,8 @@
 
 Xian is a Hugo theme for bilingual blogs and weekly reading. Switch between summaries and compact lists, search posts and links with `/`, or explore past issues through a map, word cloud or list. Press `?` for keyboard shortcuts.
 
+On narrow screens, hover over or tap the short lines on the right to open the article outline. Longer lines mark parent sections. The darker line tracks the current section.
+
 ![Xian home page with signal curves, blog posts and weekly issues](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/screenshot.png)
 
 | Dark mode | Mobile |

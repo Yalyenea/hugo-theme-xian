@@ -154,9 +154,6 @@ other = "搜索失败，请重试"
 [more]
 other = "显示更多"
 
-[top]
-other = "回到顶部"
-
 [clearSearch]
 other = "清空搜索"
 

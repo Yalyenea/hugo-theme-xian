@@ -4,6 +4,8 @@
 
 弦是一个面向双语博客和周刊的 Hugo 主题。读者可以切换摘要和紧凑列表，按 `/` 搜索文章与外链，或通过地图、词云和列表浏览历期周刊。按 `?` 查看快捷键。
 
+在窄屏上，将鼠标移到文章右侧的短线上，或轻触短线，即可展开目录。线条长短表示标题层级，颜色较深的线条标记当前章节。
+
 ![Xian 示例首页](https://raw.githubusercontent.com/Yalyenea/hugo-theme-xian/main/images/screenshot.png)
 
 | 深色模式 | 移动端 |

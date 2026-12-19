@@ -87,15 +87,38 @@
       const body = document.getElementById('toc-body');
       const mq = window.matchMedia('(max-width: 1199px)');
 
+      let currentSection;
+      function revealCurrent() {
+        if (body.hidden || !currentSection) return;
+        const link = currentSection.link.getBoundingClientRect();
+        const panel = body.getBoundingClientRect();
+        if (link.top < panel.top) body.scrollTop += link.top - panel.top;
+        else if (link.bottom > panel.bottom) body.scrollTop += link.bottom - panel.bottom;
+      }
+
       function setOpen(open) {
         body.hidden = mq.matches && !open;
         toggle.setAttribute('aria-expanded', !body.hidden);
+        revealCurrent();
       }
       setOpen(false);
       mq.addEventListener('change', () => setOpen(false));
-      toggle.onclick = () => setOpen(body.hidden);
-      toc.addEventListener('click', (event) => {
-        if (event.target.closest('a')) setOpen(false);
+      toc.addEventListener('pointerenter', (event) => {
+        if (mq.matches && event.pointerType === 'mouse') setOpen(true);
+      });
+      toc.addEventListener('pointerleave', (event) => {
+        if (mq.matches && event.pointerType === 'mouse' && !body.contains(document.activeElement)) setOpen(false);
+      });
+      toggle.addEventListener('pointerdown', (event) => {
+        if (event.isPrimary && event.pointerType !== 'mouse') setOpen(body.hidden);
+      });
+      toggle.addEventListener('click', (event) => {
+        if (event.detail === 0) setOpen(body.hidden);
+        else if (event.pointerType === 'mouse') setOpen(true);
+      });
+      document.addEventListener('click', (event) => {
+        if (!mq.matches || body.hidden) return;
+        if (!toc.contains(event.target) || event.target.closest('a')) setOpen(false);
       });
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && mq.matches && !body.hidden) {
@@ -108,7 +131,7 @@
         return;
       }
 
-      const linkById = new Map();
+      const sections = new Map();
       const headings = [];
       links.forEach(function (link) {
         const id = decodeURIComponent(link.getAttribute('href').slice(1));
@@ -119,7 +142,12 @@
         if (!heading) {
           return;
         }
-        linkById.set(id, link);
+        const mark = document.createElement('span');
+        // Hugo inserts empty list levels when a post starts below h2.
+        if (link.matches('a + ul a + ul a')) mark.className = 'subsection-detail';
+        else if (link.matches('a + ul a')) mark.className = 'subsection';
+        toggle.append(mark);
+        sections.set(id, { link, mark });
         headings.push(heading);
       });
 
@@ -128,15 +156,16 @@
       }
 
       function setActive(id) {
-        links.forEach(function (link) {
-          const active = linkById.get(id) === link;
-          link.classList.toggle('is-active', active);
-          if (active) {
-            link.setAttribute('aria-current', 'location');
-          } else {
-            link.removeAttribute('aria-current');
-          }
-        });
+        const section = sections.get(id);
+        if (section === currentSection) return;
+        if (currentSection) {
+          currentSection.link.removeAttribute('aria-current');
+          currentSection.mark.classList.remove('is-active');
+        }
+        section.link.setAttribute('aria-current', 'location');
+        section.mark.classList.add('is-active');
+        currentSection = section;
+        revealCurrent();
       }
 
       function updateActive() {

@@ -20,12 +20,10 @@
   {{ if findRE "<li>" .TableOfContents }}
     <aside class="toc" id="toc">
       <strong>{{ i18n "tocTitle" }}</strong>
-      <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc-body">
-        {{ i18n "tocTitle" }}<span class="toc-toggle-icon" aria-hidden="true"></span>
-      </button>
+      <button type="button" class="toc-toggle" id="toc-toggle" aria-label="{{ i18n "tocTitle" }}"
+        aria-expanded="false" aria-controls="toc-body"></button>
       <div class="toc-body" id="toc-body">
         {{ .TableOfContents }}
-        <a href="#main">{{ i18n "top" }} ↑</a>
       </div>
     </aside>
   {{ end }}
