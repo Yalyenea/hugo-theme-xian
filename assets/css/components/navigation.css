@@ -6,6 +6,7 @@
 /* Align the suspension points with the centre of the string. */
 .mast-string {
   position: absolute;
+  z-index: 1;
   inset: 2px 0 auto;
   height: 16px;
   display: flex;
@@ -14,8 +15,13 @@
   pointer-events: none;
 }
 .mast-string::before, .mast-string::after { content: ""; flex: 1; height: 1px; background: currentColor; }
-.mast-string::before { flex: 1.65; }
-.mast-string svg { width: 104px; height: 16px; color: var(--signal-pine); opacity: .78; }
+.mast-string::before { flex: 1.65; transform-origin: left; transform: skewY(var(--left-angle, 0rad)); }
+.mast-string::after { transform-origin: right; transform: skewY(var(--right-angle, 0rad)); }
+.mast-string button { width: 104px; height: 32px; touch-action: pinch-zoom; user-select: none; }
+.mast-string button:enabled { pointer-events: auto; cursor: grab; }
+.mast-string button:active { cursor: grabbing; }
+.mast-string svg { display: block; width: 100%; height: 16px; color: var(--signal-pine); opacity: .78; }
+.mast-string button:is(:hover, :focus-visible) svg { opacity: 1; stroke-width: 1.5; }
 .mast-string path + path { stroke: var(--signal-rose); opacity: .72; }
 .nav-row { height: var(--mast-height); padding-top: 10px; gap: 54px; }
 .brand { font: bold 2rem/1 var(--font-title); letter-spacing: -.06em; }
@@ -49,24 +55,63 @@
 @media (min-width: 741px) and (prefers-reduced-motion: no-preference) {
   #sections > a:is(:hover, :focus-visible)::before { animation: pull .48s ease-out; transform-origin: top; }
   #sections > a:is(:hover, :focus-visible)::after { animation: settle .48s ease-out; }
-  .mast:has(#sections > a:is(:hover, :focus-visible)) .mast-string svg { animation: ring .6s ease-out; }
+  .mast:has(:is(#sections > a, #theme-toggle):is(:hover, :focus-visible)) .mast-string svg { animation: ring .6s ease-out; }
+  #theme-toggle:is(:hover, :focus-visible) { animation: sway .62s ease-out; }
+  @keyframes sway { 22% { rotate: -8deg; } 52% { rotate: 5deg; } 78% { rotate: -2deg; } }
   @keyframes pull { 30% { transform: scaleY(1.5); } 60% { transform: scaleY(.8); } }
   @keyframes settle { 30% { transform: translateY(4px); } 60% { transform: translateY(-1.6px); } }
   @keyframes ring { 28% { transform: scaleY(-.8); } 64% { transform: scaleY(1.16); } }
 }
-.tools { margin-left: auto; }
-.tools > * { display: grid; place-items: center; width: 42px; height: 44px; color: var(--text-color); }
+.tools {
+  margin-left: auto;
+  --tool-height: 44px;
+  --string-top: calc((var(--tool-height) + 10px - var(--mast-height)) / 2);
+}
+.tools > * { display: grid; place-items: center; width: 42px; height: var(--tool-height); color: var(--text-color); }
+#theme-toggle {
+  position: relative;
+  transform-origin: 50% var(--string-top);
+}
+#theme-toggle::before, #theme-toggle::after {
+  content: "";
+  position: absolute;
+  bottom: calc(50% + 12px);
+  pointer-events: none;
+}
+#theme-toggle::before {
+  top: var(--string-top);
+  width: 1px;
+  background: color-mix(in srgb, var(--secondary-text) 55%, transparent);
+}
+#theme-toggle::after {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--secondary-text);
+}
 .tools svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; }
 .tools .lang-switch-btn { font: .87rem var(--font-mono); }
-.mobile-only, .tools .mobile-only, [data-theme=dark] #theme-toggle svg:first-child, html:not([data-theme=dark]) #theme-toggle svg:last-child { display: none; }
+.mobile-only, .tools .mobile-only { display: none; }
+#theme-toggle svg { width: 21px; }
+#theme-toggle :is(.disk, .rays) { transform-origin: center; }
+#theme-toggle .disk { transform: scale(.52); }
+#theme-toggle .shade { transform: translate(12px, -12px); }
+:root[data-theme=dark] #theme-toggle :is(.disk, .shade) { transform: none; }
+:root[data-theme=dark] #theme-toggle .rays { transform: rotate(45deg) scale(.55); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #theme-toggle :is(.disk, .shade, .rays) {
+    transition: transform .48s cubic-bezier(.4, 0, .2, 1), opacity .25s;
+  }
+}
 @media (min-width: 741px) and (max-width: 880px) {
   .mast-string::before { flex: 2.1; }
-  .mast-string svg { width: 68px; }
+  .mast-string button { width: 68px; }
 }
 @media (max-width: 740px) {
   :root { --mast-height: 62px; --mast-inset: 8px; }
   .mast-string::before { flex: 1; }
-  .mast-string svg { width: 76px; }
+  .mast-string::after { flex-basis: 110px; }
+  .mast-string button { width: min(76px, 20vw); }
   #menu[aria-expanded=true] svg { transform: rotate(45deg); color: var(--link-color); }
   .nav-row { gap: 10px; }
   .tools .mobile-only { display: grid; }

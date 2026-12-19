@@ -1,5 +1,16 @@
 /* global */
 
+@property --bg-color { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-color { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --link-color { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --secondary-text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        transition: --bg-color .36s, --text-color .36s, --link-color .36s, --secondary-text .36s;
+    }
+}
+
 :root {
     --bg-color: #faf4ed;
     --text-color: #575279;
@@ -31,7 +42,7 @@
         Consolas, monospace;
 }
 
-[data-theme="dark"] {
+:root[data-theme="dark"] {
     --bg-color: #232136;
     --text-color: #e0def4;
     --link-color: #c4a7e7;

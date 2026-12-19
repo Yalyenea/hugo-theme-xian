@@ -1,6 +1,9 @@
 [backHome]
 other = "Back to home"
 
+[pluckHeader]
+other = "Pluck the header string"
+
 [pluckSignal]
 other = "Pluck the strings"
 

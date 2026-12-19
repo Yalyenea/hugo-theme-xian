@@ -1,6 +1,9 @@
 [backHome]
 other = "返回首页"
 
+[pluckHeader]
+other = "拨动页眉的弦"
+
 [pluckSignal]
 other = "拨动弦"
 

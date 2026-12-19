@@ -4,11 +4,13 @@
 {{ $switch := $alternate.Home.RelPermalink }}
 {{ with .Translations }}{{ $switch = (index . 0).RelPermalink }}{{ end }}
 <header class="mast" id="mast">
-  <div class="wrap mast-string" aria-hidden="true">
-    <svg viewBox="0 0 104 16" fill="none" stroke="currentColor" stroke-linecap="round">
-      <path d="M0 8H9C21 8 24 5 31 5S44 14 52 14 65 2 73 2 85 8 95 8H104"/>
-      <path d="M9 8C24 8 27 10 35 10S46 4 53 4 65 12 73 12 85 8 95 8"/>
-    </svg>
+  <div class="wrap mast-string">
+    <button aria-label="{{ i18n "pluckHeader" }}" disabled>
+      <svg aria-hidden="true" viewBox="0 0 104 16" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M0 8H9C21 8 24 5 31 5S44 14 52 14 65 2 73 2 85 8 95 8H104"/>
+        <path d="M9 8C24 8 27 10 35 10S46 4 53 4 65 12 73 12 85 8 95 8"/>
+      </svg>
+    </button>
   </div>
   <div class="wrap nav-row">
     <a class="brand" href="{{ $home }}">{{ .Site.Title }}<span>.</span></a>
@@ -30,10 +32,6 @@
         </summary>
         <div>{{ partial "feeds.html" . }}</div>
       </details>
-      <button id="theme-toggle" aria-label="{{ i18n "themeToggleLabel" }}">
-        <svg viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></svg>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-      </button>
       {{ if hugo.IsMultilingual }}<a class="lang-switch-btn" href="{{ $switch }}" hreflang="{{ $alternate.Language.Locale }}" aria-label="{{ i18n "langSwitchLabel" }}">{{ if eq .Language.Lang "cn" }}EN{{ else }}中{{ end }}</a>{{ end }}
       <button class="mobile-only" id="menu" aria-expanded="false" aria-controls="sections" aria-label="{{ i18n "menu" }}">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -41,6 +39,16 @@
             <circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/>
             <circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
           </g>
+        </svg>
+      </button>
+      <button id="theme-toggle" aria-label="{{ i18n "themeToggleLabel" }}">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <mask id="eclipse" stroke="none">
+            <rect width="24" height="24" fill="white"/>
+            <circle class="shade" cx="16" cy="8" r="8.5" fill="black"/>
+          </mask>
+          <circle class="disk" cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" mask="url(#eclipse)"/>
+          <path class="rays" d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1m11.4-11.4 2.1-2.1"/>
         </svg>
       </button>
     </div>

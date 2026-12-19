@@ -26,6 +26,8 @@ Open [the home page](http://127.0.0.1:1313/). Rerun `just dev` after edits, or u
 
 Xian (弦) means “string.” Hover over the curves to pull them gently, or tap to pluck them. Drag horizontally to steer the curves and vertically to change their amplitude. Release to let them spring back. Click the period after the site title for a new pattern.
 
+Click the waveform in the header or drag it up or down and release. The site title and navigation spring back with the string. Use the sun or moon on the far right to switch themes.
+
 ## Start a site
 
 In an empty directory, add the theme as a submodule and copy the example.
