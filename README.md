@@ -61,7 +61,7 @@ The example serves Chinese at `/` and English at `/en/`. Paths below are relativ
 | `weekly/explore/_index.md` | The Python indexer needs at least one published external link. For a blog without Weekly, omit both `weekly/` directories and skip the indexer. |
 | `search.md` | Keep one search page per language. Pagefind indexes the HTML after Hugo builds it. |
 
-- **Projects** live in [data/projects.toml](exampleSite/data/projects.toml). Each item has a name, URL and localized descriptions. Add `icon`, `cover` or a Hugo page reference such as `article = "/posts/rhythm"` as needed.
+- **Projects** live in [data/projects.toml](exampleSite/data/projects.toml). Give each item a name and localized descriptions. Add `url`, `icon`, `cover` or a Hugo page reference such as `article = "/posts/rhythm"` as needed. Tags accept text and links, as in `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`.
 - **RSS** includes full feeds for Home, Blog and Weekly in each language.
 - **Math** uses KaTeX from jsDelivr when `math = true`. A fenced `pseudo` block enables algorithm and math rendering automatically. Xian resolves equation references across the article, renders formulas near the viewport and renders the full article for printing.
 - **Markdown** publication is off by default. Enabling `params.publishMarkdown` exposes the complete source of articles, including front matter.

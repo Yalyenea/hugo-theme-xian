@@ -14,10 +14,7 @@
     --signal-iris: #907aa9;
     --signal-rose: #b4637a;
     --signal-gold: #ea9d34;
-    --font-body:
-        "Latin Modern Roman", "LM Roman 10", "STZhongsong", "华文中宋",
-        "Songti SC", serif;
-    --font-title: Georgia, "Songti SC", serif;
+    --font-brand: Georgia, "Songti SC", serif;
     --wrap: 960px;
     --mast-height: 76px;
     --mast-inset: clamp(10px, 1.65vw, 22px);

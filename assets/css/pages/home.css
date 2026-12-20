@@ -4,7 +4,7 @@
   align-items: center;
   min-height: clamp(216px, 30vw, 320px);
 }
-.intro h1 { color: var(--link-color); letter-spacing: -.075em; font-size: clamp(4.4rem, 9vw, 7rem); line-height: 1; }
+.intro h1 { color: var(--link-color); letter-spacing: -.075em; font: bold clamp(4.4rem, 9vw, 7rem)/1 var(--font-brand); }
 .intro > :first-child { max-width: 50%; z-index: 1; }
 .intro h1.long-title { font-size: min(12vw, 5rem); }
 .intro h1 span { position: relative; }

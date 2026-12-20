@@ -41,7 +41,6 @@
 }
 
 .shortcut-title {
-    font-family: var(--font-title);
     font-size: 1.2rem;
     font-weight: 600;
     margin-bottom: 6px;

@@ -61,7 +61,7 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 | `weekly/explore/_index.md` | 发现页索引至少需要一条已发布的外链。只写博客时，可移除两种语言的 `weekly/` 目录并跳过 Python 索引步骤。 |
 | `search.md` | 每种语言保留一个搜索页。Pagefind 在 Hugo 构建后索引 HTML。 |
 
-- **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称、网址和双语简介。可用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。
+- **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称和双语简介。可用 `url` 添加网址，用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。技术标签支持纯文本和链接，如 `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`。
 - **RSS** 按语言为首页、博客和周刊提供全文订阅。
 - **公式**排版通过 `math = true` 启用，从 jsDelivr 加载 KaTeX。`pseudo` 代码块会自动启用算法和公式排版。主题先解析全文编号和交叉引用，再按阅读位置渲染公式。打印时渲染全文。
 - **Markdown** 源文件默认不公开。开启 `params.publishMarkdown` 后，文章源码和完整文件头都会公开。

@@ -52,7 +52,7 @@
       root.style.setProperty('--topic-' + topic.id, palette[i]);
     });
     return {
-      fontBody: style.getPropertyValue('--font-body').trim(),
+      fontBody: getComputedStyle(root).fontFamily,
       bgColor: style.getPropertyValue('--bg-color').trim(),
       textColor: style.getPropertyValue('--text-color').trim(),
     };

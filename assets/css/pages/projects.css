@@ -7,8 +7,24 @@
 }
 .project + .project { border-top: 1px solid var(--rule); }
 .project-copy { max-width: 29rem; }
+.project h2 { display: flex; align-items: center; gap: 12px; }
 .project h2 a { display: inline-flex; align-items: center; gap: 12px; }
-.project p { margin: 12px 0 18px; line-height: 1.8; }
+.project p { margin: 12px 0 16px; line-height: 1.8; }
+.project p:last-child { margin-bottom: 0; }
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  font: .78rem/1.4 var(--font-mono);
+  color: var(--secondary-text);
+}
+.project-tags:last-child { margin-bottom: 0; }
+.project-tags li + li::before { content: "·"; margin-right: 12px; color: var(--border-color); }
+.project-tags a { text-decoration: underline; text-decoration-color: var(--border-color); text-underline-offset: .25em; }
+.project-tags a:hover { color: var(--text-color); text-decoration-color: currentColor; }
 .project-links { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: .9rem; }
 .project-links a { text-decoration: underline; text-decoration-color: var(--border-color); text-underline-offset: .3em; }
 .project-links a:hover { text-decoration-color: currentColor; }

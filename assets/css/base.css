@@ -8,7 +8,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  font: 1rem/1.65 var(--font-body);
+  line-height: 1.65;
   color: var(--text-color);
   background: var(--bg-color);
   -webkit-font-smoothing: antialiased;
@@ -23,7 +23,7 @@ button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
 p { text-wrap: pretty; }
 [data-rag-applied] { text-wrap: wrap; }
-h1, h2 { font-family: var(--font-title); line-height: 1.22; }
+h1, h2 { line-height: 1.22; }
 h1 { font-size: clamp(2.1rem, 5vw, 3rem); }
 h2 { font-size: clamp(1.55rem, 3vw, 1.9rem); }
 small, time { color: var(--secondary-text); font: .8rem/1.5 var(--font-mono); }

@@ -142,7 +142,7 @@ body:has(#palette[open]) { overflow: hidden; }
   .search-page { padding-block: 14px; }
   .search-field { gap: 6px; }
   .search-field input { height: 48px; font-size: 16px; }
-  .close-search { white-space: nowrap; font: .85rem var(--font-body); }
+  .close-search { white-space: nowrap; font: inherit; font-size: .85rem; }
   .close-search span:first-child { display: none; }
   .close-search span:last-child { display: inline; }
   .search-scopes { gap: 14px; flex-wrap: wrap; row-gap: 2px; }

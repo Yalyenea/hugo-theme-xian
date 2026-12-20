@@ -121,7 +121,9 @@
 }
 .map-total strong {
   color: var(--text-color);
-  font: 500 clamp(.96rem, 9cqmin, 3.5rem)/1.15 var(--font-title);
+  font-size: clamp(.96rem, 9cqmin, 3.5rem);
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: -.04em;
   display: block;
   margin-bottom: .1em;
@@ -167,8 +169,8 @@
   }
 }
 .link-preview h2, .link-preview p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2; }
-.link-preview h2 { font: 600 .96rem/1.4 var(--font-body); }
-.link-preview p { margin: 4px 0; font: .84rem/1.65 var(--font-body); }
+.link-preview h2 { font-size: .96rem; font-weight: 600; line-height: 1.4; }
+.link-preview p { margin: 4px 0; font-size: .84rem; line-height: 1.65; }
 .link-preview span { font: .68rem var(--font-mono); color: var(--secondary-text); }
 .link-preview.touch a { pointer-events: auto; text-decoration: underline; }
 .discovery-message { position: absolute; inset: 0; display: grid; place-items: center; color: var(--secondary-text); font-size: .95rem; pointer-events: none; }

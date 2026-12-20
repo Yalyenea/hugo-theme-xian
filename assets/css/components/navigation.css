@@ -32,7 +32,7 @@
 .mast-string button:is(:hover, :focus-visible) svg { opacity: 1; stroke-width: 1.5; }
 .mast-string path + path { stroke: var(--signal-rose); opacity: .72; }
 .nav-row { height: var(--mast-height); padding-top: 10px; gap: 54px; }
-.brand { font: bold 2rem/1 var(--font-title); letter-spacing: -.06em; }
+.brand { font: bold 2rem/1 var(--font-brand); letter-spacing: -.06em; }
 .brand span, .intro span { color: var(--signal-rose); }
 .brand:hover, #sections a:hover, .tools a:hover { text-decoration: none; }
 #sections { gap: 30px; height: 100%; font-size: .98rem; }
