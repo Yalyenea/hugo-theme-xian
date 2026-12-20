@@ -1,7 +1,3 @@
-@view-transition {
-  navigation: auto;
-}
-
 /* Keep the signal behind the content inside the body's isolated paint layer. */
 .site-signal {
   position: fixed;
@@ -79,12 +75,6 @@
     opacity: 0.2;
   }
 
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
 }
 
 @media print {

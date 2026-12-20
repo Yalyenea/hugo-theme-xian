@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- Declare cross-page transitions before external CSS loads so slow responses do not skip the transition. Local favicons mounted as Hugo assets now get a content fingerprint.
 - The flower now turns as one shape on page changes, theme switches and header plucks. The trip between the homepage and the reading corner takes 340 ms. The 14° turn takes 780 ms. Only the flower is captured, so links remain clickable during the transition. Reduced motion disables these effects.
 - KaTeX renders nearby equations and releases distant ones. Equation references resolve across the article. Printing renders every equation.
 - English paragraph balancing runs near the viewport and pauses during scrolling. Paragraphs with live equations use the browser's line wrapping.

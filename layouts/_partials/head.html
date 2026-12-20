@@ -2,6 +2,8 @@
 {{ $enableMath := and .IsPage (or (eq .Params.math true) $hasPseudocode) }}
 <head>
   <meta charset="utf-8" />
+  {{/* The new document must opt in before the network stylesheet arrives. */}}
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   {{ hugo.Generator }}
   {{ if eq .Layout "explore" }}
     <link rel="preload" as="fetch" href="{{ "weekly-links.json" | relURL }}" crossorigin>
@@ -22,11 +24,14 @@
   <meta property="og:locale" content="{{ replace .Site.Language.Locale "-" "_" }}" />
   <link rel="canonical" href="{{ .Permalink }}" />
 
-  {{- if .Site.Params.favicon -}}
-  <link rel="apple-touch-icon" href="{{ .Site.Params.favicon }}" />
-  <link rel="icon" href="{{ .Site.Params.favicon }}" />
-  <link rel="shortcut" href="{{ .Site.Params.favicon }}" />
-  {{- end -}}
+  {{ $favicon := .Site.Params.favicon }}
+  {{ with $favicon }}
+    {{ with resources.Get (strings.TrimPrefix "/" .) }}
+      {{ $favicon = (. | fingerprint).RelPermalink }}
+    {{ end }}
+    <link rel="apple-touch-icon" href="{{ $favicon }}">
+    <link rel="icon" href="{{ $favicon }}">
+  {{ end }}
 
   {{ range .AllTranslations }}
   <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}" />
@@ -69,7 +74,7 @@
   <meta property="og:description" content="{{ or .Description .Summary .Site.Params.description | plainify }}" />
   <meta name="description" content="{{ or .Description .Summary .Site.Params.description | plainify }}" />
   {{- end }}
-  {{ with .Site.Params.favicon }}<meta property="og:image" content="{{ . | absURL }}" />{{ end }}
+  {{ with $favicon }}<meta property="og:image" content="{{ . | absURL }}" />{{ end }}
   {{ $bundle := "site" }}
   {{ $files := slice "tokens" "base" "components/navigation" "components/search" "components/shortcuts" "signal-motion" }}
   {{ if eq .Layout "projects" }}
@@ -98,9 +103,9 @@
   {{ if or .IsHome (and .IsSection (ne .Layout "explore")) }}
     <script>document.documentElement.toggleAttribute('data-compact', localStorage.getItem('list-mode') === 'compact')</script>
   {{ end }}
+  <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
   {{ $signal := resources.Get "js/signal-motion.js" | minify }}
   <script>{{ $signal.Content | safeJS }}</script>
-  <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
   {{ if $hasPseudocode }}
     {{ $algorithmStyle := resources.Get "css/pseudocode.css" | minify | fingerprint }}
     <link rel="stylesheet" href="{{ $algorithmStyle.RelPermalink }}" integrity="{{ $algorithmStyle.Data.Integrity }}" crossorigin="anonymous" />
