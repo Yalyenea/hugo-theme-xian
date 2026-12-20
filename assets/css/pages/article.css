@@ -143,6 +143,10 @@ html[lang^="zh"] .markdown-body,
     line-height: 1.8;
 }
 
+.post .post-content :is(li, dd, figcaption) {
+    text-wrap: pretty;
+}
+
 .post .post-content h2 {
     margin: 2.3em 0 0.55em;
     font-size: 1.3em;

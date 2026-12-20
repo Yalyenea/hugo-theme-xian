@@ -49,6 +49,9 @@
 {{ if and .IsPage (not (in (slice "projects" "search") .Layout)) }}
   {{ $files = $files | append "article" }}
 {{ end }}
+{{ if not (in (slice "explore" "search") .Layout) }}
+  {{ $files = $files | append "rag" }}
+{{ end }}
 {{ range $files }}
   {{ $js := resources.Get (printf "js/%s.js" .) | minify | fingerprint }}
   <script src="{{ $js.RelPermalink }}" defer></script>

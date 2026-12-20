@@ -8,7 +8,7 @@
 .project + .project { border-top: 1px solid var(--rule); }
 .project-copy { max-width: 29rem; }
 .project h2 a { display: inline-flex; align-items: center; gap: 12px; }
-.project p { margin: 12px 0 18px; line-height: 1.8; text-wrap: pretty; }
+.project p { margin: 12px 0 18px; line-height: 1.8; }
 .project-links { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: .9rem; }
 .project-links a { text-decoration: underline; text-decoration-color: var(--border-color); text-underline-offset: .3em; }
 .project-links a:hover { text-decoration-color: currentColor; }
