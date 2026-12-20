@@ -22,7 +22,7 @@
   }
 
   function createStrings() {
-    const colors = stage.querySelectorAll(".signal-layer");
+    const colors = stage.querySelectorAll("svg g");
     return [-38, -4, 29].map((angle, i) => ({
       color: colors[i], stroke: getComputedStyle(colors[i]).stroke, angle, rest: angle,
       steering: spring(angle), gain: spring(1), pull: spring(0),
@@ -237,10 +237,6 @@
     }
     const { x, y } = event.detail ? position(event) : { x: 0, y: -1 };
     pulse = { angle: Math.atan2(y, x), start: performance.now(), strength: 1 };
-    play();
-  });
-  canvas.addEventListener("pulse", event => {
-    pulse = { angle: -PI / 2, start: performance.now(), strength: Math.abs(event.detail) };
     play();
   });
   shuffle.addEventListener("click", () => {

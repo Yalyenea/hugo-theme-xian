@@ -98,10 +98,8 @@
   {{ if or .IsHome (and .IsSection (ne .Layout "explore")) }}
     <script>document.documentElement.toggleAttribute('data-compact', localStorage.getItem('list-mode') === 'compact')</script>
   {{ end }}
-  {{ if ne .Layout "explore" }}
-    {{ $signal := resources.Get "js/signal-motion.js" | minify }}
-    <script>{{ $signal.Content | safeJS }}</script>
-  {{ end }}
+  {{ $signal := resources.Get "js/signal-motion.js" | minify }}
+  <script>{{ $signal.Content | safeJS }}</script>
   <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
   {{ if $hasPseudocode }}
     {{ $algorithmStyle := resources.Get "css/pseudocode.css" | minify | fingerprint }}

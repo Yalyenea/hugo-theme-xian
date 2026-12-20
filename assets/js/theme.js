@@ -24,7 +24,6 @@
     }
     updateToggleButton(theme);
     updateGiscusTheme(theme);
-    window.dispatchEvent(new CustomEvent('xian-pluck', { detail: theme === themes.dark ? 1 : -1 }));
   }
   function updateToggleButton(theme) {
     const button = document.getElementById('theme-toggle');
@@ -58,7 +57,7 @@
   window.toggleTheme = () => {
     const next = getCurrentTheme() === themes.dark ? themes.light : themes.dark;
     localStorage.setItem(themeKey, next);
-    setTheme();
+    window.turnSignal(setTheme);
   };
 
   system.addEventListener('change', setTheme);

@@ -6,7 +6,6 @@
   margin-top: var(--mast-inset);
   z-index: 20;
   background: var(--bg-color);
-  view-transition-name: xian-mast;
   transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }

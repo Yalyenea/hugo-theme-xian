@@ -86,8 +86,7 @@
 
   function release(y) {
     if (reduced.matches) return bend(0);
-    const strength = Math.sign(y) * Math.min(1.4, .55 + Math.abs(y) / 32);
-    window.dispatchEvent(new CustomEvent('xian-pluck', { detail: strength }));
+    window.turnSignal();
     const start = performance.now();
     function ring(now) {
       const t = (now - start) / 1000;

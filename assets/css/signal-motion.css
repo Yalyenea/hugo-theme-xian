@@ -16,86 +16,58 @@
   view-transition-name: xian-signal;
 }
 
-.signal-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: center;
-}
+.site-signal svg { display: block; width: 100%; height: 100%; }
 .site-signal use { stroke-width: 1.6; }
 .site-signal .echo { stroke-width: 1; opacity: .34; }
 
 .site-signal .signal-highlight {
   opacity: 0;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: .045 .955;
+  stroke-width: 2.3;
+  stroke-dasharray: 0.025 0.975;
 }
 
-/* Both snapshots lean together, keeping the three fine lines aligned. */
-::view-transition-image-pair(xian-signal) {
-  animation: signal-lean 460ms ease-in-out;
-  isolation: isolate;
-}
+/* Only the flower is captured. Navigation and article links stay interactive. */
+:root { view-transition-name: none; }
+::view-transition { pointer-events: none; }
 
-@keyframes signal-lean {
-  38% { transform: rotate(-6deg) scale(.95); }
-  78% { transform: rotate(1.5deg) scale(1.015); }
-}
-
+/* The flower reaches its new position before the turn settles. */
 ::view-transition-group(xian-signal) {
   transform-origin: 0 0;
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(.24, .76, .28, 1);
 }
 
-::view-transition-group(xian-signal),
-::view-transition-old(xian-signal),
-::view-transition-new(xian-signal) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(.32, .08, .22, 1);
+::view-transition-image-pair(xian-signal) {
+  isolation: isolate;
 }
 
 ::view-transition-old(xian-signal),
 ::view-transition-new(xian-signal) {
   height: 100%;
-  object-fit: fill;
-  mix-blend-mode: plus-lighter;
-}
-
-::view-transition-old(xian-signal) { animation-name: page-leave; }
-::view-transition-new(xian-signal) { animation-name: page-enter; }
-
-::view-transition-group(xian-mast) {
-  z-index: 10;
-  animation-duration: 200ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(xian-mast),
-::view-transition-new(xian-mast) {
-  animation-duration: 180ms;
-}
-
-::view-transition-group(root) {
-  animation-duration: 180ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(root) {
-  animation: page-leave 140ms ease-out both;
-}
-
-::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation: page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  object-fit: fill;
+  transform-origin: center;
 }
 
-@keyframes page-leave {
-  to { opacity: 0; }
+.site-signal.is-entering svg,
+::view-transition-old(xian-signal),
+::view-transition-new(xian-signal) {
+  animation-duration: 780ms;
+  animation-timing-function: cubic-bezier(.22, .68, 0, 1);
 }
 
-@keyframes page-enter {
-  from { opacity: 0; }
+::view-transition-old(xian-signal) { animation-name: signal-fold; }
+.site-signal.is-entering svg,
+::view-transition-new(xian-signal) { animation-name: signal-unfold; }
+
+@keyframes signal-fold {
+  from { opacity: 1; transform: rotate(0deg); }
+  to { opacity: 0; transform: rotate(14deg); }
+}
+
+@keyframes signal-unfold {
+  from { opacity: 0; transform: rotate(-14deg); }
+  to { opacity: 1; transform: rotate(0deg); }
 }
 
 @media (max-width: 600px) {
