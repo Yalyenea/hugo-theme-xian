@@ -15,6 +15,7 @@
   {{- end -}}
 {{- end -}}
 <img
+  {{ with $candidates }}data-original-src="{{ $url.Path }}"{{ end }}
   src="{{ $src | safeURL }}"
   {{ with $image }}width="{{ .Width }}" height="{{ .Height }}"{{ end }}
   {{ with $candidates }}srcset="{{ delimit . ", " }}" sizes="auto, (max-width: 800px) 90vw, 720px"{{ end }}
