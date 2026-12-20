@@ -14,35 +14,36 @@
 /* pseudocode */
 
 .pseudocode-block {
-    margin: 1.2em 0;
+    margin: 0.85em 0;
     overflow: hidden;
-    border: 1px solid var(--pseudocode-line);
-    border-radius: 8px;
-    background: var(--pseudocode-bg);
+    border: 0;
+    border-block: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
     color: var(--text-color);
-    font-size: 0.94em;
+    font-size: 0.92em;
 }
 
 .pseudocode-title {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--pseudocode-line);
+    padding: 5px 2px;
+    border-bottom: 1px solid var(--rule);
     color: var(--pseudocode-accent);
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.45;
 }
 
 .pseudocode-body {
     counter-reset: pseudocode-step;
-    padding: 8px 0;
+    padding: 4px 0;
 }
 
 .pseudocode-row {
     display: grid;
-    grid-template-columns: 3.2rem max-content minmax(0, 1fr);
-    column-gap: 16px;
+    grid-template-columns: 2rem max-content minmax(0, 1fr);
+    column-gap: 12px;
     align-items: baseline;
-    padding: 5px 14px;
-    line-height: 1.7;
+    padding: 2px 2px;
+    line-height: 1.55;
 }
 
 .pseudocode-step {
@@ -87,13 +88,13 @@
 
 @media screen and (max-width: 600px) {
     .pseudocode-title {
-        padding: 9px 12px;
+        padding: 7px 2px;
     }
 
     .pseudocode-row {
-        grid-template-columns: 2.4rem max-content minmax(0, 1fr);
+        grid-template-columns: 1.8rem max-content minmax(0, 1fr);
         column-gap: 10px;
-        padding: 5px 12px;
+        padding: 4px 2px;
     }
 
     .pseudocode-content {

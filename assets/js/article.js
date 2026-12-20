@@ -24,6 +24,21 @@
     }
 
     function enhanceCodeBlocks() {
+      // Wrap standalone fenced code blocks (without language) so they share the same card and copy UI.
+      document.querySelectorAll('.markdown-body pre').forEach(function (pre) {
+        if (pre.closest('.highlight')) {
+          return;
+        }
+        const codeNode = pre.querySelector('code');
+        if (!codeNode || codeNode.classList.contains('language-pseudo')) {
+          return;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'highlight';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+      });
+
       document.querySelectorAll('.markdown-body .highlight').forEach(function (block) {
         if (block.querySelector('.code-block-toolbar')) {
           return;

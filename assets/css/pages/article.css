@@ -18,18 +18,65 @@
     font-weight: inherit;
 }
 
+.markdown-body mark {
+    background: var(--mark-bg);
+    color: inherit;
+    padding: 0.08em 0.3em;
+    border-radius: 3px;
+}
+
 .markdown-body blockquote {
-    margin: 0;
-    padding: 0 1em;
+    margin: 0.85em 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--blockquote-color);
-    border-left: 0.25em solid var(--blockquote-border);
+}
+
+.markdown-body blockquote::before,
+.markdown-body blockquote::after {
+    content: "";
+    display: block;
+    height: 14px;
+    background:
+        var(--quote-wave) 24px center / 88px 14px no-repeat,
+        linear-gradient(to right, currentColor 24px, transparent 24px 112px, currentColor 112px) center / 100% 1px no-repeat;
+    color: color-mix(in srgb, var(--text-color) 38%, transparent);
+}
+
+.markdown-body blockquote::after {
+    transform: rotate(180deg);
+}
+
+.markdown-body.post-content blockquote > :first-child {
+    margin-top: 0.3em;
+}
+
+.markdown-body.post-content blockquote > :last-child {
+    margin-bottom: 0.35em;
+}
+
+.markdown-body blockquote blockquote {
+    margin: 0.7em 0;
+    padding: 0 0 0 1em;
+    border-left: 1px solid var(--rule);
+}
+
+.markdown-body blockquote blockquote::before,
+.markdown-body blockquote blockquote::after {
+    display: none;
 }
 
 .markdown-body pre {
+    margin: 0;
+    padding: 7px 2px;
     overflow: auto;
     white-space: pre;
     overflow-wrap: anywhere;
-    border-radius: 10px;
+    font-size: 0.8em;
+    line-height: 1.45;
+    border-radius: 0;
+    background: transparent;
 }
 
 .markdown-body .chroma .cl {
@@ -39,11 +86,12 @@
 
 .markdown-body code {
     font-family: var(--font-mono);
-    padding: 0.2em 0.4em;
-    font-size: 85%;
-    background-color: var(--code-bg);
+    padding: 0.08em 0.32em;
+    font-size: 0.84em;
+    background-color: color-mix(in srgb, var(--border-color) 20%, transparent);
     color: var(--code-text);
-    border-radius: 6px;
+    border: 0;
+    border-radius: 3px;
 }
 
 /* reset code */
@@ -53,59 +101,68 @@
     font-size: 100%;
     background: transparent;
     border: 0;
+    border-radius: 0;
 }
 
 /* code block toolbar */
 
 .markdown-body .highlight {
     position: relative;
-    border-radius: 10px;
-    margin-bottom: 1em;
-    background-color: var(--code-bg);
+    margin: 0.75em 0;
+    border: 0;
+    border-block: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
 }
 
 .code-block-toolbar {
     position: absolute;
-    top: 0;
+    top: 1px;
     right: 0;
     z-index: 5;
+    line-height: 1;
 }
 
 .code-copy-button {
-    background: var(--code-bg);
+    background: color-mix(in srgb, var(--bg-color) 92%, transparent);
     border: none;
     color: var(--secondary-text);
     cursor: pointer;
+    font-family: var(--font-body);
     font-size: 0.75rem;
-    padding: 6px 10px;
-    font-family: inherit;
-    display: flex;
+    line-height: 1.2;
+    padding: 1px 0 1px 6px;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    border-radius: 0 10px 0 6px;
-    opacity: 0.8;
-    transition: all 0.2s;
+    opacity: 0.75;
+    transition: color 0.16s, opacity 0.16s;
 }
 
-.code-copy-button:hover {
+.code-copy-button:hover,
+.code-copy-button:focus-visible {
     opacity: 1;
-    color: var(--text-color);
-    background: var(--code-bg);
+    color: var(--link-color);
 }
 
-.code-copy-language {
-    text-transform: capitalize;
-    font-weight: 600;
+.code-copy-button[data-copied="true"] {
+    opacity: 1;
+    color: var(--signal-pine);
+}
+
+.code-copy-language,
+.code-copy-action {
+    font-weight: 400;
 }
 
 .code-copy-action {
     display: none;
-    border-left: 1px solid var(--border-color);
-    padding-left: 6px;
-    margin-left: 6px;
 }
 
-.code-copy-button:hover .code-copy-action {
+.code-copy-button:is(:hover, :focus-visible, [data-copied="true"]) .code-copy-language {
+    display: none;
+}
+
+.code-copy-button:is(:hover, :focus-visible, [data-copied="true"]) .code-copy-action {
     display: inline;
 }
 

@@ -1,7 +1,7 @@
 /* Rosé Pine Dawn (Light) */
 /* Generated using: hugo gen chromastyles --style=rose-pine-dawn */
 /* Background */ .bg { color:#575279;background-color:#faf4ed; }
-/* PreWrapper */ .chroma { padding: 16px; margin: 0; color:#575279;background-color:#faf4ed;-webkit-text-size-adjust:none; }
+/* PreWrapper */ .chroma { padding: 7px 2px; margin: 0; color:#575279;background-color:transparent;-webkit-text-size-adjust:none; }
 /* Error */ .chroma .err { color:#b4637a }
 /* LineLink */ .chroma .lnlinks { outline:none;text-decoration:none;color:inherit }
 /* LineTableTD */ .chroma .lntd { vertical-align:top;padding:0;margin:0;border:0; }
@@ -79,7 +79,7 @@
 /* Rosé Pine Moon (Dark) */
 /* Generated using: hugo gen chromastyles --style=rose-pine-moon */
 /* Background */ [data-theme="dark"] .bg { color:#e0def4;background-color:#232136; }
-/* PreWrapper */ [data-theme="dark"] .chroma { padding: 16px; margin: 0; color:#e0def4;background-color:#232136;-webkit-text-size-adjust:none; }
+/* PreWrapper */ [data-theme="dark"] .chroma { padding: 7px 2px; margin: 0; color:#e0def4;background-color:transparent;-webkit-text-size-adjust:none; }
 /* Error */ [data-theme="dark"] .chroma .err { color:#eb6f92 }
 /* LineLink */ [data-theme="dark"] .chroma .lnlinks { outline:none;text-decoration:none;color:inherit }
 /* LineTableTD */ [data-theme="dark"] .chroma .lntd { vertical-align:top;padding:0;margin:0;border:0; }
