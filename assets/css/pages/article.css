@@ -27,14 +27,38 @@
 
 .markdown-body blockquote {
     margin: 0.85em 0;
-    padding: 0;
+    padding: 0.05em 0 0.05em 1em;
     border: 0;
+    border-left: 1.5px solid color-mix(in srgb, var(--text-color) 32%, transparent);
     background: transparent;
     color: var(--blockquote-color);
 }
 
-.markdown-body blockquote::before,
-.markdown-body blockquote::after {
+.markdown-body.post-content blockquote > :first-child {
+    margin-top: 0;
+}
+
+.markdown-body.post-content blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+.markdown-body blockquote blockquote {
+    margin: 0.6em 0;
+}
+
+/* callout (Obsidian / GitHub alert style) */
+
+.markdown-body .callout {
+    margin: 0.95em 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: inherit;
+}
+
+.markdown-body .callout::before,
+.markdown-body .callout::after {
     content: "";
     display: block;
     height: 14px;
@@ -44,27 +68,81 @@
     color: color-mix(in srgb, var(--text-color) 38%, transparent);
 }
 
-.markdown-body blockquote::after {
+.markdown-body .callout::after {
     transform: rotate(180deg);
 }
 
-.markdown-body.post-content blockquote > :first-child {
+.markdown-body .callout-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.2em 1.5em;
+    text-align: center;
+    font-family: var(--font-title);
+    color: var(--text-color);
+    list-style: none;
+}
+
+.markdown-body .callout > details > summary.callout-title {
+    cursor: pointer;
+}
+
+.markdown-body .callout > details > summary.callout-title::-webkit-details-marker {
+    display: none;
+}
+
+.markdown-body .callout-title-inner {
+    --ring-fill: transparent;
+    --ring-color: color-mix(in srgb, var(--text-color) 65%, transparent);
+    position: relative;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.markdown-body .callout-title-inner::before,
+.markdown-body .callout-title-inner::after {
+    content: "";
+    position: absolute;
+    top: calc(-7px - 0.2em);
+    bottom: calc(50% - 4px);
+    width: 9px;
+    color: var(--ring-color);
+    background:
+        linear-gradient(currentColor, currentColor) center top / 1px calc(100% - 7px) no-repeat,
+        radial-gradient(circle, var(--ring-fill) 2.4px, currentColor 2.8px 3.4px, transparent 3.9px) center bottom / 9px 9px no-repeat;
+    pointer-events: none;
+}
+
+.markdown-body .callout-title-inner::before {
+    right: calc(100% + 0.55em);
+}
+
+.markdown-body .callout-title-inner::after {
+    left: calc(100% + 0.55em);
+}
+
+.markdown-body .callout > details:not([open]) > summary.callout-title > .callout-title-inner {
+    --ring-fill: currentColor;
+}
+
+.markdown-body .callout > details > summary.callout-title:hover > .callout-title-inner {
+    --ring-color: var(--signal-pine);
+}
+
+.markdown-body.post-content .callout-content > :first-child {
     margin-top: 0.3em;
 }
 
-.markdown-body.post-content blockquote > :last-child {
-    margin-bottom: 0.35em;
+.markdown-body.post-content .callout-content > :last-child {
+    margin-bottom: 0.4em;
 }
 
-.markdown-body blockquote blockquote {
-    margin: 0.7em 0;
-    padding: 0 0 0 1em;
-    border-left: 1px solid var(--rule);
+.markdown-body.post-content .callout-content > p:has(+ .katex-display) {
+    margin-bottom: 0;
 }
 
-.markdown-body blockquote blockquote::before,
-.markdown-body blockquote blockquote::after {
-    display: none;
+.markdown-body.post-content .callout-content > .katex-display + p {
+    margin-top: 0;
 }
 
 .markdown-body pre {
