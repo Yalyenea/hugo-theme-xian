@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- Blog summaries display the first local illustration beside the text on wide screens and below it on phones. Compact lists stay text-only. The header uses page link titles.
 - Blog posts use the first local illustration as their share image. Set `ogImage` to override it and `ogImageAlt` for localized alt text. Run `uv run themes/xian/scripts/build_og_images.py` before Hugo and mount `.tmp/og` at `assets/og` to render SVG covers as 1200 × 630 PNGs.
 - Articles and Weekly inherit the reader's standard browser font and default text size. Headings scale with that size. The wordmark, code and equations keep their original typefaces.
 - Projects can show technology tags with optional links. A project without a public URL displays its name and icon without a link.

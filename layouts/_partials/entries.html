@@ -1,9 +1,14 @@
 <div class="entries">
-  {{ range . }}
+  {{ range .pages }}
     <a class="entry" href="{{ .RelPermalink }}">
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
       <strong>{{ .Title }}</strong>
       {{ with .Params.summary }}<span>{{ . }}</span>{{ end }}
+      {{ if $.illustrated }}
+        {{ with partial "first-image.html" . }}
+          <img class="entry-art" src="{{ . }}" alt="" loading="lazy" decoding="async">
+        {{ end }}
+      {{ end }}
     </a>
   {{ end }}
 </div>

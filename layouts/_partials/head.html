@@ -76,9 +76,7 @@
   {{- end }}
   {{ $cover := .Params.ogImage }}
   {{ if and (not $cover) .IsPage (eq .Section "posts") }}
-    {{ with findRESubmatch `(?i)<img\b[^>]*?(?:data-original-src|\ssrc)="(/images/[^"]+\.(?:svg|png|jpe?g|webp))"` .Content 1 }}
-      {{ $cover = index . 0 1 }}
-    {{ end }}
+    {{ $cover = partial "first-image.html" . }}
   {{ end }}
   {{ with $cover }}
     {{ $path := strings.TrimPrefix "/" . }}

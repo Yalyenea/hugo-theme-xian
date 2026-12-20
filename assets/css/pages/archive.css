@@ -19,3 +19,35 @@
   .archive .line { gap: 8px; }
   .explore-link svg { display: none; }
 }
+
+.archive > .posts-end {
+  margin-top: clamp(32px, 5vw, 56px);
+  color: var(--secondary-text);
+  font: italic .95rem/1.6 var(--font-brand);
+  text-align: center;
+}
+.entry-art {
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: center;
+  width: 100%;
+  max-height: 9rem;
+  object-fit: contain;
+}
+:root[data-compact] .entry-art { display: none; }
+@media (min-width: 601px) {
+  :root:not([data-compact]) .archive .entry:has(.entry-art) {
+    grid-template-columns: max-content minmax(0, 1fr) 24%;
+    padding-block: 22px;
+  }
+  .entry-art { grid-area: 1 / 3 / 3 / 4; }
+}
+@media (min-width: 601px) and (max-width: 1050px) {
+  :root:not([data-compact]) .entry:has(.entry-art) strong { grid-column: 2 / -1; }
+  .entry-art { grid-row: 2; }
+}
+@media (max-width: 600px) {
+  :root:not([data-compact]) .archive .entry:has(.entry-art) time { grid-column: 1; }
+  :root:not([data-compact]) .archive .entry:has(.entry-art) strong { grid-area: 2 / 1 / auto / -1; }
+}
+:root:not([data-compact]) .entry:has(.entry-art) strong { text-wrap: balance; }

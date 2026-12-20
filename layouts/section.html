@@ -6,7 +6,9 @@
     {{ partial "explore-link.html" . }}
   </div>
   {{ with .RegularPages.ByDate.Reverse }}
-    {{ partial "entries.html" . }}
+    {{ $blog := eq $.Section "posts" }}
+    {{ partial "entries.html" (dict "pages" . "illustrated" $blog) }}
+    {{ if $blog }}<p class="posts-end" lang="en">More posts to come…</p>{{ end }}
   {{ else }}
     <p>{{ i18n "empty" }}</p>
   {{ end }}

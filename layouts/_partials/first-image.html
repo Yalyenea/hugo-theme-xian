@@ -1,0 +1,5 @@
+{{ $src := "" }}
+{{ with findRESubmatch `(?i)<img\b[^>]*?(?:data-original-src|\ssrc)="(/images/[^"]+\.(?:svg|png|jpe?g|webp))"` .Content 1 }}
+  {{ $src = index . 0 1 }}
+{{ end }}
+{{ return $src }}
