@@ -27,22 +27,29 @@
 .pseudocode-title {
     padding: 5px 2px;
     border-bottom: 1px solid var(--rule);
-    color: var(--pseudocode-accent);
-    font-weight: 700;
+    color: var(--text-color);
+    font-weight: 400;
     line-height: 1.45;
 }
 
+.pseudocode-caption-label {
+    margin-right: 0.55em;
+    color: var(--pseudocode-accent);
+    font-weight: 700;
+}
+
 .pseudocode-body {
+    --pseudo-indent-step: 1.25rem;
     counter-reset: pseudocode-step;
     padding: 4px 0;
 }
 
 .pseudocode-row {
     display: grid;
-    grid-template-columns: 2rem max-content minmax(0, 1fr);
+    grid-template-columns: 2rem minmax(0, 1fr);
     column-gap: 12px;
-    align-items: baseline;
-    padding: 2px 2px;
+    align-items: stretch;
+    padding: 0 2px;
     line-height: 1.55;
 }
 
@@ -52,6 +59,7 @@
 
 .pseudocode-step::before {
     content: counter(pseudocode-step);
+    padding-block: 2px;
     color: var(--secondary-text);
     font-family: var(--font-mono);
     font-size: 0.82em;
@@ -62,7 +70,23 @@
     content: "";
 }
 
+.pseudocode-line {
+    min-width: 0;
+    padding-block: 2px;
+    padding-left: calc(var(--pseudo-indent, 0) * var(--pseudo-indent-step));
+    background-image: repeating-linear-gradient(
+        to right,
+        transparent 0 0.35rem,
+        var(--rule) 0.35rem calc(0.35rem + 1px),
+        transparent calc(0.35rem + 1px) var(--pseudo-indent-step)
+    );
+    background-repeat: no-repeat;
+    background-size: calc(var(--pseudo-indent, 0) * var(--pseudo-indent-step)) 100%;
+    background-position: left top;
+}
+
 .pseudocode-label {
+    margin-right: 0.5em;
     color: var(--pseudocode-label);
     font-weight: 700;
     white-space: nowrap;
@@ -70,16 +94,7 @@
 
 .pseudocode-content {
     min-width: 0;
-    padding-left: calc(var(--pseudo-indent, 0) * 1.2rem);
     overflow-wrap: normal;
-}
-
-.pseudocode-label:empty {
-    display: none;
-}
-
-.pseudocode-label:empty + .pseudocode-content {
-    grid-column: 2 / 4;
 }
 
 .pseudocode-block .katex {
@@ -91,13 +106,13 @@
         padding: 7px 2px;
     }
 
-    .pseudocode-row {
-        grid-template-columns: 1.8rem max-content minmax(0, 1fr);
-        column-gap: 10px;
-        padding: 4px 2px;
+    .pseudocode-body {
+        --pseudo-indent-step: 0.95rem;
     }
 
-    .pseudocode-content {
-        padding-left: calc(var(--pseudo-indent, 0) * 0.9rem);
+    .pseudocode-row {
+        grid-template-columns: 1.8rem minmax(0, 1fr);
+        column-gap: 10px;
+        padding: 0 2px;
     }
 }

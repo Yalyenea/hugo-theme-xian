@@ -18,8 +18,8 @@
     function parsePseudocode(source) {
       const rows = [];
       const labels = {
-        REQUIRE: 'Input',
-        ENSURE: 'Output',
+        REQUIRE: 'Require:',
+        ENSURE: 'Ensure:',
         RETURN: 'Return',
         IF: 'If',
         ELSE: 'Else',
@@ -30,6 +30,14 @@
         REPEAT: 'Repeat',
         UNTIL: 'Until'
       };
+      const knownCommands = new Set([
+        'REQUIRE', 'ENSURE', 'STATE', 'STATEX', 'RETURN',
+        'IF', 'ELSE', 'ELSIF', 'ENDIF',
+        'FOR', 'FORALL', 'ENDFOR',
+        'WHILE', 'ENDWHILE',
+        'REPEAT', 'UNTIL',
+        'FUNCTION', 'ENDFUNCTION', 'PROCEDURE', 'ENDPROCEDURE'
+      ]);
       let caption = '';
       let indent = 0;
 
@@ -45,11 +53,13 @@
           return;
         }
 
-        const commandMatch = trimmed.match(/^\\([A-Z]+)\b\s*(.*)$/);
-        const command = commandMatch ? commandMatch[1] : 'STATE';
-        const content = stripBraces(commandMatch ? commandMatch[2] : trimmed);
+        const commandMatch = trimmed.match(/^\\([A-Za-z]+)\b\s*(.*)$/);
+        const candidate = commandMatch ? commandMatch[1].toUpperCase() : '';
+        const isKnown = knownCommands.has(candidate);
+        const command = isKnown ? candidate : 'STATE';
+        const content = stripBraces(isKnown ? commandMatch[2] : trimmed);
 
-        if (command === 'ENDIF' || command === 'ENDFOR' || command === 'ENDWHILE' || command === 'ELSE' || command === 'ELSIF') {
+        if (command === 'ENDIF' || command === 'ENDFOR' || command === 'ENDWHILE' || command === 'ENDFUNCTION' || command === 'ENDPROCEDURE' || command === 'ELSE' || command === 'ELSIF') {
           indent = Math.max(indent - 1, 0);
         }
 
@@ -58,7 +68,7 @@
           return;
         }
 
-        if (command === 'STATE') {
+        if (command === 'STATE' || command === 'STATEX') {
           rows.push({ kind: 'step', label: '', content, indent });
           return;
         }
@@ -74,7 +84,7 @@
           });
         }
 
-        if (command === 'IF' || command === 'FOR' || command === 'FORALL' || command === 'WHILE' || command === 'REPEAT' || command === 'ELSE' || command === 'ELSIF') {
+        if (command === 'IF' || command === 'FOR' || command === 'FORALL' || command === 'WHILE' || command === 'REPEAT' || command === 'FUNCTION' || command === 'PROCEDURE' || command === 'ELSE' || command === 'ELSIF') {
           indent += 1;
         }
       });
@@ -99,6 +109,7 @@
     }
 
     function renderPseudocodeBlocks() {
+      let algorithmIndex = 0;
       document.querySelectorAll('.markdown-body code.language-pseudo').forEach(function (codeNode) {
         const block = codeNode.closest('.highlight') || codeNode.closest('pre');
         if (!block || block.dataset.pseudocodeRendered === 'true') {
@@ -115,9 +126,13 @@
         wrapper.dataset.source = codeNode.textContent || '';
 
         if (parsed.caption) {
+          algorithmIndex += 1;
           const title = document.createElement('div');
           title.className = 'pseudocode-title';
-          title.innerHTML = escapeHtml(parsed.caption);
+          const hasPrefix = /^Algorithm\b/i.test(parsed.caption);
+          title.innerHTML = hasPrefix
+            ? escapeHtml(parsed.caption)
+            : '<span class="pseudocode-caption-label">Algorithm ' + algorithmIndex + '</span>' + escapeHtml(parsed.caption);
           wrapper.appendChild(title);
         }
 
@@ -129,16 +144,22 @@
           item.className = row.kind === 'meta' ? 'pseudocode-row pseudocode-meta' : 'pseudocode-row pseudocode-step';
           item.style.setProperty('--pseudo-indent', String(row.indent));
 
-          const label = document.createElement('span');
-          label.className = 'pseudocode-label';
-          label.textContent = row.label;
+          const line = document.createElement('div');
+          line.className = 'pseudocode-line';
+
+          if (row.label) {
+            const label = document.createElement('span');
+            label.className = 'pseudocode-label';
+            label.textContent = row.label;
+            line.appendChild(label);
+          }
 
           const content = document.createElement('span');
           content.className = 'pseudocode-content';
           content.innerHTML = escapeHtml(row.content);
 
-          item.appendChild(label);
-          item.appendChild(content);
+          line.appendChild(content);
+          item.appendChild(line);
           body.appendChild(item);
         });
 

@@ -2,7 +2,7 @@
   {{- $title := or .AlertTitle (title .AlertType) -}}
   {{- if ne .AlertSign "" -}}
     <div class="callout callout-{{ .AlertType | lower }}">
-      <details{{ if eq .AlertSign "+" }} open{{ end }}>
+      <details>
         <summary class="callout-title"><span class="callout-title-inner">{{ $title }}</span></summary>
         <div class="callout-content">{{ .Text }}</div>
       </details>
