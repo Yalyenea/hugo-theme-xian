@@ -1,6 +1,15 @@
 .skip { position: fixed; top: -80px; z-index: 50; padding: 12px; background: var(--bg-color); }
 .skip:focus { top: 0; }
-.mast { position: sticky; top: 0; margin-top: var(--mast-inset); z-index: 20; background: var(--bg-color); transition: transform .2s; }
+.mast {
+  position: sticky;
+  top: 0;
+  margin-top: var(--mast-inset);
+  z-index: 20;
+  background: var(--bg-color);
+  view-transition-name: xian-mast;
+  transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
 .mast.away:not(:focus-within) { transform: translateY(-100%); }
 .nav-row, #sections, .tools { display: flex; align-items: center; }
 /* Align the suspension points with the centre of the string. */
@@ -28,7 +37,7 @@
 .brand span, .intro span { color: var(--signal-rose); }
 .brand:hover, #sections a:hover, .tools a:hover { text-decoration: none; }
 #sections { gap: 30px; height: 100%; font-size: .98rem; }
-#sections > a { position: relative; display: flex; align-items: center; height: 100%; color: var(--text-color); }
+#sections > a { position: relative; display: flex; align-items: center; height: 100%; color: var(--text-color); transition: color .16s ease; }
 #sections > a[aria-current], #sections a:hover, .tools > :hover { color: var(--link-color); }
 @media (min-width: 741px) {
   #sections > a::before, #sections > a::after {
@@ -67,7 +76,7 @@
   --tool-height: 44px;
   --string-top: calc((var(--tool-height) + 10px - var(--mast-height)) / 2);
 }
-.tools > * { display: grid; place-items: center; width: 42px; height: var(--tool-height); color: var(--text-color); }
+.tools > * { display: grid; place-items: center; width: 42px; height: var(--tool-height); color: var(--text-color); transition: color .16s ease; }
 #theme-toggle {
   position: relative;
   transform-origin: 50% var(--string-top);
@@ -96,8 +105,8 @@
 #theme-toggle :is(.disk, .rays) { transform-origin: center; }
 #theme-toggle .disk { transform: scale(.52); }
 #theme-toggle .shade { transform: translate(12px, -12px); }
-:root[data-theme=dark] #theme-toggle :is(.disk, .shade) { transform: none; }
-:root[data-theme=dark] #theme-toggle .rays { transform: rotate(45deg) scale(.55); opacity: 0; }
+:root[data-xian-theme=dark] #theme-toggle :is(.disk, .shade) { transform: none; }
+:root[data-xian-theme=dark] #theme-toggle .rays { transform: rotate(45deg) scale(.55); opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   #theme-toggle :is(.disk, .shade, .rays) {
     transition: transform .48s cubic-bezier(.4, 0, .2, 1), opacity .25s;
@@ -112,6 +121,7 @@
   .mast-string::before { flex: 1; }
   .mast-string::after { flex-basis: 110px; }
   .mast-string button { width: min(76px, 20vw); }
+  #menu svg { transition: transform .22s cubic-bezier(0.22, 1, 0.36, 1), color .16s ease; }
   #menu[aria-expanded=true] svg { transform: rotate(45deg); color: var(--link-color); }
   .nav-row { gap: 10px; }
   .tools .mobile-only { display: grid; }
@@ -126,7 +136,17 @@
   #sections > a[aria-current] { font-weight: bold; }
   #sections .mobile-only { display: flex; gap: 18px; border-top: 1px solid var(--rule); padding-top: 12px; font-size: .8rem; }
 }
-@media (prefers-reduced-motion: reduce) { .mast { transition: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  #sections.open,
+  .rss[open] > div {
+    transition: opacity .18s cubic-bezier(0.22, 1, 0.36, 1), translate .18s cubic-bezier(0.22, 1, 0.36, 1);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .mast, #menu svg { transition: none; } }
 .rss { position: relative; }
 @media (min-width: 741px) { .tools > .rss { display: block; } }
 .rss summary { display: grid; place-items: center; width: 100%; height: 100%; list-style: none; cursor: pointer; }

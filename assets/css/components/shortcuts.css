@@ -25,6 +25,21 @@
     box-sizing: border-box;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .shortcut-overlay:not([hidden]) {
+        animation: shortcut-fade .16s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .shortcut-overlay:not([hidden]) .shortcut-panel {
+        animation: shortcut-pop .18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes shortcut-fade {
+        from { opacity: 0; }
+    }
+    @keyframes shortcut-pop {
+        from { opacity: 0; transform: translateY(-6px) scale(.98); }
+    }
+}
+
 .shortcut-title {
     font-family: var(--font-title);
     font-size: 1.2rem;

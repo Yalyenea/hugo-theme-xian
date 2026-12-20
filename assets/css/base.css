@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 :root { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
+:root[data-xian-theme=dark] { color-scheme: dark; }
 body {
   isolation: isolate;
   margin: 0;

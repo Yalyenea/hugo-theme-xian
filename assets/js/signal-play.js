@@ -3,14 +3,15 @@
   const pluck = stage.querySelector(".signal-pluck");
   const shuffle = document.querySelector(".signal-shuffle");
   const canvas = stage.querySelector("canvas");
-  const ctx = canvas.getContext("2d");
+  let ctx;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const compact = matchMedia("(max-width: 600px)");
   const { PI, sin, cos, abs, exp } = Math;
   const clamp = (x, low, high) => Math.max(low, Math.min(x, high));
 
   // Sample the same polar curves as scripts/generate_signal.py in SVG units.
-  const samples = Array.from({ length: 1100 }, (_, i) => {
+  let samples;
+  const sampleCurve = () => Array.from({ length: 1100 }, (_, i) => {
     const theta = PI * (i / 550 - 1);
     const a = theta - 0.24 + (theta < -PI + 0.24 ? 2 * PI : 0);
     return { phase: PI / 2 * sin(theta), a, x: cos(a), y: sin(a) };
@@ -21,15 +22,20 @@
   }
 
   function createStrings() {
-    const colors = stage.querySelectorAll("g");
+    const colors = stage.querySelectorAll(".signal-layer");
     return [-38, -4, 29].map((angle, i) => ({
-      color: colors[i], angle, rest: angle,
+      color: colors[i], stroke: getComputedStyle(colors[i]).stroke, angle, rest: angle,
       steering: spring(angle), gain: spring(1), pull: spring(0),
       x: spring(0), y: spring(0),
     }));
   }
 
+  function refreshColors() {
+    for (const s of strings) s.stroke = getComputedStyle(s.color).stroke;
+  }
+
   let strings = createStrings();
+  let stageWidth = stage.getBoundingClientRect().width;
   let drag, pulse, frame, previous;
   let moved = false;
 
@@ -37,19 +43,35 @@
     const phase = PI / 2 * sin(string.steering.value * PI / 180);
     const age = pulse && (now - pulse.start - i * 55) / 900;
     const ringing = age > 0 && age < 1;
+    const hasPull = string.pull.value !== 0;
     const paths = compact.matches ? [1] : [1, 0.92, 0.83];
     const curves = paths.map(() => new Path2D());
     const highlight = new Path2D();
     let lit = false;
 
-    for (const p of samples) {
-      const delta = p.phase - phase;
-      const denominator = 14 * sin(delta);
-      const amplitude = abs(denominator) < 1e-10 ? 1 : abs(sin(14 * delta) / denominator);
-      const length = 285 * amplitude ** 0.55 * string.gain.value;
-      const dx = string.x.value - p.x * (70 + length);
-      const dy = string.y.value - p.y * (70 + length);
-      const pull = string.pull.value * exp(-(dx * dx + dy * dy) / 24000);
+    // Hover and pulses displace the same base curve until its steering changes.
+    if (phase !== string.phase) {
+      string.phase = phase;
+      string.lengths ??= new Float64Array(samples.length);
+      for (let k = 0; k < samples.length; k++) {
+        const delta = samples[k].phase - phase;
+        const denominator = 14 * sin(delta);
+        const amplitude = abs(denominator) < 1e-10 ? 1 : abs(sin(14 * delta) / denominator);
+        string.lengths[k] = 285 * amplitude ** 0.55;
+      }
+    }
+    for (let k = 0; k < samples.length; k++) {
+      const p = samples[k];
+      const length = string.lengths[k] * string.gain.value;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (hasPull) {
+        const dx = string.x.value - p.x * (70 + length);
+        const dy = string.y.value - p.y * (70 + length);
+        const pull = string.pull.value * exp(-(dx * dx + dy * dy) / 24000);
+        offsetX = dx * pull;
+        offsetY = dy * pull;
+      }
       let wave = 0;
       let bright = false;
       if (ringing) {
@@ -62,8 +84,8 @@
       }
       for (let j = 0; j < paths.length; j++) {
         const radius = 70 + length * paths[j] + wave;
-        const x = p.x * radius + dx * pull;
-        const y = p.y * radius + dy * pull;
+        const x = p.x * radius + offsetX;
+        const y = p.y * radius + offsetY;
         curves[j].lineTo(x, y);
         if (j === 0 && bright) {
           if (lit) highlight.lineTo(x, y);
@@ -73,7 +95,7 @@
       lit = bright;
     }
 
-    ctx.strokeStyle = getComputedStyle(string.color).stroke;
+    ctx.strokeStyle = string.stroke;
     curves.forEach((curve, j) => {
       curve.closePath();
       ctx.lineWidth = j ? 1 : 1.6;
@@ -101,6 +123,13 @@
     }
   }
 
+  function hideCanvas() {
+    if (canvas.hidden) return;
+    canvas.hidden = true;
+    // The static SVG takes over. Release the high-DPI backing buffer.
+    canvas.width = canvas.height = 0;
+  }
+
   function render(now) {
     const dt = Math.min((now - previous) / 1000, 0.05);
     previous = now;
@@ -114,12 +143,16 @@
         if (s.value !== s.target || s.speed) playing = true;
       }
     });
-    canvas.hidden = !playing && strings.every(s =>
+    const hidden = !playing && strings.every(s =>
       s.steering.value === s.angle && s.gain.value === 1 && !s.pull.value);
-    if (canvas.hidden) return;
+    if (hidden) return hideCanvas();
 
-    const size = Math.round(stage.getBoundingClientRect().width * devicePixelRatio);
+    const size = Math.round(stageWidth * Math.min(devicePixelRatio || 1, 2));
+    if (!size) return;
+    if (canvas.hidden) canvas.hidden = false;
     if (canvas.width !== size) canvas.width = canvas.height = size;
+    ctx ??= canvas.getContext("2d");
+    samples ??= sampleCurve();
     ctx.setTransform(size / 800, 0, 0, size / 800, size / 2, size / 2);
     ctx.clearRect(-400, -400, 800, 800);
     ctx.lineJoin = "round";
@@ -159,7 +192,7 @@
   });
 
   pluck.addEventListener("pointermove", event => {
-    if (!event.isPrimary) return;
+    if (!event.isPrimary || (!drag && (reduced.matches || event.pointerType === "touch"))) return;
     const point = position(event);
     if (drag) {
       if (drag.id !== event.pointerId) return;
@@ -173,7 +206,6 @@
         s.pull.target = 0;
       }
     } else {
-      if (reduced.matches || event.pointerType === "touch") return;
       for (const s of strings) {
         if (!s.pull.value) {
           s.x = spring(point.x);
@@ -207,6 +239,10 @@
     pulse = { angle: Math.atan2(y, x), start: performance.now(), strength: 1 };
     play();
   });
+  canvas.addEventListener("pulse", event => {
+    pulse = { angle: -PI / 2, start: performance.now(), strength: Math.abs(event.detail) };
+    play();
+  });
   shuffle.addEventListener("click", () => {
     for (const s of strings) s.rest = s.angle + (Math.random() - 0.5) * 28;
     release();
@@ -215,14 +251,22 @@
   function reset() {
     cancelAnimationFrame(frame);
     frame = drag = pulse = null;
-    canvas.hidden = true;
+    hideCanvas();
+    samples = null;
     strings = createStrings();
   }
 
   window.addEventListener("pageswap", reset);
   window.addEventListener("pagehide", reset);
   reduced.addEventListener("change", reset);
-  new ResizeObserver(play).observe(stage);
-  new MutationObserver(play).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new ResizeObserver((entries) => {
+    const width = entries[0]?.contentRect.width;
+    if (width) stageWidth = width;
+    play();
+  }).observe(stage);
+  new MutationObserver(() => {
+    refreshColors();
+    play();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-xian-theme"] });
   shuffle.disabled = pluck.disabled = false;
 })();

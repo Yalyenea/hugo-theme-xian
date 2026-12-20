@@ -15,7 +15,6 @@
     {{ if $post }}
       <time data-pagefind-meta="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
     {{ end }}
-    <button hidden id="resume">{{ i18n "continue" }} ↓</button>
   </header>
   {{ if findRE "<li>" .TableOfContents }}
     <aside class="toc" id="toc">

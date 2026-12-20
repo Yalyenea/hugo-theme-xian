@@ -62,6 +62,7 @@
   padding: clamp(8px, 1.65vh, 18px) 4px;
   color: var(--text-color);
   font-size: .98rem;
+  transition: color .16s ease;
 }
 .topics button + button { border-top: 1px solid var(--rule); }
 .topics button::before {
@@ -85,6 +86,7 @@
   font-size: .91rem;
   height: 46px;
   color: var(--secondary-text);
+  transition: color .16s ease;
 }
 .discovery-views svg { width: 17px; }
 .discovery-views button[aria-pressed=true], .discovery-views button:hover { color: var(--link-color); }
@@ -154,6 +156,15 @@
   box-shadow: 0 5px 22px #26233a10;
   color: var(--text-color);
   overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .link-preview:not([hidden]) {
+    transition: opacity .15s cubic-bezier(0.22, 1, 0.36, 1), transform .15s cubic-bezier(0.22, 1, 0.36, 1);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
 }
 .link-preview h2, .link-preview p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2; }
 .link-preview h2 { font: 600 .96rem/1.4 var(--font-body); }

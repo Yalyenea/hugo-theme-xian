@@ -43,7 +43,7 @@
 {{ if ne .Layout "search" }}
 <dialog id="palette" aria-label="{{ i18n "navSearch" }}">{{ partial "search.html" . }}</dialog>
 {{ end }}
-{{ $files := slice "navigation" "shortcuts" "search" }}
+{{ $files := slice "theme" "navigation" "shortcuts" "search" }}
 {{ if .IsHome }}{{ $files = $files | append "signal-play" }}{{ end }}
 {{ if eq .Layout "explore" }}{{ $files = $files | append "discovery" }}{{ end }}
 {{ if and .IsPage (not (in (slice "projects" "search") .Layout)) }}
@@ -52,7 +52,26 @@
 {{ if not (in (slice "explore" "search") .Layout) }}
   {{ $files = $files | append "rag" }}
 {{ end }}
+{{ $parts := slice }}
 {{ range $files }}
-  {{ $js := resources.Get (printf "js/%s.js" .) | minify | fingerprint }}
-  <script src="{{ $js.RelPermalink }}" defer></script>
+  {{ $parts = $parts | append (resources.Get (printf "js/%s.js" .)) }}
 {{ end }}
+{{ $bundle := $parts | resources.Concat (printf "js/bundle-%s.js" (delimit $files "-")) | minify | fingerprint }}
+<script src="{{ $bundle.RelPermalink }}" defer></script>
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/*.xml" } },
+          { "not": { "href_matches": "/*.md" } },
+          { "not": { "href_matches": "/*.json" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>

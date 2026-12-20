@@ -102,13 +102,17 @@
       const body = document.getElementById('toc-body');
       const mq = window.matchMedia('(max-width: 1199px)');
 
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let currentSection;
       function revealCurrent() {
         if (body.hidden || !currentSection) return;
         const link = currentSection.link.getBoundingClientRect();
         const panel = body.getBoundingClientRect();
-        if (link.top < panel.top) body.scrollTop += link.top - panel.top;
-        else if (link.bottom > panel.bottom) body.scrollTop += link.bottom - panel.bottom;
+        let nextTop = body.scrollTop;
+        if (link.top < panel.top) nextTop += link.top - panel.top;
+        else if (link.bottom > panel.bottom) nextTop += link.bottom - panel.bottom;
+        else return;
+        body.scrollTo({ top: nextTop, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
       }
 
       function setOpen(open) {
@@ -183,20 +187,29 @@
         revealCurrent();
       }
 
+      let activationLine;
+
       function updateActive() {
-        const activationLine = parseFloat(getComputedStyle(headings[0]).scrollMarginTop) + 1;
-        let current = headings[0];
-        for (const heading of headings) {
-          if (heading.getBoundingClientRect().top > activationLine) {
-            break;
-          }
-          current = heading;
-        }
+        activationLine ??= parseFloat(getComputedStyle(headings[0]).scrollMarginTop) + 1;
         // A short final section may never reach the activation line.
         if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
-          current = headings[headings.length - 1];
+          setActive(headings[headings.length - 1].id);
+          return;
         }
-        setActive(current.id);
+        // Binary search the last heading whose top is at or above activationLine.
+        let low = 0;
+        let high = headings.length - 1;
+        let currentIndex = 0;
+        while (low <= high) {
+          const mid = (low + high) >> 1;
+          if (headings[mid].getBoundingClientRect().top <= activationLine) {
+            currentIndex = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+        setActive(headings[currentIndex].id);
       }
 
       let scheduled = false;
@@ -212,7 +225,10 @@
       }
 
       window.addEventListener('scroll', scheduleUpdate, { passive: true });
-      window.addEventListener('resize', scheduleUpdate);
+      window.addEventListener('resize', function () {
+        activationLine = undefined;
+        scheduleUpdate();
+      });
       window.addEventListener('hashchange', scheduleUpdate);
       new ResizeObserver(scheduleUpdate).observe(document.getElementById('post-content'));
       scheduleUpdate();
@@ -229,6 +245,7 @@
       button.onclick = async () => {
         const url = new URL(location.href);
         url.hash = heading.id;
+        history.replaceState(null, '', url.hash);
         await navigator.clipboard.writeText(url.href);
         button.classList.add('copied');
         button.textContent = '✓';
@@ -238,19 +255,5 @@
         }, 1500);
       };
       heading.append(button);
-    });
-    const key = 'reading:' + location.pathname;
-    const saved = Number(localStorage.getItem(key));
-    const resume = document.querySelector('#resume');
-    if (saved > 0 && !location.hash && !scrollY) {
-      resume.hidden = false;
-      resume.onclick = () => {
-        resume.hidden = true;
-        scrollTo(0, saved);
-      };
-    }
-    window.addEventListener('pagehide', () => {
-      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 30) localStorage.removeItem(key);
-      else if (scrollY > 200) localStorage.setItem(key, scrollY);
     });
 })();

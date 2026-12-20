@@ -1,5 +1,23 @@
+{{- $url := urls.Parse .Destination -}}
+{{- $src := .Destination -}}
+{{- $image := false -}}
+{{- $candidates := slice -}}
+{{- if and (hasPrefix .Destination "/images/") (findRE `(?i)\.(png|jpe?g|webp)$` $url.Path) -}}
+  {{- with resources.Get (strings.TrimPrefix "/" $url.Path) -}}
+    {{- $image = . -}}
+    {{- if and (ne .MediaType.SubType "webp") (gt .Width 720) -}}
+      {{- $small := .Resize "720x webp q86" -}}
+      {{- $large := .Resize (printf "%dx webp q86" (math.Min 1440 .Width | int)) -}}
+      {{- $image = $small -}}
+      {{- $src = $small.RelPermalink -}}
+      {{- $candidates = slice (printf "%s 720w" $src) (printf "%s %dw" $large.RelPermalink $large.Width) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 <img
-  src="{{ .Destination | safeURL }}"
+  src="{{ $src | safeURL }}"
+  {{ with $image }}width="{{ .Width }}" height="{{ .Height }}"{{ end }}
+  {{ with $candidates }}srcset="{{ delimit . ", " }}" sizes="auto, (max-width: 800px) 90vw, 720px"{{ end }}
   alt="{{ .PlainText }}"
   {{ with .Title }}title="{{ . }}"{{ end }}
   loading="lazy"

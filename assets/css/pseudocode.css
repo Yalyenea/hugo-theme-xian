@@ -4,7 +4,7 @@
   --pseudocode-accent: #907aa9;
   --pseudocode-label: #286983;
 }
-[data-theme="dark"] {
+[data-xian-theme="dark"] {
   --pseudocode-bg: #2a273f;
   --pseudocode-line: #393552;
   --pseudocode-accent: #c4a7e7;

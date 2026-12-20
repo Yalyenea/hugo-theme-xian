@@ -133,9 +133,6 @@ other = "摘要"
 [empty]
 other = "暂无公开文章"
 
-[continue]
-other = "继续阅读"
-
 [copySection]
 other = "复制章节链接"
 

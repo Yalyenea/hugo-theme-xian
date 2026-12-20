@@ -133,9 +133,6 @@ other = "Summaries"
 [empty]
 other = "No published posts yet"
 
-[continue]
-other = "Resume reading"
-
 [copySection]
 other = "Copy section link"
 

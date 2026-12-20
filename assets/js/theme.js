@@ -1,38 +1,30 @@
 (function () {
-    const themeKey = 'theme';
-    const themes = { light: 'light', dark: 'dark', system: 'system' };
-    const lightThemeLabel = document.querySelector('meta[name="theme-switch-light-label"]');
-    const darkThemeLabel = document.querySelector('meta[name="theme-switch-dark-label"]');
-    const themeLabels = {
-      light: lightThemeLabel ? lightThemeLabel.content : 'Switch to light mode',
-      dark: darkThemeLabel ? darkThemeLabel.content : 'Switch to dark mode'
-    };
+  const themeKey = 'theme';
+  const themes = { light: 'light', dark: 'dark', system: 'system' };
+  const lightThemeLabel = document.querySelector('meta[name="theme-switch-light-label"]');
+  const darkThemeLabel = document.querySelector('meta[name="theme-switch-dark-label"]');
+  const themeLabels = {
+    light: lightThemeLabel ? lightThemeLabel.content : 'Switch to light mode',
+    dark: darkThemeLabel ? darkThemeLabel.content : 'Switch to dark mode'
+  };
 
-  function getSystemTheme() {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  function getStoredTheme() {
-    return localStorage.getItem(themeKey);
-  }
+  const system = matchMedia('(prefers-color-scheme: dark)');
   function getCurrentTheme() {
-    const stored = getStoredTheme();
-    if (stored && stored !== themes.system) {
-      return stored;
-    }
-    return getSystemTheme();
+    const stored = localStorage.getItem(themeKey);
+    if (stored && stored !== themes.system) return stored;
+    return system.matches ? themes.dark : themes.light;
   }
-  function setTheme(theme) {
+  function setTheme() {
+    const theme = getCurrentTheme();
     const root = document.documentElement;
-    if (theme === themes.system) {
-      theme = getSystemTheme();
-    }
     if (theme === themes.dark) {
-      root.setAttribute('data-theme', 'dark');
+      root.setAttribute('data-xian-theme', 'dark');
     } else {
-      root.removeAttribute('data-theme');
+      root.removeAttribute('data-xian-theme');
     }
     updateToggleButton(theme);
     updateGiscusTheme(theme);
+    window.dispatchEvent(new CustomEvent('xian-pluck', { detail: theme === themes.dark ? 1 : -1 }));
   }
   function updateToggleButton(theme) {
     const button = document.getElementById('theme-toggle');
@@ -63,44 +55,12 @@
       'https://giscus.app'
     );
   }
-  function ensureButtonUpdated() {
-    updateToggleButton(getCurrentTheme());
-  }
-  function initTheme() {
-    const stored = getStoredTheme();
-    if (stored) {
-      setTheme(stored === themes.system ? getSystemTheme() : stored);
-    } else {
-      setTheme(themes.system);
-    }
-  }
-  function toggleTheme() {
-    const current = getStoredTheme() || themes.system;
-    let next;
-    if (current === themes.system) {
-      next = getSystemTheme() === 'dark' ? themes.light : themes.dark;
-    } else if (current === themes.dark) {
-      next = themes.light;
-    } else {
-      next = themes.dark;
-    }
+  window.toggleTheme = () => {
+    const next = getCurrentTheme() === themes.dark ? themes.light : themes.dark;
     localStorage.setItem(themeKey, next);
-    setTheme(next);
-  }
+    setTheme();
+  };
 
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
-    const stored = getStoredTheme();
-    if (!stored || stored === themes.system) {
-      setTheme(themes.system);
-    }
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureButtonUpdated);
-  } else {
-    ensureButtonUpdated();
-  }
-
-  window.toggleTheme = toggleTheme;
-  initTheme();
+  system.addEventListener('change', setTheme);
+  updateToggleButton(getCurrentTheme());
 })();

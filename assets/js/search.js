@@ -122,13 +122,30 @@ const searchUI = (() => {
   let scope = 'all', version = 0, timer, pending;
 
   const pagefind = () => import(labels.pagefind);
-  function open() {
-    if (dialog && !dialog.open) dialog.showModal();
-    input.focus();
-    if (scope !== 'links') pagefind().then(api => api.init()).catch(console.error);
+  const trigger = document.querySelector('#open-search');
+  let ready, warmup;
+  function prepare() {
+    clearTimeout(warmup);
+    if (scope !== 'links') {
+      ready ??= pagefind().then(api => api.init()).catch(error => {
+        ready = undefined;
+        console.error(error);
+      });
+    }
     if (labels.links && (scope === 'all' || scope === 'links')) searchUI.load().catch(console.error);
   }
-  document.querySelector('#open-search').onclick = event => {
+  function open() {
+    prepare();
+    if (dialog && !dialog.open) dialog.showModal();
+    input.focus();
+  }
+  trigger.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') warmup = setTimeout(prepare, 90);
+  });
+  trigger.addEventListener('pointerleave', () => clearTimeout(warmup));
+  trigger.addEventListener('pointerdown', prepare);
+  trigger.addEventListener('focus', prepare);
+  trigger.onclick = event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     open();
@@ -245,7 +262,7 @@ const searchUI = (() => {
     }
     timer = setTimeout(() => run().catch(fail), delay);
   }
-  searchUI.bind(input, results, query => queue(query, 65));
+  searchUI.bind(input, results, query => queue(query, 16));
   scopes.forEach(button => button.onclick = () => {
     input.focus();
     if (scope === button.dataset.scope) return;

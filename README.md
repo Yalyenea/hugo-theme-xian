@@ -26,7 +26,7 @@ Open [the home page](http://127.0.0.1:1313/). Rerun `just dev` after edits, or u
 
 Xian (弦) means “string.” Hover over the curves to pull them gently, or tap to pluck them. Drag horizontally to steer the curves and vertically to change their amplitude. Release to let them spring back. Click the period after the site title for a new pattern.
 
-Click the waveform in the header or drag it up or down and release. The site title and navigation spring back with the string. Use the sun or moon on the far right to switch themes.
+Click the waveform in the header or drag it up or down and release. The site title and navigation spring back with the string. Use the sun or moon on the far right to switch themes. The flower responds to plucks and theme changes unless the reader prefers reduced motion.
 
 ## Start a site
 
@@ -63,11 +63,23 @@ The example serves Chinese at `/` and English at `/en/`. Paths below are relativ
 
 - **Projects** live in [data/projects.toml](exampleSite/data/projects.toml). Each item has a name, URL and localized descriptions. Add `icon`, `cover` or a Hugo page reference such as `article = "/posts/rhythm"` as needed.
 - **RSS** includes full feeds for Home, Blog and Weekly in each language.
-- **Math** uses KaTeX from jsDelivr when `math = true`. A fenced `pseudo` block enables algorithm and math rendering automatically.
+- **Math** uses KaTeX from jsDelivr when `math = true`. A fenced `pseudo` block enables algorithm and math rendering automatically. Xian resolves equation references across the article, renders formulas near the viewport and renders the full article for printing.
 - **Markdown** publication is off by default. Enabling `params.publishMarkdown` exposes the complete source of articles, including front matter.
+
+### Article images
+
+To generate responsive images from `static/images/`, add this mount to the site's `hugo.toml`.
+
+```toml
+[[module.mounts]]
+source = "static/images"
+target = "assets/images"
+```
+
+Keep using Markdown such as `![Description](/images/example.png)`. For PNG and JPEG images wider than 720 pixels, Hugo generates WebP variants at 720 pixels and up to 1440 pixels wide. Original URLs stay available. Raw HTML `<img>` tags bypass the Markdown hook.
 
 ## Customization
 
-Override theme files at the same relative paths in your site. [tokens.css](assets/css/tokens.css) defines colors and fonts. [generate_signal.py](scripts/generate_signal.py) draws the static curves and [signal-play.js](assets/js/signal-play.js) animates them on the home page. Keep their curve parameters in sync.
+Override theme files at the same relative paths in your site. [tokens.css](assets/css/tokens.css) defines colors and fonts. Use `:root[data-xian-theme="dark"]` for dark mode. [generate_signal.py](scripts/generate_signal.py) draws the static curves and [signal-play.js](assets/js/signal-play.js) animates them on the home page. Keep their curve parameters in sync.
 
 Xian grew out of [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff), a fork of [YinYang](https://github.com/joway/hugo-theme-yinyang). The [MIT license](LICENSE.md) retains the original notice.

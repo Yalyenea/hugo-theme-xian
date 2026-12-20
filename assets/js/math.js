@@ -1,11 +1,4 @@
 (function () {
-  const DELIMITERS = [
-    { left: '$$', right: '$$', display: true },
-    { left: '$', right: '$', display: false },
-    { left: '\\(', right: '\\)', display: false },
-    { left: '\\[', right: '\\]', display: true }
-  ];
-
   const IGNORED_TAGS = new Set([
     'SCRIPT', 'NOSCRIPT', 'STYLE', 'TEXTAREA', 'PRE', 'CODE', 'OPTION'
   ]);
@@ -81,8 +74,6 @@
       }
       segments.push({
         type: 'math',
-        left,
-        right,
         display,
         body: text.slice(i + left.length, end)
       });
@@ -186,7 +177,7 @@
       acceptNode: function (node) {
         let el = node.parentElement;
         while (el && el !== root) {
-          if (IGNORED_TAGS.has(el.tagName) || el.classList.contains('katex') || el.classList.contains('pseudocode-block')) {
+          if (IGNORED_TAGS.has(el.tagName) || el.classList.contains('katex')) {
             return NodeFilter.FILTER_REJECT;
           }
           el = el.parentElement;
@@ -208,13 +199,12 @@
     return records;
   }
 
-  function processLabeledMath(article) {
-    const records = collectMathNodes(article);
+  function processLabeledMath(records) {
     const labels = new Map();
     const usedIds = new Set();
     let counter = 0;
 
-    function transformRow(row) {
+    function transformRow(row, seg) {
       const names = [];
       const stripped = row.replace(LABEL_RE, function (_, rawName) {
         const name = rawName.trim();
@@ -225,6 +215,7 @@
       if (!names.length) return row;
 
       const id = makeAnchorId(names[0], usedIds);
+      (seg.ids ??= []).push(id);
       const explicitTag = findExplicitTag(stripped);
       let refText;
       let eqrefText;
@@ -268,49 +259,38 @@
           const trail = envMatch[5];
           const parts = splitTopLevelRows(inner);
           const rebuilt = parts.map(function (part) {
-            return transformRow(part.row) + part.sep;
+            return transformRow(part.row, seg) + part.sep;
           }).join('');
           seg.body = lead + '\\begin{' + env + '*}' + rebuilt + '\\end{' + env + '*}' + trail;
         } else {
-          seg.body = transformRow(seg.body);
+          seg.body = transformRow(seg.body, seg);
         }
       });
     });
 
     // Pass 2: rewrite \eqref and \ref into clickable anchor links (supports forward references).
     records.forEach(function (record) {
-      let changed = false;
-      const nextText = record.segments.map(function (seg) {
-        if (seg.type !== 'math') return seg.value;
-        const updatedBody = seg.body.replace(/\\(eq)?ref\{([^}]+)\}/g, function (full, isEq, rawName) {
+      record.segments.forEach(function (seg) {
+        if (seg.type !== 'math') return;
+        seg.body = seg.body.replace(/\\(eq)?ref\{([^}]+)\}/g, function (full, isEq, rawName) {
           const entry = labels.get(rawName.trim());
           if (!entry) return full;
           return '\\href{#' + entry.id + '}{\\text{' + (isEq ? entry.eqrefText : entry.refText) + '}}';
         });
-        const rebuilt = seg.left + updatedBody + seg.right;
-        if (rebuilt !== seg.left + seg.body + seg.right) {
-          changed = true;
-        }
-        return rebuilt;
-      }).join('');
-
-      if (changed || nextText !== record.node.nodeValue) {
-        record.node.nodeValue = nextText;
-      }
+      });
     });
     return labels.size > 0;
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function initMath() {
     const article = document.getElementById('article');
-    if (!article || typeof renderMathInElement !== 'function') {
+    if (!article || typeof katex === 'undefined') {
       return;
     }
 
-    const hasLabels = processLabeledMath(article);
-
-    renderMathInElement(article, {
-      delimiters: DELIMITERS,
+    const records = collectMathNodes(article);
+    const hasLabels = processLabeledMath(records);
+    const options = {
       throwOnError: false,
       trust: hasLabels
         ? function (context) {
@@ -323,12 +303,100 @@
             return false;
           }
         : false
-    });
+    };
+    const formulas = new Map();
+    const anchors = new Map();
 
-    if (hasLabels) {
-      article.querySelectorAll('[id^="eq-"]').forEach(function (anchor) {
-        anchor.style.scrollMarginTop = 'var(--anchor-offset)';
-      });
+    function render(slot) {
+      if (slot.firstChild) return;
+      const { body, display } = formulas.get(slot);
+      katex.render(body, slot, { ...options, displayMode: display });
+      slot.removeAttribute('aria-label');
+      slot.removeAttribute('role');
     }
-  });
+
+    // Load before the viewport reaches a formula, but keep it for another
+    // screen on the way out so reversing scroll doesn't rebuild it.
+    const preload = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) render(entry.target);
+      }
+    }, { rootMargin: '900px 0px' });
+
+    // Preserve the measured size before discarding KaTeX's tree. A wrapped
+    // inline equation cannot be replaced by a single rectangular placeholder.
+    const release = new IntersectionObserver(entries => {
+      const leaving = entries.filter(({ target, isIntersecting, boundingClientRect }) =>
+        !isIntersecting && target.firstChild && boundingClientRect.height &&
+        !target.contains(document.activeElement) && !target.matches(':has(:target)') &&
+        !getSelection().containsNode(target, true) && target.getClientRects().length === 1
+      );
+      for (const { target, boundingClientRect } of leaving) {
+        const { body, display } = formulas.get(target);
+        if (display) target.style.setProperty('--math-height', boundingClientRect.height + 'px');
+        else target.style.setProperty('--math-width', boundingClientRect.width + 'px');
+        target.setAttribute('role', 'math');
+        target.setAttribute('aria-label', body);
+        target.replaceChildren();
+      }
+    }, { rootMargin: '1900px 0px' });
+
+    function observe(slot) {
+      preload.observe(slot);
+      release.observe(slot);
+    }
+
+    for (const { node, segments } of records) {
+      const fragment = document.createDocumentFragment();
+      for (const seg of segments) {
+        if (seg.type === 'text') {
+          fragment.append(seg.value);
+          continue;
+        }
+        const slot = document.createElement('span');
+        slot.className = seg.display ? 'math-block' : 'math-inline';
+        slot.setAttribute('role', 'math');
+        slot.setAttribute('aria-label', seg.body);
+        // Estimate the first layout in em, then reuse the measured dimensions.
+        if (seg.display) {
+          const rows = 1 + (seg.body.match(/\\\\/g) || []).length;
+          slot.style.setProperty('--math-height', (3.3 * rows) + 'em');
+        } else {
+          slot.style.setProperty('--math-width', Math.max(.7, seg.body.length / 6) + 'em');
+        }
+        for (const id of seg.ids || []) anchors.set(id, slot);
+        formulas.set(slot, { body: seg.body, display: seg.display });
+        fragment.append(slot);
+        observe(slot);
+      }
+      node.replaceWith(fragment);
+    }
+
+    function followHash() {
+      if (!location.hash) return;
+      let id;
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return;
+      }
+      const slot = anchors.get(id);
+      if (slot) render(slot);
+      document.getElementById(id)?.scrollIntoView();
+    }
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#eq-')) followHash();
+    });
+    followHash();
+    window.addEventListener('beforeprint', () => {
+      preload.disconnect();
+      release.disconnect();
+      for (const slot of formulas.keys()) render(slot);
+    });
+    window.addEventListener('afterprint', () => {
+      for (const slot of formulas.keys()) observe(slot);
+    });
+  }
+
+  initMath();
 })();

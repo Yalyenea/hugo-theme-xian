@@ -16,74 +16,86 @@
   view-transition-name: xian-signal;
 }
 
-.site-signal svg { display: block; width: 100%; height: 100%; }
-.site-signal g { transform-origin: center; }
+.signal-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+}
 .site-signal use { stroke-width: 1.6; }
 .site-signal .echo { stroke-width: 1; opacity: .34; }
+
 .site-signal .signal-highlight {
   opacity: 0;
-  stroke-width: 2.3;
-  stroke-dasharray: 0.025 0.975;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: .045 .955;
+}
+
+/* Both snapshots lean together, keeping the three fine lines aligned. */
+::view-transition-image-pair(xian-signal) {
+  animation: signal-lean 460ms ease-in-out;
+  isolation: isolate;
+}
+
+@keyframes signal-lean {
+  38% { transform: rotate(-6deg) scale(.95); }
+  78% { transform: rotate(1.5deg) scale(1.015); }
 }
 
 ::view-transition-group(xian-signal) {
-  animation-duration: 780ms;
-  animation-timing-function: cubic-bezier(0.22, 0.68, 0, 1);
+  transform-origin: 0 0;
 }
 
-::view-transition-image-pair(xian-signal) {
-  isolation: isolate;
+::view-transition-group(xian-signal),
+::view-transition-old(xian-signal),
+::view-transition-new(xian-signal) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(.32, .08, .22, 1);
 }
 
 ::view-transition-old(xian-signal),
 ::view-transition-new(xian-signal) {
   height: 100%;
-  mix-blend-mode: normal;
   object-fit: fill;
-  transform-origin: center;
-  animation-duration: 780ms;
-  animation-timing-function: cubic-bezier(0.22, 0.68, 0, 1);
+  mix-blend-mode: plus-lighter;
 }
 
-::view-transition-old(xian-signal) {
-  animation-name: signal-fold;
+::view-transition-old(xian-signal) { animation-name: page-leave; }
+::view-transition-new(xian-signal) { animation-name: page-enter; }
+
+::view-transition-group(xian-mast) {
+  z-index: 10;
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-::view-transition-new(xian-signal) {
-  animation-name: signal-unfold;
-}
-
-/* Returning home reverses the small turn while the browser restores its size. */
-html:has(body.is-home) {
-  --signal-enter-turn: 14deg;
-  --signal-exit-turn: -14deg;
-}
-
-@keyframes signal-fold {
-  from { opacity: 1; transform: rotate(0deg); }
-  to { opacity: 0; transform: rotate(var(--signal-exit-turn, 14deg)); }
-}
-
-@keyframes signal-unfold {
-  from { opacity: 0; transform: rotate(var(--signal-enter-turn, -14deg)); }
-  to { opacity: 1; transform: rotate(0deg); }
+::view-transition-old(xian-mast),
+::view-transition-new(xian-mast) {
+  animation-duration: 180ms;
 }
 
 ::view-transition-group(root) {
-  animation-duration: 100ms;
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::view-transition-old(root) {
-  display: none;
+  animation: page-leave 140ms ease-out both;
 }
 
 ::view-transition-new(root) {
   mix-blend-mode: normal;
-  animation: page-enter 100ms ease-out both;
+  animation: page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-leave {
+  to { opacity: 0; }
 }
 
 @keyframes page-enter {
-  from { opacity: .85; }
+  from { opacity: 0; }
 }
 
 @media (max-width: 600px) {

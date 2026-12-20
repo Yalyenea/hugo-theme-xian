@@ -1,14 +1,13 @@
 {{ $svg := resources.Get "signal.svg" | fingerprint }}
 <div class="site-signal">
-  <svg aria-hidden="true" viewBox="0 0 800 800" fill="none" stroke-linejoin="round">
-    {{ range slice "pine" "iris" "rose" }}
-    <g stroke="var(--signal-{{ . }})">
-      <use href="{{ $svg.RelPermalink }}#{{ . }}0" class="trace"/>
+  {{ range slice "pine" "iris" "rose" }}
+    <svg class="signal-layer" aria-hidden="true" viewBox="0 0 800 800" fill="none" stroke-linejoin="round" stroke="var(--signal-{{ . }})">
+      <use href="{{ $svg.RelPermalink }}#{{ . }}0"/>
       <use href="{{ $svg.RelPermalink }}#{{ . }}1" class="echo"/>
       <use href="{{ $svg.RelPermalink }}#{{ . }}2" class="echo"/>
-    </g>
-    {{ end }}
-  </svg>
+      <use href="{{ $svg.RelPermalink }}#{{ . }}0" class="signal-highlight"/>
+    </svg>
+  {{ end }}
   {{ if .IsHome }}
     <canvas aria-hidden="true" hidden></canvas>
     <button class="signal-pluck" aria-label="{{ i18n "pluckSignal" }}" disabled></button>

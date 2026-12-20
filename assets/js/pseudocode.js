@@ -92,22 +92,6 @@
       return { caption, rows };
     }
 
-    function renderMathInNode(node) {
-      if (!node || typeof renderMathInElement !== 'function') {
-        return;
-      }
-
-      renderMathInElement(node, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false },
-          { left: '\\[', right: '\\]', display: true }
-        ],
-        throwOnError: false
-      });
-    }
-
     function renderPseudocodeBlocks() {
       let algorithmIndex = 0;
       document.querySelectorAll('.markdown-body code.language-pseudo').forEach(function (codeNode) {
@@ -166,7 +150,6 @@
         wrapper.appendChild(body);
         block.dataset.pseudocodeRendered = 'true';
         block.replaceWith(wrapper);
-        renderMathInNode(wrapper);
       });
     }
 

@@ -6,6 +6,7 @@
 .archive h1 { font-size: clamp(1.65rem, 3vw, 2rem); }
 .archive > p { margin-top: 20px; }
 .archive .entry { padding-block: 12px; row-gap: 3px; }
+:root:not([data-compact]) .archive .entry { content-visibility: auto; contain-intrinsic-block-size: auto 84px; }
 .archive .entry span { font-size: .92rem; line-height: 1.65; }
 @media (max-width: 600px) {
   .archive .entry { grid-template-columns: 1fr auto; row-gap: 5px; }

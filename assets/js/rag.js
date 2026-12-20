@@ -1,5 +1,5 @@
 // Good Rag runtime for responsive English/Latin paragraphs.
-// Preserves original copy and inline markup (links, emphasis, code, KaTeX) while
+// Preserves original copy and inline markup (links, emphasis, code) while
 // choosing whole-paragraph breaks and subtle per-line tracking/word-spacing
 // within Good Rag's limits (+-20/1000 em tracking, +-20% word spacing).
 (() => {
@@ -23,7 +23,7 @@
     'not', 'very', 'more', 'most', 'such'
   ]);
 
-  const SELECTOR = '.post-content p, .post-content li, .project p, .entry span';
+  const SELECTOR = '.post-content p, .post-content li, .project p, .entry > span';
   const BLOCK_RE = /^(DIV|P|UL|OL|LI|PRE|TABLE|BLOCKQUOTE|H[1-6]|HR|FIGURE)$/;
   const CJK_RE = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/g;
   const CJK_PUNCT_RE = /[。，、；：！？「」『』《》【】]/;
@@ -31,7 +31,8 @@
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   const originals = new WeakMap();
-  const lastWidths = new WeakMap();
+  let lastWidths = new WeakMap();
+  const calibrationCache = new Map();
 
   function cleanWord(w) {
     return w.toLowerCase()
@@ -76,13 +77,12 @@
     return 0;
   }
 
-  // Inline atoms (KaTeX math, icons, spaceless inline code) keep their exact DOM box
+  // Inline atoms (icons, spaceless inline code) keep their exact DOM box
   // width and are never split internally.
   function isInlineAtom(node) {
     if (node.nodeType !== 1) return false;
     const tag = node.tagName;
     if (tag === 'SVG' || tag === 'IMG' || tag === 'PICTURE' || tag === 'MATH') return true;
-    if (node.classList && node.classList.contains('katex')) return true;
     if (tag === 'CODE' && !/\s/.test(node.textContent || '')) return true;
     return false;
   }
@@ -92,21 +92,18 @@
     return cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed';
   }
 
-  function shouldRag(el) {
+  function isCandidate(el) {
     if (!el.isConnected) return false;
     if (el.closest('pre, table, nav, .toc, .profile, .katex-display')) return false;
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
-    if (cs.textAlign === 'center' || cs.textAlign === 'justify') return false;
     // Skip list items that contain nested blocks or explicit hard breaks.
     for (let c = el.firstElementChild; c; c = c.nextElementSibling) {
       if (BLOCK_RE.test(c.tagName) || c.classList.contains('katex-display')) return false;
     }
-    if (el.querySelector('br:not(.rag-br)')) return false;
+    // Keep lazy equation slots connected; these paragraphs use native pretty wrapping.
+    if (el.querySelector('br:not(.rag-br), .math-inline, .math-block, .katex')) return false;
     const raw = (el.textContent || '').trim();
     if (!raw) return false;
-    // Skip CJK prose (including mixed English-title + Chinese-body entries);
-    // CSS text-wrap: pretty handles CJK cleanly without word-space tokenization.
+    // Skip CJK prose before reading computed styles to avoid unnecessary style recalculation.
     if (CJK_PUNCT_RE.test(raw)) return false;
     const nonSpace = raw.replace(/\s+/g, '');
     const cjkMatches = nonSpace.match(CJK_RE);
@@ -115,23 +112,32 @@
     return words.length >= 8;
   }
 
+  function shouldRag(el) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    if (cs.textAlign === 'center' || cs.textAlign === 'justify') return false;
+    return true;
+  }
+
   function fontSpec(cs) {
     return `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
   }
 
-  function measureTextSlice(text, cs, k) {
+  function measurer(cs, k) {
     ctx.font = fontSpec(cs);
     const ls = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
     if ('letterSpacing' in ctx) ctx.letterSpacing = ls;
     const lsExtra = 'letterSpacing' in ctx ? 0 : (parseFloat(ls) || 0);
     const ws = cs.wordSpacing === 'normal' || cs.wordSpacing === '0px' ? 0 : parseFloat(cs.wordSpacing);
-    const spaces = (text.match(/ /g) || []).length;
-    return (ctx.measureText(text).width + lsExtra * text.length + ws * spaces) * k;
+    return text => (ctx.measureText(text).width + lsExtra * text.length +
+      (ws ? ws * (text.match(/ /g) || []).length : 0)) * k;
   }
 
-  // Calibrate canvas metrics against actual DOM rendering (important for variable fonts
-  // and browser font overrides such as Rosewash).
+  // Calibrate canvas metrics against actual DOM rendering (cached per font/spacing key
+  // to avoid inserting a layout probe for every paragraph).
   function calibrate(el, cs) {
+    const key = `${fontSpec(cs)}|${cs.letterSpacing}|${cs.wordSpacing}`;
+    if (calibrationCache.has(key)) return calibrationCache.get(key);
     const sample = 'The quick brown fox jumps over a lazy dog, 1999.';
     const probe = document.createElement('span');
     probe.style.cssText = 'white-space:nowrap;position:absolute;visibility:hidden;left:0;top:0;pointer-events:none;';
@@ -139,8 +145,10 @@
     el.appendChild(probe);
     const domW = probe.getBoundingClientRect().width;
     el.removeChild(probe);
-    const canvasW = measureTextSlice(sample, cs, 1);
-    return domW > 0 && canvasW > 0 ? domW / canvasW : 1;
+    const canvasW = measurer(cs, 1)(sample);
+    const k = domW > 0 && canvasW > 0 ? domW / canvasW : 1;
+    calibrationCache.set(key, k);
+    return k;
   }
 
   // Walk the live DOM into whitespace-delimited tokens while recording exact break
@@ -162,7 +170,7 @@
       for (let n = parent.firstChild; n; n = n.nextSibling) {
         if (n.nodeType === 3) {
           const data = n.data;
-          const cs = getComputedStyle(parent);
+          const measure = measurer(getComputedStyle(parent), k);
           let i = 0;
           while (i < data.length) {
             if (data[i] === ' ' || data[i] === '\t' || data[i] === '\n' || data[i] === '\r') {
@@ -178,7 +186,7 @@
               const slice = data.slice(start, i);
               const t = ensureToken();
               t.text += slice;
-              t.width += measureTextSlice(slice, cs, k);
+              t.width += measure(slice);
               t.chars += slice.length;
             }
           }
@@ -200,7 +208,7 @@
     }
 
     walk(el);
-    const spaceW = measureTextSlice(' ', baseCs, k);
+    const spaceW = measurer(baseCs, k)(' ');
     return { tokens, breakPoints, spaceW };
   }
 
@@ -262,6 +270,9 @@
 
     let best = null;
     for (let e = 0; e <= 8; e++) {
+      // All remaining line costs are non-negative.
+      const penalty = e * e * 1.5;
+      if (best && penalty >= best.c) break;
       const edge = room - measure * e * 0.01;
       const at = Array.from({ length: n + 1 }, () => []);
       at[0].push({ c: 0, t: null, prev: null });
@@ -271,14 +282,15 @@
         for (let b = a + 1; b <= n; b++) {
           const q = evalLine(a, b, edge);
           if (!q) break;
+          if (best && q.cost + penalty >= best.c) continue;
           let top = null;
           for (let i = 0; i < at[a].length; i++) {
             const s = at[a][i];
             const jump = s.t === null || q.last ? 0 : EYE.jump * (s.t - q.t) * (s.t - q.t);
             const c = s.c + q.cost + jump;
-            if (!top || c < top.c) top = { c, t: q.t, prev: s, a, b, q };
+            if ((!best || c + penalty < best.c) && (!top || c < top.c)) top = { c, t: q.t, prev: s, a, b, q };
           }
-          at[b].push(top);
+          if (top) at[b].push(top);
         }
       }
 
@@ -287,7 +299,7 @@
         if (!done || at[n][i].c < done.c) done = at[n][i];
       }
       if (done) {
-        done.c += e * e * 1.5;
+        done.c += penalty;
         if (!best || done.c < best.c) best = done;
       }
     }
@@ -308,16 +320,6 @@
     const mids = [];
     let node;
     while ((node = walker.nextNode())) {
-      if (node.parentElement && node.parentElement.closest('.katex-mathml')) continue;
-      const katex = node.parentElement && node.parentElement.closest('.katex');
-      if (katex) {
-        const r = katex.getBoundingClientRect();
-        if (r.width > 0) {
-          const mid = (r.top + r.bottom) / 2;
-          if (!mids.some((m) => Math.abs(m - mid) <= 10)) mids.push(mid);
-        }
-        continue;
-      }
       if (!/\S/.test(node.data)) continue;
       range.selectNodeContents(node);
       const rects = range.getClientRects();
@@ -348,13 +350,16 @@
     walk(el);
 
     const perLine = [];
-    for (let i = 0; i < runs.length; i++) {
-      const [textNode, lineIdx] = runs[i];
+    const spacing = new Map();
+    for (const [node] of runs) {
+      if (spacing.has(node.parentNode)) continue;
+      const cs = getComputedStyle(node.parentNode);
+      spacing.set(node.parentNode, [parseFloat(cs.letterSpacing) || 0, parseFloat(cs.wordSpacing) || 0]);
+    }
+    for (const [textNode, lineIdx] of runs) {
       const f = fit[lineIdx];
       if (!f || f.last) continue;
-      const cs = getComputedStyle(textNode.parentNode);
-      const baseL = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing);
-      const baseW = cs.wordSpacing === 'normal' ? 0 : parseFloat(cs.wordSpacing);
+      const [baseL, baseW] = spacing.get(textNode.parentNode);
       const span = document.createElement('span');
       span.className = 'rag-fit';
       span.style.letterSpacing = (baseL + f.ls).toFixed(3) + 'px';
@@ -393,7 +398,7 @@
     })(el);
 
     for (let pass = 0; pass < 3; pass++) {
-      let worst = 0;
+      const updates = [];
       for (let i = 0; i < fit.length - 1; i++) {
         const spans = perLine[i];
         if (!spans || !spans.length) continue;
@@ -413,7 +418,6 @@
         if (!isFinite(hi) || !chars) continue;
         const actual = hi - left;
         const err = actual - fit[i].Leff;
-        worst = Math.max(worst, Math.abs(err));
         if (Math.abs(err) < 0.35) continue;
         for (let j = 0; j < spans.length; j++) {
           const nextLs = Math.max(
@@ -421,10 +425,11 @@
             Math.min(spans[j].__base + lim, spans[j].__ls - err / chars)
           );
           spans[j].__ls = nextLs;
-          spans[j].style.letterSpacing = nextLs.toFixed(3) + 'px';
+          updates.push(spans[j]);
         }
       }
-      if (worst < 0.35) break;
+      if (!updates.length) break;
+      for (const span of updates) span.style.letterSpacing = span.__ls.toFixed(3) + 'px';
     }
   }
 
@@ -437,13 +442,11 @@
   }
 
   function ragElement(el) {
+    if (!shouldRag(el)) return;
     if (!originals.has(el)) {
-      if (!shouldRag(el)) return;
       originals.set(el, el.innerHTML);
-    } else {
-      el.innerHTML = originals.get(el);
-      delete el.dataset.ragApplied;
-      if (!shouldRag(el)) return;
+    } else if (el.dataset.ragApplied) {
+      restore(el);
     }
 
     const cs = getComputedStyle(el);
@@ -460,10 +463,7 @@
     for (let attempt = 0; attempt < SLACK.length; attempt++) {
       const { tokens, breakPoints, spaceW } = collectTokens(el, cs, k);
       const plan = solveEven(tokens, spaceW, measure - SLACK[attempt], indent, em);
-      if (!plan || plan.lineCount < 2) {
-        restore(el);
-        return;
-      }
+      if (!plan || plan.lineCount < 2) return;
 
       // Insert <br class="rag-br"> from last break to first so earlier text nodes stay intact.
       let ok = true;
@@ -482,53 +482,86 @@
         const perLine = applyLineSpans(el, plan.fit);
         correctLines(el, perLine, plan.fit, em);
         if (visualLineCount(el) <= plan.lineCount) {
-          lastWidths.set(el, el.clientWidth);
           return;
         }
       }
-      el.innerHTML = originals.get(el);
-      delete el.dataset.ragApplied;
+      restore(el);
     }
-    restore(el);
   }
 
-  let targets = [];
-  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entries) => {
-    for (let i = 0; i < entries.length; i++) {
-      const el = entries[i].target;
-      const w = el.clientWidth;
-      if (w <= 0 || lastWidths.get(el) === w) continue;
-      lastWidths.set(el, w);
+  // Only measure nearby paragraphs. Resize and font events share a queue so
+  // neither can cancel unfinished work from the initial pass.
+  const nearby = new Set();
+  const pending = new Set();
+  let frame = 0;
+  let settleTimer = 0;
+  function schedule() {
+    if (pending.size && !frame && !settleTimer) frame = requestAnimationFrame(processQueue);
+  }
+
+  function deferDuringInteraction() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      settleTimer = 0;
+      schedule();
+    }, 100);
+  }
+
+  function processQueue() {
+    frame = 0;
+    const deadline = performance.now() + 4;
+    for (const el of pending) {
+      pending.delete(el);
       ragElement(el);
+      if (performance.now() >= deadline) break;
     }
-  }) : null;
-
-  function runAll() {
-    targets = Array.from(document.querySelectorAll(SELECTOR));
-    for (let i = 0; i < targets.length; i++) {
-      ragElement(targets[i]);
-      if (ro) ro.observe(targets[i]);
-    }
+    schedule();
   }
 
-  function scheduleRun() {
-    // Run after DOMContentLoaded (including KaTeX auto-render) and font readiness.
-    const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    ready.then(() => {
-      requestAnimationFrame(runAll);
+  function enqueue(el) {
+    pending.add(el);
+    schedule();
+  }
+
+  const sizes = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      const width = contentRect.width;
+      if (!width || lastWidths.get(target) === width) continue;
+      lastWidths.set(target, width);
+      enqueue(target);
+    }
+  });
+
+  const visibility = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) {
+        nearby.add(target);
+        sizes.observe(target);
+      } else {
+        nearby.delete(target);
+        sizes.unobserve(target);
+        if (pending.delete(target)) lastWidths.delete(target);
+      }
+    }
+  }, { rootMargin: '600px 0px' });
+
+  async function start() {
+    if (document.activeViewTransition) await document.activeViewTransition.finished;
+    await document.fonts.ready;
+    const candidates = Array.from(document.querySelectorAll(SELECTOR)).filter(isCandidate);
+    if (!candidates.length) return;
+    for (const el of candidates) visibility.observe(el);
+    window.addEventListener('scroll', deferDuringInteraction, { passive: true });
+    window.addEventListener('resize', deferDuringInteraction);
+    document.fonts.addEventListener('loadingdone', () => {
+      calibrationCache.clear();
+      lastWidths = new WeakMap();
+      nearby.forEach(enqueue);
     });
-    if (document.fonts && document.fonts.addEventListener) {
-      document.fonts.addEventListener('loadingdone', () => {
-        requestAnimationFrame(() => {
-          for (let i = 0; i < targets.length; i++) ragElement(targets[i]);
-        });
-      });
-    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', scheduleRun);
-  } else {
-    scheduleRun();
-  }
+  if (document.readyState === 'complete') start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();

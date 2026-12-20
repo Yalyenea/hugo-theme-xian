@@ -26,7 +26,7 @@ just dev
 
 鼠标靠近首页曲线时，线条会跟着轻轻移动。点一下可以拨弦，左右拖动改变方向，上下拖动改变振幅，松手后回弹。点击站名末尾的句点，换一个随机图案。
 
-点击页眉上的波形，或上下拖动后松手，站名和导航会随弦一起回弹。点击最右侧的太阳或月亮可切换明暗主题。
+点击页眉上的波形，或上下拖动后松手，站名和导航会随弦一起回弹。点击最右侧的太阳或月亮可切换明暗主题。拨弦和切换主题时，花瓣也会跟着转动。系统开启“减少动态效果”后，花瓣保持静止。
 
 ## 创建站点
 
@@ -63,11 +63,23 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 
 - **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称、网址和双语简介。可用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。
 - **RSS** 按语言为首页、博客和周刊提供全文订阅。
-- **公式**排版通过 `math = true` 启用，从 jsDelivr 加载 KaTeX。`pseudo` 代码块会自动启用算法和公式排版。
+- **公式**排版通过 `math = true` 启用，从 jsDelivr 加载 KaTeX。`pseudo` 代码块会自动启用算法和公式排版。主题先解析全文编号和交叉引用，再按阅读位置渲染公式。打印时渲染全文。
 - **Markdown** 源文件默认不公开。开启 `params.publishMarkdown` 后，文章源码和完整文件头都会公开。
+
+### 正文图片
+
+如需为 `static/images/` 中的图片生成响应式版本，在站点的 `hugo.toml` 添加挂载配置。
+
+```toml
+[[module.mounts]]
+source = "static/images"
+target = "assets/images"
+```
+
+Markdown 中仍写 `![说明](/images/example.png)`。宽度超过 720 像素的 PNG 和 JPEG 会生成 720 像素和至多 1440 像素宽的 WebP，原图地址保留。直接写在 HTML 中的 `<img>` 不经过这个渲染钩子。
 
 ## 自定义主题
 
-在站点内用相同的相对路径覆盖主题文件。颜色和字体见 [tokens.css](assets/css/tokens.css)。[generate_signal.py](scripts/generate_signal.py) 生成静态曲线，[signal-play.js](assets/js/signal-play.js) 处理首页交互，修改曲线参数时需保持两处一致。
+在站点内用相同的相对路径覆盖主题文件。深色模式选择器为 `:root[data-xian-theme="dark"]`。颜色和字体见 [tokens.css](assets/css/tokens.css)。[generate_signal.py](scripts/generate_signal.py) 生成静态曲线，[signal-play.js](assets/js/signal-play.js) 处理首页交互，修改曲线参数时需保持两处一致。
 
 弦源自 [Yinyang yfff](https://github.com/Yalyenea/hugo-theme-yinyang-yfff)，[MIT 许可](LICENSE.md) 保留了 [YinYang](https://github.com/joway/hugo-theme-yinyang) 的原始声明。
