@@ -18,7 +18,7 @@
               {{ .name }}
             {{ end }}
           </h2>
-          {{ with index . $.Language.Lang }}<p>{{ . }}</p>{{ end }}
+          {{ with index . $.Language.Lang }}<p>{{ $.RenderString (dict "display" "inline") . }}</p>{{ end }}
           {{ with .tags }}
             <ul class="project-tags">
               {{ range . }}
