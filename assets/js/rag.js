@@ -44,7 +44,6 @@
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  const originals = new WeakMap();
   let lastWidths = new WeakMap();
   const calibrationCache = new Map();
   const segmenters = new Map();
@@ -199,6 +198,7 @@
   function atomType(node) {
     if (node.nodeType !== 1) return '';
     const tag = node.tagName;
+    if (node.classList.contains('math-inline')) return ATOM_FREE;
     if (tag === 'SUP') return ATOM_ATTACHED;
     if (tag === 'SVG' || tag === 'IMG' || tag === 'PICTURE' || tag === 'MATH') return ATOM_FREE;
     if (tag === 'CODE' && !/\s/.test(node.textContent || '')) return ATOM_FREE;
@@ -214,6 +214,17 @@
     return cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed';
   }
 
+  // Count an equation once, without walking KaTeX's MathML and visible glyphs.
+  function* inlineNodes(el) {
+    for (const node of el.childNodes) {
+      if (node.nodeType === 3) yield node;
+      else if (node.nodeType === 1) {
+        if (node.classList.contains('math-inline')) yield node;
+        else yield* inlineNodes(node);
+      }
+    }
+  }
+
   function isCandidate(el) {
     if (!el.isConnected) return false;
     if (el.closest('pre, table, nav, .toc, .profile, .katex-display')) return false;
@@ -221,9 +232,10 @@
     for (let c = el.firstElementChild; c; c = c.nextElementSibling) {
       if (BLOCK_RE.test(c.tagName) || c.classList.contains('katex-display')) return false;
     }
-    // Keep lazy equation slots connected; these paragraphs use native pretty wrapping.
-    if (el.querySelector('br:not(.rag-br), .math-inline, .math-block, .katex')) return false;
-    const raw = (el.textContent || '').trim();
+    if (el.querySelector('br:not(.rag-br), .math-block, .katex:not(.math-inline *)')) return false;
+    const raw = el.querySelector('.math-inline')
+      ? Array.from(inlineNodes(el), node => node.data ?? ATOM_FREE).join('')
+      : el.textContent;
     if (!raw) return false;
     const wc = wordCount(raw);
     return wc >= 8 && wc <= 600;
@@ -355,7 +367,7 @@
               type: 'atom',
               node: n,
               width: w,
-              chars: 2,
+              chars: n.classList.contains('math-inline') ? 0 : 2,
               runStart: run.text.length,
               runEnd: run.text.length + 1,
               padL: 0,
@@ -592,14 +604,13 @@
   // Group text rects by vertical overlap so inline footnotes/code never look like extra lines.
   function visualLineCount(el) {
     const range = document.createRange();
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const lines = [];
-    let node;
-    while ((node = walker.nextNode())) {
-      if (!/\S/.test(node.data)) continue;
-      if (node.parentElement && node.parentElement.closest('sup')) continue;
-      range.selectNodeContents(node);
-      const rects = range.getClientRects();
+    for (const node of inlineNodes(el)) {
+      const isText = node.nodeType === 3;
+      if (isText && !/\S/.test(node.data)) continue;
+      if (node.parentElement.closest('sup')) continue;
+      if (isText) range.selectNodeContents(node);
+      const rects = isText ? range.getClientRects() : node.getClientRects();
       for (let i = 0; i < rects.length; i++) {
         const q = rects[i];
         if (q.width <= 0 || q.height <= 0) continue;
@@ -626,6 +637,7 @@
 
     if (bp.kind === 'space') {
       if (!bp.node.parentNode) return false;
+      br.dataset.space = bp.node.data.slice(bp.start, bp.end);
       const rest = bp.node.splitText(bp.start);
       rest.data = rest.data.slice(bp.end - bp.start);
       bp.node.parentNode.insertBefore(br, rest);
@@ -768,21 +780,18 @@
     }
   }
 
+  // Undo only our edits. Recreating the subtree would detach lazy math slots
+  // from the observers that render and release them.
   function restore(el) {
-    const orig = originals.get(el);
-    if (orig !== undefined) {
-      el.innerHTML = orig;
-      delete el.dataset.ragApplied;
-    }
+    for (const span of el.querySelectorAll('.rag-fit')) span.replaceWith(...span.childNodes);
+    for (const br of el.querySelectorAll('.rag-br')) br.replaceWith(br.dataset.space || '');
+    el.normalize();
+    delete el.dataset.ragApplied;
   }
 
   function ragElement(el) {
-    if (!shouldRag(el)) return;
-    if (!originals.has(el)) {
-      originals.set(el, el.innerHTML);
-    } else if (el.dataset.ragApplied) {
-      restore(el);
-    }
+    if (!shouldRag(el) || el.querySelector('.math-inline:empty')) return;
+    if (el.dataset.ragApplied) restore(el);
 
     const cs = getComputedStyle(el);
     const measure = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
@@ -859,6 +868,17 @@
     schedule();
   }
 
+  // Only direct slot changes matter. A paragraph can become visible before
+  // all of its equations have been rendered at their actual widths.
+  const mathChanges = new MutationObserver(entries => {
+    for (const { target, addedNodes } of entries) {
+      if (!addedNodes.length) continue;
+      const el = target.closest(SELECTOR);
+      lastWidths.delete(el);
+      if (nearby.has(el)) enqueue(el);
+    }
+  });
+
   const sizes = new ResizeObserver(entries => {
     for (const { target, contentRect } of entries) {
       const width = contentRect.width;
@@ -886,7 +906,12 @@
     await document.fonts.ready;
     const candidates = Array.from(document.querySelectorAll(SELECTOR)).filter(isCandidate);
     if (!candidates.length) return;
-    for (const el of candidates) visibility.observe(el);
+    for (const el of candidates) {
+      visibility.observe(el);
+      for (const slot of el.querySelectorAll('.math-inline')) {
+        mathChanges.observe(slot, { childList: true });
+      }
+    }
     window.addEventListener('scroll', deferDuringInteraction, { passive: true });
     window.addEventListener('resize', deferDuringInteraction);
     document.fonts.addEventListener('loadingdone', () => {

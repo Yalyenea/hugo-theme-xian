@@ -1,0 +1,5 @@
+{{- if eq .Type "block" -}}
+  {{- printf "\n$$\n%s\n$$\n" .Inner -}}
+{{- else -}}
+  {{- printf "$%s$" .Inner -}}
+{{- end -}}

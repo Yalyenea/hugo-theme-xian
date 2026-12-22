@@ -2,6 +2,10 @@
 
 ## 2026-12-23
 
+- Good Rag measures inline equations after KaTeX renders them. Reflow preserves the original nodes so distant equations can still unload and render again on return.
+- The Markdown passthrough hook escapes HTML characters in TeX, including comparisons like `i<j`. Links to the site's own blog posts stay on the preview host.
+- An example callout containing only a link to a local HTML demo under `/files/` embeds the demo in a sandboxed frame. A static illustration immediately before it appears in print.
+- Article SVG diagrams no longer have drop shadows. The table of contents uses the available viewport height and scrolls when needed.
 - Articles and RSS now support Obsidian syntax: block IDs (`^block-id` inline or standalone after blocks), same-page and cross-page wikilinks (`[[...]]` with headings, block targets and aliases), standard Markdown `#^block-id` links, block/section embeds (`![[...]]`), `==highlights==` and `%%comments%%`. Jumping to a block expands enclosing collapsed details, renders target math eagerly and flashes a gentle highlight.
 - Paragraph balancing now supports Chinese and mixed CJK/Latin text using `Intl.Segmenter` word boundaries, kinsoku punctuation rules, CJK function-word gluing, inline markup break hoisting and last-line widow tightening.
 

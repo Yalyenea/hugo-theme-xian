@@ -1,5 +1,10 @@
 {{- /* Rewrite Obsidian block fragments (#^id) on internal Markdown links to #block-id. */ -}}
 {{- $dest := .Destination -}}
+{{- /* Keep links to the site's own posts on the current preview host. */ -}}
+{{- $base := hugo.Sites.Default.BaseURL -}}
+{{- if hasPrefix $dest (printf "%sblog/" $base) -}}
+  {{- $dest = printf "/%s" (strings.TrimPrefix $base $dest) -}}
+{{- end -}}
 {{- $isExternal := or (hasPrefix $dest "http://") (hasPrefix $dest "https://") (hasPrefix $dest "mailto:") (hasPrefix $dest "tel:") -}}
 {{- if not $isExternal -}}
   {{- $dest = replaceRE `#\^([A-Za-z0-9-]+)$` `#block-$1` $dest -}}

@@ -1,6 +1,12 @@
 {{- if eq .Type "alert" -}}
   {{- $title := or .AlertTitle (title .AlertType) -}}
-  {{- if ne .AlertSign "" -}}
+  {{- $demo := findRESubmatch `^\s*<p><a href="(/files/[\w.-]+\.html)">[^<]+</a></p>\s*$` .Text -}}
+  {{- if and (eq .AlertType "example") $demo -}}
+    <div class="article-demo">
+      <iframe src="{{ index $demo 0 1 }}" title="{{ $title | plainify }}" sandbox="allow-scripts" loading="lazy"></iframe>
+      {{ .Text }}
+    </div>
+  {{- else if ne .AlertSign "" -}}
     <div class="callout callout-{{ .AlertType | lower }}">
       <details>
         <summary class="callout-title"><span class="callout-title-inner">{{ $title }}</span></summary>
