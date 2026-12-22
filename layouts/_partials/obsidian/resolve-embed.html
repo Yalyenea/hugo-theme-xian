@@ -1,0 +1,98 @@
+{{- /*
+  Resolve an Obsidian embed ![[...]] into HTML:
+  - Block embed: ![[#^block-id]], ![[Note#^block-id]], ![[Note#^block-id|Label]]
+  - Section embed: ![[#Heading]], ![[Note#Heading]]
+  - Full note embed: ![[Note]]
+  - Image embed: ![[image.png]], ![[image.png|400]], ![[image.png|Alt text]]
+*/ -}}
+{{- $page := .page -}}
+{{- $hostPage := .hostPage | default $page -}}
+{{- $inner := .inner -}}
+{{- $depth := .depth | default 0 -}}
+{{- $extraAttrs := .extraAttrs | default "" -}}
+
+{{- $pipeParts := split $inner "|" -}}
+{{- $rawTarget := strings.TrimSpace (index $pipeParts 0) -}}
+{{- $alias := "" -}}
+{{- if gt (len $pipeParts) 1 -}}
+  {{- $alias = strings.TrimSpace (delimit (after 1 $pipeParts) "|") -}}
+{{- end -}}
+
+{{- $hashParts := split $rawTarget "#" -}}
+{{- $pagePart := strings.TrimSpace (index $hashParts 0) -}}
+{{- $subParts := after 1 $hashParts -}}
+
+{{- /* Check for Obsidian image embeds (![[image.png]] or ![[image.png|400]]). */ -}}
+{{- $isImage := and (eq (len $subParts) 0) (gt (len (findRE `(?i)\.(?:png|jpe?g|webp|gif|svg|avif)$` $pagePart)) 0) -}}
+{{- if $isImage -}}
+  {{- $imgSrc := "" -}}
+  {{- $res := $page.Resources.GetMatch $pagePart -}}
+  {{- if $res -}}
+    {{- $imgSrc = $res.RelPermalink -}}
+  {{- else -}}
+    {{- $cleanPath := strings.TrimPrefix "/" (replace $pagePart "\\" "/") -}}
+    {{- $imgRes := or (resources.Get $cleanPath) (resources.Get (printf "images/%s" (path.Base $cleanPath))) -}}
+    {{- if $imgRes -}}
+      {{- $imgSrc = $imgRes.RelPermalink -}}
+    {{- else if fileExists (printf "static/%s" $cleanPath) -}}
+      {{- $imgSrc = printf "/%s" $cleanPath -}}
+    {{- else if fileExists (printf "static/images/%s" (path.Base $cleanPath)) -}}
+      {{- $imgSrc = printf "/images/%s" (path.Base $cleanPath) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $imgSrc -}}
+    {{- $widthAttr := "" -}}
+    {{- $alt := path.Base $pagePart -}}
+    {{- if $alias -}}
+      {{- if gt (len (findRE `^\d+$` $alias)) 0 -}}
+        {{- $widthAttr = printf ` width="%s"` $alias -}}
+      {{- else -}}
+        {{- $alt = $alias -}}
+      {{- end -}}
+    {{- end -}}
+    {{- return (printf `<img src="%s" alt="%s"%s loading="lazy" decoding="async">` $imgSrc $alt $widthAttr) -}}
+  {{- end -}}
+  {{- return (printf `<aside class="block-embed is-unresolved"%s><p class="block-embed-missing">%s: <code>%s</code></p></aside>` $extraAttrs (i18n "embedNotFound") $inner) -}}
+{{- end -}}
+
+{{- $isSamePage := eq $pagePart "" -}}
+{{- $targetPage := cond $isSamePage $page (partial "obsidian/resolve-page.html" (dict "site" $page.Site "target" $pagePart)) -}}
+
+{{- $body := "" -}}
+{{- $href := "" -}}
+{{- $sourceLabel := "" -}}
+
+{{- if and $targetPage (lt $depth 2) -}}
+  {{- $prepared := partialCached "obsidian/prepare.html" $targetPage $targetPage -}}
+  {{- $safeTitle := htmlEscape $targetPage.Title -}}
+  {{- if eq (len $subParts) 0 -}}
+    {{- $body = $prepared -}}
+    {{- $body = replaceRE `<span[^>]*class="block-anchor"[^>]*></span>` "" $body -}}
+    {{- $body = replaceRE `(?i)\s+id="[^"]*"` "" $body -}}
+    {{- $body = replaceRE `(?i)\s+data-block-id="[^"]*"` "" $body -}}
+    {{- $href = $targetPage.RelPermalink -}}
+    {{- $sourceLabel = cond (ne $alias "") $alias $safeTitle -}}
+  {{- else if hasPrefix (strings.TrimSpace (index $subParts 0)) "^" -}}
+    {{- $blockId := strings.TrimPrefix "^" (strings.TrimSpace (index $subParts 0)) -}}
+    {{- $body = partial "obsidian/extract-block.html" (dict "html" $prepared "blockId" $blockId) -}}
+    {{- $href = cond $isSamePage (printf "#block-%s" $blockId) (printf "%s#block-%s" $targetPage.RelPermalink $blockId) -}}
+    {{- $defaultLabel := cond $isSamePage (printf "^%s" $blockId) (printf "%s › ^%s" $safeTitle $blockId) -}}
+    {{- $sourceLabel = cond (ne $alias "") $alias $defaultLabel -}}
+  {{- else -}}
+    {{- $headingId := partial "obsidian/resolve-heading.html" (dict "headings" $targetPage.Fragments.Headings "path" $subParts) -}}
+    {{- if $headingId -}}
+      {{- $body = partial "obsidian/extract-block.html" (dict "html" $prepared "headingId" $headingId) -}}
+      {{- $href = cond $isSamePage (printf "#%s" $headingId) (printf "%s#%s" $targetPage.RelPermalink $headingId) -}}
+      {{- $headingDisplay := strings.TrimSpace (index $subParts (sub (len $subParts) 1)) -}}
+      {{- $defaultLabel := cond $isSamePage $headingDisplay (printf "%s › %s" $safeTitle $headingDisplay) -}}
+      {{- $sourceLabel = cond (ne $alias "") $alias $defaultLabel -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $body -}}
+  {{- $resolvedBody := partial "obsidian/render.html" (dict "page" $targetPage "hostPage" $hostPage "html" $body "depth" (add $depth 1)) -}}
+  {{- return (printf `<aside class="block-embed"%s><div class="block-embed-body">%s</div><div class="block-embed-meta"><a class="block-embed-source" href="%s" aria-label="%s: %s">%s</a></div></aside>` $extraAttrs $resolvedBody $href (i18n "embedSource") ($sourceLabel | plainify) $sourceLabel) -}}
+{{- end -}}
+
+{{- return (printf `<aside class="block-embed is-unresolved"%s><p class="block-embed-missing">%s: <code>%s</code></p></aside>` $extraAttrs (i18n "embedNotFound") $inner) -}}

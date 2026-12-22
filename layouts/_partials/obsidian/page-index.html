@@ -1,0 +1,37 @@
+{{- /*
+  Build a cached lookup index of all regular pages in a language site.
+  Keys are lowercased for case-insensitive Obsidian wikilink resolution.
+*/ -}}
+{{- $byPath := dict -}}
+{{- $byBase := dict -}}
+{{- $bySlug := dict -}}
+{{- $byTitle := dict -}}
+
+{{- range .RegularPages -}}
+  {{- $p := . -}}
+  {{- with $p.File -}}
+    {{- $relPath := strings.TrimSuffix (printf ".%s" .Ext) (replace .Path "\\" "/") -}}
+    {{- $relPath = strings.TrimPrefix "/" (lower $relPath) -}}
+    {{- if and $relPath (not (isset $byPath $relPath)) -}}
+      {{- $byPath = merge $byPath (dict $relPath $p) -}}
+    {{- end -}}
+    {{- $base := lower .ContentBaseName -}}
+    {{- if and $base (not (isset $byBase $base)) -}}
+      {{- $byBase = merge $byBase (dict $base $p) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $p.Slug -}}
+    {{- $slug := lower . -}}
+    {{- if and $slug (not (isset $bySlug $slug)) -}}
+      {{- $bySlug = merge $bySlug (dict $slug $p) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $p.Title -}}
+    {{- $title := lower (strings.TrimSpace (htmlUnescape .)) -}}
+    {{- if and $title (not (isset $byTitle $title)) -}}
+      {{- $byTitle = merge $byTitle (dict $title $p) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "byPath" $byPath "byBase" $byBase "bySlug" $bySlug "byTitle" $byTitle) -}}

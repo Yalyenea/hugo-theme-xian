@@ -234,9 +234,114 @@
       scheduleUpdate();
     }
 
+    function initBlockLinks(container) {
+      if (!container) {
+        return;
+      }
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const timers = new WeakMap();
+
+      function parseBlockId(rawHash) {
+        if (!rawHash || rawHash === '#') return '';
+        let decoded = rawHash.slice(1);
+        try {
+          decoded = decodeURIComponent(decoded);
+        } catch {
+          return '';
+        }
+        if (decoded.startsWith('^')) {
+          return 'block-' + decoded.slice(1);
+        }
+        if (decoded.startsWith('block-')) {
+          return decoded;
+        }
+        return '';
+      }
+
+      function focusBlock(rawHash, smooth) {
+        const id = parseBlockId(rawHash);
+        if (!id) return false;
+        const anchor = document.getElementById(id);
+        if (!anchor) return false;
+
+        // Open any enclosing collapsed callout or <details> before scrolling.
+        for (let node = anchor.parentElement; node; node = node.parentElement) {
+          if (node.tagName === 'DETAILS' && !node.open) {
+            node.open = true;
+          }
+        }
+
+        const highlight = anchor.classList.contains('block-anchor')
+          ? (anchor.parentElement || anchor)
+          : anchor;
+
+        highlight.scrollIntoView({
+          behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto',
+          block: 'start'
+        });
+
+        const prevTimer = timers.get(highlight);
+        if (prevTimer) window.clearTimeout(prevTimer);
+        highlight.classList.remove('block-target-flash');
+        void highlight.offsetWidth;
+        highlight.classList.add('block-target-flash');
+        const clear = () => {
+          highlight.classList.remove('block-target-flash');
+          timers.delete(highlight);
+        };
+        highlight.addEventListener('animationend', clear, { once: true });
+        timers.set(highlight, window.setTimeout(clear, 2400));
+        return true;
+      }
+
+      container.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href]');
+        if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        const href = link.getAttribute('href');
+        if (!href) return;
+        let url;
+        try {
+          url = new URL(href, location.href);
+        } catch {
+          return;
+        }
+        if (url.origin !== location.origin || url.pathname !== location.pathname) {
+          return;
+        }
+        const id = parseBlockId(url.hash);
+        if (!id) return;
+        const normalizedHash = '#' + id;
+        if (!focusBlock(normalizedHash, true)) return;
+        event.preventDefault();
+        if (location.hash !== normalizedHash) {
+          history.pushState(null, '', normalizedHash);
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const nextId = parseBlockId(location.hash);
+        if (!nextId) return;
+        if (location.hash !== '#' + nextId) {
+          history.replaceState(null, '', '#' + nextId);
+        }
+        focusBlock('#' + nextId, true);
+      });
+
+      const initialId = parseBlockId(location.hash);
+      if (initialId) {
+        if (location.hash !== '#' + initialId) {
+          history.replaceState(null, '', '#' + initialId);
+        }
+        requestAnimationFrame(() => focusBlock('#' + initialId, false));
+      }
+    }
+
     enhanceCodeBlocks();
     initToc();
     const content = document.querySelector('#post-content');
+    initBlockLinks(content);
     content.querySelectorAll('h2[id], h3[id], h4[id]').forEach(heading => {
       const button = document.createElement('button');
       button.className = 'section-link';

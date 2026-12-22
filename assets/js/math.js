@@ -244,7 +244,7 @@
 
     // Pass 1: suppress default auto-numbering in AMS environments and number labeled rows in order.
     records.forEach(function (record) {
-      const inQuote = Boolean(record.node.parentElement && record.node.parentElement.closest('blockquote, .callout'));
+      const inQuote = Boolean(record.node.parentElement && record.node.parentElement.closest('blockquote, .callout, .block-embed'));
       record.segments.forEach(function (seg) {
         if (seg.type !== 'math' || !seg.display) return;
         if (inQuote) {
@@ -380,12 +380,21 @@
       } catch {
         return;
       }
+      if (id.startsWith('^')) id = 'block-' + id.slice(1);
       const slot = anchors.get(id);
       if (slot) render(slot);
-      document.getElementById(id)?.scrollIntoView();
+      const target = document.getElementById(id);
+      if (target) {
+        for (const inner of target.querySelectorAll('.math-block, .math-inline')) {
+          if (formulas.has(inner)) render(inner);
+        }
+        target.scrollIntoView();
+      }
     }
     window.addEventListener('hashchange', () => {
-      if (location.hash.startsWith('#eq-')) followHash();
+      if (location.hash.startsWith('#eq-') || location.hash.startsWith('#block-') || location.hash.startsWith('#^') || location.hash.startsWith('#%5E')) {
+        followHash();
+      }
     });
     followHash();
     window.addEventListener('beforeprint', () => {

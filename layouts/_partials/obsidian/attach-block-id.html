@@ -1,0 +1,70 @@
+{{- /*
+  Attach id="block-<blockId>" and data-block-id="<blockId>" to the matching
+  opening <tag ...> of the element ending at the end of .before (or currently
+  open at the end of .before when .inside is true).
+  Handles arbitrarily nested same-name elements (e.g. callout <div>, nested
+  <blockquote>, nested <ul>/<li>) by counting open/close depth backwards.
+*/ -}}
+{{- $before := .before -}}
+{{- $tag := lower .tag -}}
+{{- $blockId := .blockId -}}
+{{- $inside := .inside | default false -}}
+
+{{- $sentinel := "\x1e" -}}
+{{- $openRe := printf `(?i)<%s([ \t\n>/])` $tag -}}
+{{- $closeRe := printf `(?i)</%s\s*>` $tag -}}
+{{- $marked := replaceRE $openRe (printf "%s<%s$1" $sentinel $tag) $before -}}
+{{- $parts := split $marked $sentinel -}}
+{{- $count := len $parts -}}
+
+{{- if le $count 1 -}}
+  {{- return (printf "%s<span id=\"block-%s\" class=\"block-anchor\" data-block-id=\"%s\" aria-hidden=\"true\"></span>" $before $blockId $blockId) -}}
+{{- end -}}
+
+{{- /* When inside an already-open tag (e.g. <p>text ^id</p>), start depth at 1 so we find the enclosing open tag. */ -}}
+{{- $depth := cond $inside 1 0 -}}
+{{- $targetIdx := -1 -}}
+{{- range $step := seq (sub $count 1) -}}
+  {{- if eq $targetIdx -1 -}}
+    {{- $idx := sub $count $step -}}
+    {{- $chunk := index $parts $idx -}}
+    {{- $closes := len (findRE $closeRe $chunk) -}}
+    {{- $depth = sub (add $depth $closes) 1 -}}
+    {{- if eq $depth 0 -}}
+      {{- $targetIdx = $idx -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if eq $targetIdx -1 -}}
+  {{- return (printf "%s<span id=\"block-%s\" class=\"block-anchor\" data-block-id=\"%s\" aria-hidden=\"true\"></span>" $before $blockId $blockId) -}}
+{{- end -}}
+
+{{- $chunk := index $parts $targetIdx -}}
+{{- $openTag := index (findRE `^<[^>]+>` $chunk) 0 -}}
+{{- $rest := strings.TrimPrefix $openTag $chunk -}}
+{{- $hasId := gt (len (findRE `(?i)\sid=` $openTag)) 0 -}}
+{{- $hasBlockAttr := gt (len (findRE `(?i)\sdata-block-id=` $openTag)) 0 -}}
+
+{{- $newOpen := $openTag -}}
+{{- $anchor := "" -}}
+{{- if $hasId -}}
+  {{- /* Preserve existing id (e.g. heading id used by TOC) and add a zero-layout block anchor inside. */ -}}
+  {{- if not $hasBlockAttr -}}
+    {{- $newOpen = replaceRE `>$` (printf ` data-block-id="%s">` $blockId) $openTag -}}
+  {{- end -}}
+  {{- $anchor = printf `<span id="block-%s" class="block-anchor" aria-hidden="true"></span>` $blockId -}}
+{{- else -}}
+  {{- $attr := cond $hasBlockAttr (printf ` id="block-%s">` $blockId) (printf ` id="block-%s" data-block-id="%s">` $blockId $blockId) -}}
+  {{- $newOpen = replaceRE `>$` $attr $openTag -}}
+{{- end -}}
+
+{{- $rebuilt := slice -}}
+{{- range $i, $p := $parts -}}
+  {{- if eq $i $targetIdx -}}
+    {{- $rebuilt = $rebuilt | append (printf "%s%s%s" $newOpen $anchor $rest) -}}
+  {{- else -}}
+    {{- $rebuilt = $rebuilt | append $p -}}
+  {{- end -}}
+{{- end -}}
+{{- return (delimit $rebuilt "") -}}

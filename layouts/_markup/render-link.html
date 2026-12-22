@@ -1,0 +1,8 @@
+{{- /* Rewrite Obsidian block fragments (#^id) on internal Markdown links to #block-id. */ -}}
+{{- $dest := .Destination -}}
+{{- $isExternal := or (hasPrefix $dest "http://") (hasPrefix $dest "https://") (hasPrefix $dest "mailto:") (hasPrefix $dest "tel:") -}}
+{{- if not $isExternal -}}
+  {{- $dest = replaceRE `#\^([A-Za-z0-9-]+)$` `#block-$1` $dest -}}
+{{- end -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* Keep trailing whitespace trimmed so inline punctuation stays glued to links. */ -}}

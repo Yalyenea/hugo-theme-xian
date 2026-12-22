@@ -165,3 +165,9 @@ other = "搜索范围"
 
 [searchLinks]
 other = "搜索链接"
+
+[embedSource]
+other = "跳转到原块"
+
+[embedNotFound]
+other = "未找到引用块"

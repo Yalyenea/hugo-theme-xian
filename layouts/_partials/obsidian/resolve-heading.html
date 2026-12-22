@@ -1,0 +1,28 @@
+{{- /*
+  Recursively resolve an Obsidian heading path (e.g. ["Parent", "Child"] or ["Heading"])
+  against Hugo's .Fragments.Headings tree and return the exact heading ID.
+*/ -}}
+{{- $headings := .headings -}}
+{{- $path := .path -}}
+{{- $want := lower (strings.TrimSpace (htmlUnescape (index $path 0))) -}}
+{{- $rest := after 1 $path -}}
+{{- $found := "" -}}
+
+{{- range $headings -}}
+  {{- if eq $found "" -}}
+    {{- $cleanTitle := strings.TrimSpace (replaceRE `[ \t]+\^[A-Za-z0-9-]+$` "" (htmlUnescape (.Title | plainify))) -}}
+    {{- $matched := or (eq (lower $cleanTitle) $want) (eq (lower .ID) $want) -}}
+    {{- if $matched -}}
+      {{- if eq (len $rest) 0 -}}
+        {{- $found = .ID -}}
+      {{- else if .Headings -}}
+        {{- $found = partial "obsidian/resolve-heading.html" (dict "headings" .Headings "path" $rest) -}}
+      {{- end -}}
+    {{- else if .Headings -}}
+      {{- /* Keep searching descendants because Hugo wraps H2+ under an empty root or deeper levels. */ -}}
+      {{- $found = partial "obsidian/resolve-heading.html" (dict "headings" .Headings "path" $path) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $found -}}

@@ -22,12 +22,12 @@
       <button type="button" class="toc-toggle" id="toc-toggle" aria-label="{{ i18n "tocTitle" }}"
         aria-expanded="false" aria-controls="toc-body"></button>
       <div class="toc-body" id="toc-body">
-        {{ .TableOfContents }}
+        {{ .TableOfContents | replaceRE `[ \t]+\^[A-Za-z0-9-]+</a>` "</a>" | safeHTML }}
       </div>
     </aside>
   {{ end }}
   <div class="post-body">
-    <div class="post-content markdown-body" id="post-content" data-pagefind-body>{{ .Content }}</div>
+    <div class="post-content markdown-body" id="post-content" data-pagefind-body>{{ partial "obsidian/render.html" . }}</div>
     {{ if $post }}
       {{ if and .Site.Params.showPostNavigation (or $prev $next) }}
         <nav class="post-nav" aria-label="{{ i18n "postNavigation" }}" data-pagefind-ignore>

@@ -1,0 +1,64 @@
+{{- /*
+  Mask code blocks, inline code, scripts, styles, and math delimiters before
+  Obsidian syntax transforms so code/math syntax is never altered.
+  Keeping <pre ...> and <code ...> wrappers intact lets standalone ^block-id
+  immediately after a bare <pre> still match its closing </pre> tag.
+*/ -}}
+{{- $html := .html -}}
+{{- $hasMath := .hasMath | default false -}}
+{{- $tokens := slice -}}
+{{- $idx := 0 -}}
+
+{{- /* 1. Inner content of <pre>...</pre> (preserves outer <pre> tag for block IDs). */ -}}
+{{- range (findRE `(?is)<pre\b[^>]*>[\s\S]*?</pre>` $html) -}}
+  {{- $open := index (findRE `(?i)^<pre\b[^>]*>` .) 0 -}}
+  {{- $inner := strings.TrimSuffix "</pre>" (strings.TrimPrefix $open .) -}}
+  {{- $key := printf "__XM_%d__" $idx -}}
+  {{- $tokens = $tokens | append (dict "key" $key "val" $inner) -}}
+  {{- $html = strings.Replace $html . (printf "%s%s</pre>" $open $key) 1 -}}
+  {{- $idx = add $idx 1 -}}
+{{- end -}}
+
+{{- /* 2. Inner content of remaining inline <code>...</code>. */ -}}
+{{- range (findRE `(?is)<code\b[^>]*>[\s\S]*?</code>` $html) -}}
+  {{- $open := index (findRE `(?i)^<code\b[^>]*>` .) 0 -}}
+  {{- $inner := strings.TrimSuffix "</code>" (strings.TrimPrefix $open .) -}}
+  {{- $key := printf "__XM_%d__" $idx -}}
+  {{- $tokens = $tokens | append (dict "key" $key "val" $inner) -}}
+  {{- $html = strings.Replace $html . (printf "%s%s</code>" $open $key) 1 -}}
+  {{- $idx = add $idx 1 -}}
+{{- end -}}
+
+{{- /* 3. <script> and <style> blocks. */ -}}
+{{- range (findRE `(?is)<(?:script|style)\b[^>]*>[\s\S]*?</(?:script|style)>` $html) -}}
+  {{- $key := printf "__XM_%d__" $idx -}}
+  {{- $tokens = $tokens | append (dict "key" $key "val" .) -}}
+  {{- $html = strings.Replace $html . $key 1 -}}
+  {{- $idx = add $idx 1 -}}
+{{- end -}}
+
+{{- /* 4. Block math ($$...$$ and \[...\]), tagged with __XMB_ so standalone ^id can wrap it. */ -}}
+{{- range (findRE `(?s)\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]` $html) -}}
+  {{- $key := printf "__XMB_%d__" $idx -}}
+  {{- $tokens = $tokens | append (dict "key" $key "val" .) -}}
+  {{- $html = strings.Replace $html . $key 1 -}}
+  {{- $idx = add $idx 1 -}}
+{{- end -}}
+
+{{- /* 5. Inline math (\(...\), and $...$ when math is enabled on the page). */ -}}
+{{- range (findRE `\\\(.*?\\\)` $html) -}}
+  {{- $key := printf "__XMI_%d__" $idx -}}
+  {{- $tokens = $tokens | append (dict "key" $key "val" .) -}}
+  {{- $html = strings.Replace $html . $key 1 -}}
+  {{- $idx = add $idx 1 -}}
+{{- end -}}
+{{- if $hasMath -}}
+  {{- range (findRE `\$[^\s$\n](?:[^$\n]*?[^\s$\n])?\$|\$[^\s$\n]\$` $html) -}}
+    {{- $key := printf "__XMI_%d__" $idx -}}
+    {{- $tokens = $tokens | append (dict "key" $key "val" .) -}}
+    {{- $html = strings.Replace $html . $key 1 -}}
+    {{- $idx = add $idx 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "html" $html "tokens" $tokens) -}}

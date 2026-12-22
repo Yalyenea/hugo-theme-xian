@@ -1,0 +1,102 @@
+{{- /*
+  Phase 1 of the Obsidian content pipeline (cached per page):
+  - Protect code blocks, inline code, scripts, styles, and math delimiters.
+  - Strip Obsidian %%comments%% (both standalone/multi-paragraph and inline).
+  - Convert ==highlights== to <mark>.
+  - Attach ^block-id anchors (both standalone and inline trailing) to their target blocks.
+*/ -}}
+{{- $page := . -}}
+{{- $hasMath := or (eq $page.Params.math true) (in $page.RawContent "```pseudo") (in $page.RawContent "~~~pseudo") -}}
+{{- $masked := partial "obsidian/mask.html" (dict "html" (string $page.Content) "hasMath" $hasMath) -}}
+{{- $html := $masked.html -}}
+{{- $tokens := $masked.tokens -}}
+
+{{- /* 1. Standalone / multi-paragraph %%comments%% spanning whole paragraphs. */ -}}
+{{- if in $html "%%" -}}
+  {{- $html = replaceRE `(?s)<p>[ \t\n\r]*%%(?:[^%]|%[^%])*?%%[ \t\n\r]*</p>` "" $html -}}
+{{- end -}}
+
+{{- /* 2. Inline %%comments%% and ==highlights== with inline HTML tags masked so tag attributes (e.g. URLs with ==) are never touched and block tags cannot be crossed. */ -}}
+{{- if or (in $html "%%") (in $html "==") -}}
+  {{- $inlineTokens := slice -}}
+  {{- $iIdx := 0 -}}
+  {{- range (findRE `(?i)</?(?:a|em|strong|del|s|u|sub|sup|span|b|i|small|kbd|abbr|br|img|wbr|code|mark)\b[^>]*>` $html) -}}
+    {{- $key := printf "__XI_%d__" $iIdx -}}
+    {{- $inlineTokens = $inlineTokens | append (dict "key" $key "val" .) -}}
+    {{- $html = strings.Replace $html . $key 1 -}}
+    {{- $iIdx = add $iIdx 1 -}}
+  {{- end -}}
+
+  {{- if in $html "%%" -}}
+    {{- $html = replaceRE `(?s)%%(?:[^%<>]|%[^%<>])*?%%` "" $html -}}
+  {{- end -}}
+  {{- if in $html "==" -}}
+    {{- $html = replaceRE `==([^\s=<>]|[^\s=<>](?:[^=<>]|=[^=<>])*?(?:[^\s=<>]|=[^\s=<>]))==` `<mark>$1</mark>` $html -}}
+  {{- end -}}
+
+  {{- $inLen := len $inlineTokens -}}
+  {{- range $i := seq $inLen -}}
+    {{- $tok := index $inlineTokens (sub $inLen $i) -}}
+    {{- $html = replace $html $tok.key $tok.val -}}
+  {{- end -}}
+  {{- $html = replaceRE `<p>[ \t\n\r]*</p>` "" $html -}}
+{{- end -}}
+
+{{- /* 3. Standalone ^block-id paragraphs (attach to immediately preceding block or display math). */ -}}
+{{- if in $html "^" -}}
+  {{- range (findRE `<p>[ \t]*\^[A-Za-z0-9-]+[ \t]*</p>` $html) -}}
+    {{- $match := . -}}
+    {{- $blockId := strings.TrimPrefix "^" (strings.TrimSpace (replaceRE `^</?p>|</p>$` "" $match)) -}}
+    {{- $parts := split $html $match -}}
+    {{- if gt (len $parts) 1 -}}
+      {{- $before := index $parts 0 -}}
+      {{- $after := delimit (after 1 $parts) $match -}}
+      {{- $beforeTrim := strings.TrimRight " \t\n\r" $before -}}
+      {{- $mathEnd := findRE `__XMB_\d+__$` $beforeTrim 1 -}}
+      {{- $tagEnd := findRE `(?i)</(?:div|blockquote|ul|ol|table|pre|p|details|figure|section|aside|dl|h[1-6])>$` $beforeTrim 1 -}}
+      {{- if gt (len $mathEnd) 0 -}}
+        {{- $tok := index $mathEnd 0 -}}
+        {{- $prefix := strings.TrimSuffix $tok $beforeTrim -}}
+        {{- $html = printf `%s<div class="block-math-wrapper" id="block-%s" data-block-id="%s">%s</div>%s` $prefix $blockId $blockId $tok $after -}}
+      {{- else if gt (len $tagEnd) 0 -}}
+        {{- $closeTag := index $tagEnd 0 -}}
+        {{- $tag := lower (strings.TrimSuffix ">" (strings.TrimPrefix "</" $closeTag)) -}}
+        {{- $attached := partial "obsidian/attach-block-id.html" (dict "before" $beforeTrim "tag" $tag "blockId" $blockId "inside" false) -}}
+        {{- $html = printf "%s%s" $attached $after -}}
+      {{- else -}}
+        {{- $html = printf `%s<span id="block-%s" class="block-anchor" data-block-id="%s" aria-hidden="true"></span>%s` $before $blockId $blockId $after -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* 4. Inline trailing ^block-id at the end of <p>, <h1-6>, <li>, or <dd>. */ -}}
+  {{- range (findRE `(?i)[ \t]+\^[A-Za-z0-9-]+[ \t]*</(?:p|h[1-6]|li|dd)>` $html) -}}
+    {{- $match := . -}}
+    {{- $blockId := strings.TrimPrefix "^" (index (findRE `\^[A-Za-z0-9-]+` $match 1) 0) -}}
+    {{- $closeTag := index (findRE `(?i)</(?:p|h[1-6]|li|dd)>$` $match 1) 0 -}}
+    {{- $tag := lower (strings.TrimSuffix ">" (strings.TrimPrefix "</" $closeTag)) -}}
+    {{- $parts := split $html $match -}}
+    {{- if gt (len $parts) 1 -}}
+      {{- $before := index $parts 0 -}}
+      {{- $after := delimit (after 1 $parts) $match -}}
+      {{- $attached := partial "obsidian/attach-block-id.html" (dict "before" $before "tag" $tag "blockId" $blockId "inside" true) -}}
+      {{- $html = printf "%s%s%s" $attached $closeTag $after -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* 5. Inline trailing ^block-id on a tight <li> immediately before a nested <ul> or <ol>. */ -}}
+  {{- range (findRE `(?i)[ \t]+\^[A-Za-z0-9-]+[ \t]*\n[ \t]*<(?:ul|ol)\b` $html) -}}
+    {{- $match := . -}}
+    {{- $blockId := strings.TrimPrefix "^" (index (findRE `\^[A-Za-z0-9-]+` $match 1) 0) -}}
+    {{- $tail := index (findRE `(?i)\n[ \t]*<(?:ul|ol)\b$` $match 1) 0 -}}
+    {{- $parts := split $html $match -}}
+    {{- if gt (len $parts) 1 -}}
+      {{- $before := index $parts 0 -}}
+      {{- $after := delimit (after 1 $parts) $match -}}
+      {{- $attached := partial "obsidian/attach-block-id.html" (dict "before" $before "tag" "li" "blockId" $blockId "inside" true) -}}
+      {{- $html = printf "%s%s%s" $attached $tail $after -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (partial "obsidian/unmask.html" (dict "html" $html "tokens" $tokens)) -}}

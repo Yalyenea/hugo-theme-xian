@@ -1,0 +1,71 @@
+{{- /*
+  Extract a block (by data-block-id) or section (by heading id) from prepared HTML.
+  Strips duplicate ids and block-anchor spans from the extracted copy so embeds
+  never collide with anchors on the host page.
+*/ -}}
+{{- $html := .html -}}
+{{- $blockId := .blockId | default "" -}}
+{{- $headingId := .headingId | default "" -}}
+{{- $extracted := "" -}}
+
+{{- if $blockId -}}
+  {{- $openRe := printf `(?i)<([a-z][a-z0-9]*)\b[^>]*\sdata-block-id="%s"[^>]*>` $blockId -}}
+  {{- $matches := findRE $openRe $html 1 -}}
+  {{- if gt (len $matches) 0 -}}
+    {{- $openTag := index $matches 0 -}}
+    {{- $tag := lower (strings.TrimPrefix "<" (index (findRE `(?i)^<[a-z][a-z0-9]*` $openTag) 0)) -}}
+    {{- $splitParts := split $html $openTag -}}
+    {{- if gt (len $splitParts) 1 -}}
+      {{- $rest := delimit (after 1 $splitParts) $openTag -}}
+      {{- $closeTag := printf "</%s>" $tag -}}
+      {{- $openTagRe := printf `(?i)<%s([ \t\n>/])` $tag -}}
+      {{- $chunks := split $rest $closeTag -}}
+      {{- $depth := 1 -}}
+      {{- $buf := slice $openTag -}}
+      {{- $done := false -}}
+      {{- range $chunks -}}
+        {{- if not $done -}}
+          {{- $opens := len (findRE $openTagRe .) -}}
+          {{- $depth = sub (add $depth $opens) 1 -}}
+          {{- $buf = $buf | append . $closeTag -}}
+          {{- if le $depth 0 -}}
+            {{- $done = true -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $done -}}
+        {{- $extracted = delimit $buf "" -}}
+        {{- if eq $tag "li" -}}
+          {{- $extracted = printf `<ul class="block-embed-list">%s</ul>` $extracted -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if $headingId -}}
+  {{- $openRe := printf `(?i)<(h[1-6])\b[^>]*\sid="%s"[^>]*>` $headingId -}}
+  {{- $matches := findRE $openRe $html 1 -}}
+  {{- if gt (len $matches) 0 -}}
+    {{- $openTag := index $matches 0 -}}
+    {{- $level := int (strings.TrimPrefix "h" (lower (strings.TrimPrefix "<" (index (findRE `(?i)^<h[1-6]` $openTag) 0)))) -}}
+    {{- $splitParts := split $html $openTag -}}
+    {{- if gt (len $splitParts) 1 -}}
+      {{- $rest := delimit (after 1 $splitParts) $openTag -}}
+      {{- $stopRe := printf `(?i)<h[1-%d]\b` $level -}}
+      {{- $nextHeadings := findRE $stopRe $rest 1 -}}
+      {{- if gt (len $nextHeadings) 0 -}}
+        {{- $stopToken := index $nextHeadings 0 -}}
+        {{- $rest = index (split $rest $stopToken) 0 -}}
+      {{- end -}}
+      {{- $extracted = printf "%s%s" $openTag $rest -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $extracted -}}
+  {{- /* Strip ids and block anchors so embedded content never creates duplicate DOM ids. */ -}}
+  {{- $extracted = replaceRE `<span[^>]*class="block-anchor"[^>]*></span>` "" $extracted -}}
+  {{- $extracted = replaceRE `(?i)\s+id="[^"]*"` "" $extracted -}}
+  {{- $extracted = replaceRE `(?i)\s+data-block-id="[^"]*"` "" $extracted -}}
+{{- end -}}
+
+{{- return $extracted -}}

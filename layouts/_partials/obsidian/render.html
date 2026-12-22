@@ -1,0 +1,124 @@
+{{- /*
+  Phase 2 of the Obsidian content pipeline:
+  Resolves ![[...]] embeds and [[...]] wikilinks on prepared HTML.
+  Accepts either a Page directly or a dict { page, hostPage, html, depth }.
+*/ -}}
+{{- $page := . -}}
+{{- $hostPage := . -}}
+{{- $html := "" -}}
+{{- $depth := 0 -}}
+{{- if reflect.IsMap . -}}
+  {{- $page = .page -}}
+  {{- $hostPage = .hostPage | default $page -}}
+  {{- $html = .html -}}
+  {{- $depth = .depth | default 0 -}}
+{{- else -}}
+  {{- $html = partialCached "obsidian/prepare.html" $page $page -}}
+{{- end -}}
+
+{{- if not (in $html "[[") -}}
+  {{- return ($html | safeHTML) -}}
+{{- end -}}
+
+{{- $hasMath := or (eq $page.Params.math true) (in $page.RawContent "```pseudo") (in $page.RawContent "~~~pseudo") -}}
+{{- $masked := partial "obsidian/mask.html" (dict "html" $html "hasMath" $hasMath) -}}
+{{- $html = $masked.html -}}
+{{- $tokens := $masked.tokens -}}
+{{- $idx := len $tokens -}}
+
+{{- /* Protect HTML tags whose attributes contain [[ so attributes are never rewritten. */ -}}
+{{- range (findRE `<[^<>]*\[\[[^<>]*>` $html) -}}
+  {{- $key := printf "__XM_%d__" $idx -}}
+  {{- $tokens = $tokens | append (dict "key" $key "val" .) -}}
+  {{- $html = strings.Replace $html . $key 1 -}}
+  {{- $idx = add $idx 1 -}}
+{{- end -}}
+
+{{- /* 1. Standalone paragraph embeds: replace the whole <p>...</p> and mask the result so step 3 never rescans embedded code/math. */ -}}
+{{- if in $html "![[" -}}
+  {{- range (findRE `(?s)<p([^>]*)>[ \t\n\r]*!\[\[([^\[\]\n]+)\]\][ \t\n\r]*</p>` $html) -}}
+    {{- $match := . -}}
+    {{- $openP := index (findRE `^<p[^>]*>` $match 1) 0 -}}
+    {{- $extraAttrs := strings.TrimSuffix ">" (strings.TrimPrefix "<p" $openP) -}}
+    {{- $embedToken := index (findRE `!\[\[[^\[\]\n]+\]\]` $match 1) 0 -}}
+    {{- $inner := strings.TrimSuffix "]]" (strings.TrimPrefix "![[" $embedToken) -}}
+    {{- $rendered := partial "obsidian/resolve-embed.html" (dict "page" $page "hostPage" $hostPage "inner" $inner "depth" $depth "extraAttrs" $extraAttrs) -}}
+    {{- $key := printf "__XM_%d__" $idx -}}
+    {{- $tokens = $tokens | append (dict "key" $key "val" $rendered) -}}
+    {{- $html = strings.Replace $html $match $key 1 -}}
+    {{- $idx = add $idx 1 -}}
+  {{- end -}}
+
+  {{- /* 2. Remaining inline embeds (e.g. inside <li>, <blockquote>, or inline images). */ -}}
+  {{- range (findRE `!\[\[[^\[\]\n]+\]\]` $html) -}}
+    {{- $match := . -}}
+    {{- $inner := strings.TrimSuffix "]]" (strings.TrimPrefix "![[" $match) -}}
+    {{- $rendered := partial "obsidian/resolve-embed.html" (dict "page" $page "hostPage" $hostPage "inner" $inner "depth" $depth) -}}
+    {{- $key := printf "__XM_%d__" $idx -}}
+    {{- $tokens = $tokens | append (dict "key" $key "val" $rendered) -}}
+    {{- $html = strings.Replace $html $match $key 1 -}}
+    {{- $idx = add $idx 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 3. Wikilinks: [[target]], [[target|alias]], [[#heading]], [[#^block]], [[note#heading|alias]], [[note#^block|alias]]. */ -}}
+{{- if in $html "[[" -}}
+  {{- range (findRE `\[\[[^\[\]\n]+\]\]` $html) -}}
+    {{- $match := . -}}
+    {{- $inner := strings.TrimSuffix "]]" (strings.TrimPrefix "[[" $match) -}}
+    {{- $pipeParts := split $inner "|" -}}
+    {{- $rawTarget := strings.TrimSpace (index $pipeParts 0) -}}
+    {{- $alias := "" -}}
+    {{- if gt (len $pipeParts) 1 -}}
+      {{- $alias = strings.TrimSpace (delimit (after 1 $pipeParts) "|") -}}
+    {{- end -}}
+
+    {{- $hashParts := split $rawTarget "#" -}}
+    {{- $pagePart := strings.TrimSpace (index $hashParts 0) -}}
+    {{- $subParts := after 1 $hashParts -}}
+    {{- $isSamePage := eq $pagePart "" -}}
+    {{- $targetPage := cond $isSamePage $page (partial "obsidian/resolve-page.html" (dict "site" $page.Site "target" $pagePart)) -}}
+
+    {{- $valid := false -}}
+    {{- $href := "" -}}
+    {{- $defaultLabel := $rawTarget -}}
+
+    {{- if $targetPage -}}
+      {{- $safeTitle := htmlEscape $targetPage.Title -}}
+      {{- $sameAsHost := eq $targetPage.RelPermalink $hostPage.RelPermalink -}}
+      {{- if eq (len $subParts) 0 -}}
+        {{- $valid = true -}}
+        {{- $href = $targetPage.RelPermalink -}}
+        {{- $defaultLabel = $safeTitle -}}
+      {{- else if hasPrefix (strings.TrimSpace (index $subParts 0)) "^" -}}
+        {{- $blockId := strings.TrimPrefix "^" (strings.TrimSpace (index $subParts 0)) -}}
+        {{- $targetPrepared := partialCached "obsidian/prepare.html" $targetPage $targetPage -}}
+        {{- if in $targetPrepared (printf `data-block-id="%s"` $blockId) -}}
+          {{- $valid = true -}}
+          {{- $href = cond $sameAsHost (printf "#block-%s" $blockId) (printf "%s#block-%s" $targetPage.RelPermalink $blockId) -}}
+        {{- end -}}
+        {{- $defaultLabel = cond $isSamePage (printf "^%s" $blockId) (printf "%s › ^%s" $safeTitle $blockId) -}}
+      {{- else -}}
+        {{- $headingId := partial "obsidian/resolve-heading.html" (dict "headings" $targetPage.Fragments.Headings "path" $subParts) -}}
+        {{- $headingDisplay := strings.TrimSpace (index $subParts (sub (len $subParts) 1)) -}}
+        {{- if $headingId -}}
+          {{- $valid = true -}}
+          {{- $href = cond $sameAsHost (printf "#%s" $headingId) (printf "%s#%s" $targetPage.RelPermalink $headingId) -}}
+        {{- end -}}
+        {{- $defaultLabel = cond $isSamePage $headingDisplay (printf "%s › %s" $safeTitle $headingDisplay) -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $label := cond (ne $alias "") $alias $defaultLabel -}}
+    {{- $out := "" -}}
+    {{- if $valid -}}
+      {{- $out = printf `<a class="wikilink" href="%s">%s</a>` $href $label -}}
+    {{- else -}}
+      {{- $fallback := cond (ne $alias "") $alias $rawTarget -}}
+      {{- $out = printf `<span class="wikilink is-unresolved">%s</span>` $fallback -}}
+    {{- end -}}
+    {{- $html = strings.Replace $html $match $out 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return ((partial "obsidian/unmask.html" (dict "html" $html "tokens" $tokens)) | safeHTML) -}}

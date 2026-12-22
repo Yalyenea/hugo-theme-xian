@@ -64,6 +64,7 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 - **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称和双语简介（支持行内 Markdown 链接）。可用 `url` 添加网址，用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。技术标签支持纯文本和链接，如 `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`。
 - **RSS** 按语言为首页、博客和周刊提供全文订阅。
 - **公式**排版通过 `math = true` 启用，从 jsDelivr 加载 KaTeX。`pseudo` 代码块会自动启用算法和公式排版。主题先解析全文编号和交叉引用，再按阅读位置渲染公式。打印时渲染全文。
+- **Obsidian 语法**支持行尾与独立 `^block-id` 锚点、双链（`[[文章]]`、`[[#标题]]`、`[[文章#^block-id|别名]]`）、标准 Markdown `#^block-id` 链接、块与章节嵌入（`![[...]]`）、`==高亮==` 和 `%%注释%%`。点击块链接会平滑滚动、自动展开外层折叠提示块并短暂淡色高亮目标块。
 - **Markdown** 源文件默认不公开。开启 `params.publishMarkdown` 后，文章源码和完整文件头都会公开。
 
 ### 正文图片

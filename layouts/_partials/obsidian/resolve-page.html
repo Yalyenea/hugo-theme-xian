@@ -1,0 +1,9 @@
+{{- /* Resolve an Obsidian page name within the current language site. */ -}}
+{{- $idx := partialCached "obsidian/page-index.html" .site .site.Language.Lang -}}
+{{- $raw := strings.TrimSpace (htmlUnescape .target) -}}
+{{- $key := lower (strings.TrimPrefix "/" (strings.TrimSuffix ".md" (replace $raw "\\" "/"))) -}}
+{{- $page := false -}}
+{{- if $key -}}
+  {{- $page = or (index $idx.byPath $key) (index $idx.byBase $key) (index $idx.bySlug $key) (index $idx.byTitle $key) false -}}
+{{- end -}}
+{{- return $page -}}

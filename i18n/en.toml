@@ -165,3 +165,9 @@ other = "Search in"
 
 [searchLinks]
 other = "Search links"
+
+[embedSource]
+other = "Jump to source block"
+
+[embedNotFound]
+other = "Referenced block not found"

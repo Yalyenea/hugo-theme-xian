@@ -23,7 +23,7 @@
     {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
     {{- end }}
     {{- range $pages }}
-      {{- $content := .Content | replaceRE ` srcset="[^"]+" sizes="[^"]+"` "" | replaceRE `(href|src)="/([^/"]*)` (printf `${1}="%s${2}` site.BaseURL) | replaceRE `]]>` `]]]]><![CDATA[>` }}
+      {{- $content := (partial "obsidian/render.html" .) | replaceRE ` srcset="[^"]+" sizes="[^"]+"` "" | replaceRE `(href|src)="/([^/"]*)` (printf `${1}="%s${2}` site.BaseURL) | replaceRE `]]>` `]]]]><![CDATA[>` }}
     <item>
       <title>{{ .Title }}</title>
       <link>{{ .Permalink }}</link>

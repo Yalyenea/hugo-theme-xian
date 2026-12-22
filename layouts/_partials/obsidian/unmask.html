@@ -1,0 +1,9 @@
+{{- /* Restore masked tokens in reverse order using literal replacement. */ -}}
+{{- $html := .html -}}
+{{- $tokens := .tokens -}}
+{{- $n := len $tokens -}}
+{{- range $i := seq $n -}}
+  {{- $tok := index $tokens (sub $n $i) -}}
+  {{- $html = replace $html $tok.key $tok.val -}}
+{{- end -}}
+{{- return $html -}}

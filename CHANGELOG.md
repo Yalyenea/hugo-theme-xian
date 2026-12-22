@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Articles and RSS now support Obsidian syntax: block IDs (`^block-id` inline or standalone after blocks), same-page and cross-page wikilinks (`[[...]]` with headings, block targets and aliases), standard Markdown `#^block-id` links, block/section embeds (`![[...]]`), `==highlights==` and `%%comments%%`. Jumping to a block expands enclosing collapsed details, renders target math eagerly and flashes a gentle highlight.
 - Paragraph balancing now supports Chinese and mixed CJK/Latin text using `Intl.Segmenter` word boundaries, kinsoku punctuation rules, CJK function-word gluing, inline markup break hoisting and last-line widow tightening.
 
 ## 2026-12-21
