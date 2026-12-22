@@ -277,7 +277,8 @@
 
         highlight.scrollIntoView({
           behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto',
-          block: 'start'
+          // Leave room for layout shifts as nearby equations render during the jump.
+          block: highlight.classList.contains('block-math-wrapper') ? 'center' : 'start'
         });
 
         const prevTimer = timers.get(highlight);

@@ -44,7 +44,7 @@
 
 {{- /* 3. Standalone ^block-id paragraphs (attach to immediately preceding block or display math). */ -}}
 {{- if in $html "^" -}}
-  {{- range (findRE `<p>[ \t]*\^[A-Za-z0-9-]+[ \t]*</p>` $html) -}}
+  {{- range (findRE `<p>\s*\^[A-Za-z0-9-]+\s*</p>` $html) -}}
     {{- $match := . -}}
     {{- $blockId := strings.TrimPrefix "^" (strings.TrimSpace (replaceRE `^</?p>|</p>$` "" $match)) -}}
     {{- $parts := split $html $match -}}

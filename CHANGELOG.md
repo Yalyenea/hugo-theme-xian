@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Block IDs immediately after display equations now attach to the equation even when Hugo adds a newline. Equation jumps aim for the center of the viewport to leave room for layout changes during lazy rendering.
 - Good Rag measures inline equations after KaTeX renders them. Reflow preserves the original nodes so distant equations can still unload and render again on return.
 - The Markdown passthrough hook escapes HTML characters in TeX, including comparisons like `i<j`. Links to the site's own blog posts stay on the preview host.
 - An example callout containing only a link to a local HTML demo under `/files/` embeds the demo in a sandboxed frame. A static illustration immediately before it appears in print.
