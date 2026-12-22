@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Paragraph balancing now supports Chinese and mixed CJK/Latin text using `Intl.Segmenter` word boundaries, kinsoku punctuation rules, CJK function-word gluing, inline markup break hoisting and last-line widow tightening.
+
 ## 2026-12-21
 
 - Blog summaries display the first local illustration beside the text on wide screens and below it on phones. Compact lists stay text-only. The header uses page link titles.
