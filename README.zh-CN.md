@@ -63,6 +63,7 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 
 - **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称和双语简介（支持行内 Markdown 链接）。可用 `url` 添加网址，用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。技术标签支持纯文本和链接，如 `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`。
 - **RSS** 按语言为首页、博客和周刊提供全文订阅。
+- **段落排版**随字体和栏宽调整。Good Rag 会在滚动时提前排好附近的段落，选中的段落等取消选择后再重新排版。复制时保留原文空格，打印时按纸张宽度换行。
 - **邮件反馈**在 `hugo.toml` 中设置 `params.feedbackEmail` 后显示在博客文章末尾。Weekly 不显示该入口。
 - **公式**排版通过 `math = true` 启用，从 jsDelivr 加载 KaTeX。`pseudo` 代码块会自动启用算法和公式排版。主题先解析全文编号和交叉引用，再按阅读位置渲染公式。打印时渲染全文。开启 `math = true` 后，标题中的行内公式也会用于生成锚点。需要自定义 ID 时可写成 `## Why Divide by $n-1$? {#sample-variance}`。
 - **Obsidian 语法**支持行尾与独立 `^block-id` 锚点、双链（`[[文章]]`、`[[#标题]]`、`[[文章#^block-id|别名]]`）、标准 Markdown `#^block-id` 链接、块与章节嵌入（`![[...]]`）、`==高亮==` 和 `%%注释%%`。点击块链接会平滑滚动、自动展开外层折叠提示块并短暂淡色高亮目标块。

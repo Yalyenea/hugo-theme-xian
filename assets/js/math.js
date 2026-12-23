@@ -1,4 +1,7 @@
-(function () {
+export function initMath() {
+  const article = document.getElementById('article');
+  if (!article || typeof katex === 'undefined') return;
+
   const IGNORED_TAGS = new Set([
     'SCRIPT', 'NOSCRIPT', 'STYLE', 'TEXTAREA', 'PRE', 'CODE', 'OPTION'
   ]);
@@ -282,147 +285,125 @@
     return labels.size > 0;
   }
 
-  function initMath() {
-    const article = document.getElementById('article');
-    if (!article || typeof katex === 'undefined') {
-      return;
-    }
-
-    const records = collectMathNodes(article);
-    const hasLabels = processLabeledMath(records);
-    const options = {
-      throwOnError: false,
-      trust: hasLabels
-        ? function (context) {
-            if (context.command === '\\htmlId') {
-              return /^eq-/.test(context.id || '');
-            }
-            if (context.command === '\\href') {
-              return /^#eq-/.test(context.url || '');
-            }
-            return false;
+  const records = collectMathNodes(article);
+  const hasLabels = processLabeledMath(records);
+  const options = {
+    throwOnError: false,
+    trust: hasLabels
+      ? function (context) {
+          if (context.command === '\\htmlId') {
+            return /^eq-/.test(context.id || '');
           }
-        : false
-    };
-    const formulas = new Map();
-    const anchors = new Map();
-
-    function render(slot) {
-      if (slot.firstChild) return;
-      const { body, display } = formulas.get(slot);
-      katex.render(body, slot, { ...options, displayMode: display });
-      slot.removeAttribute('aria-label');
-      slot.removeAttribute('role');
-    }
-
-    // Load before the viewport reaches a formula, but keep it for another
-    // screen on the way out so reversing scroll doesn't rebuild it.
-    const preloadMargin = 900;
-    const preload = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) render(entry.target);
-      }
-    }, { rootMargin: preloadMargin + 'px 0px' });
-
-    // Preserve the measured size before discarding KaTeX's tree. A wrapped
-    // inline equation cannot be replaced by a single rectangular placeholder.
-    const release = new IntersectionObserver(entries => {
-      const leaving = entries.filter(({ target, isIntersecting, boundingClientRect }) =>
-        !isIntersecting && target.firstChild && boundingClientRect.height &&
-        !target.contains(document.activeElement) && !target.matches(':has(:target)') &&
-        !getSelection().containsNode(target, true) && target.getClientRects().length === 1
-      );
-      for (const { target, boundingClientRect } of leaving) {
-        const { body, display } = formulas.get(target);
-        if (display) target.style.setProperty('--math-height', boundingClientRect.height + 'px');
-        else target.style.setProperty('--math-width', boundingClientRect.width + 'px');
-        target.setAttribute('role', 'math');
-        target.setAttribute('aria-label', body);
-        target.replaceChildren();
-      }
-    }, { rootMargin: '1900px 0px' });
-
-    function observe(slot) {
-      preload.observe(slot);
-      release.observe(slot);
-    }
-
-    for (const { node, segments } of records) {
-      const fragment = document.createDocumentFragment();
-      for (const seg of segments) {
-        if (seg.type === 'text') {
-          fragment.append(seg.value);
-          continue;
+          if (context.command === '\\href') {
+            return /^#eq-/.test(context.url || '');
+          }
+          return false;
         }
-        const slot = document.createElement('span');
-        slot.className = seg.display ? 'math-block' : 'math-inline';
-        slot.setAttribute('role', 'math');
-        slot.setAttribute('aria-label', seg.body);
-        // Estimate the first layout in em, then reuse the measured dimensions.
-        if (seg.display) {
-          const rows = 1 + (seg.body.match(/\\\\/g) || []).length;
-          slot.style.setProperty('--math-height', (3.3 * rows) + 'em');
-        } else {
-          slot.style.setProperty('--math-width', Math.max(.7, seg.body.length / 6) + 'em');
-        }
-        for (const id of seg.ids || []) anchors.set(id, slot);
-        formulas.set(slot, { body: seg.body, display: seg.display });
-        fragment.append(slot);
-        observe(slot);
-      }
-      node.replaceWith(fragment);
-    }
+      : false
+  };
+  const formulas = new Map();
+  const anchors = new Map();
 
-    function renderRange(start, end) {
-      const slots = Array.from(formulas.keys()).filter(slot => {
-        if (slot.firstChild) return false;
-        const rect = slot.getBoundingClientRect();
-        return rect.top < end && rect.bottom >= start;
-      });
-      slots.forEach(render);
-    }
-
-    function followHash() {
-      if (!location.hash) return;
-      let id;
-      try {
-        id = decodeURIComponent(location.hash.slice(1));
-      } catch {
-        return;
-      }
-      if (id.startsWith('^')) id = 'block-' + id.slice(1);
-      const slot = anchors.get(id);
-      if (slot) render(slot);
-      const anchor = document.getElementById(id);
-      if (!anchor) return;
-      const heading = anchor.closest('h2, h3, h4, h5, h6');
-      if (!heading && !id.startsWith('eq-') && !id.startsWith('block-')) return;
-      if (heading) {
-        // Render the preload region above the heading before scrolling.
-        // Otherwise replacing placeholders can move it out of view.
-        const top = heading.getBoundingClientRect().top;
-        const start = top - preloadMargin - parseFloat(getComputedStyle(heading).scrollMarginTop);
-        renderRange(start, top);
-      }
-      const target = heading || anchor;
-      for (const inner of target.querySelectorAll('.math-block, .math-inline')) {
-        if (formulas.has(inner)) render(inner);
-      }
-      target.scrollIntoView();
-    }
-    window.addEventListener('hashchange', followHash);
-    followHash();
-    // Inline widths must be available for first-screen line breaking.
-    renderRange(0, innerHeight);
-    window.addEventListener('beforeprint', () => {
-      preload.disconnect();
-      release.disconnect();
-      for (const slot of formulas.keys()) render(slot);
-    });
-    window.addEventListener('afterprint', () => {
-      for (const slot of formulas.keys()) observe(slot);
-    });
+  function render(slot) {
+    if (slot.firstChild) return;
+    const { body, display } = formulas.get(slot);
+    katex.render(body, slot, { ...options, displayMode: display });
+    slot.removeAttribute('aria-label');
+    slot.removeAttribute('role');
   }
 
-  initMath();
-})();
+  // Load before the viewport reaches a formula, but keep it for another
+  // screen on the way out so reversing scroll doesn't rebuild it.
+  const preloadScreens = 1.5;
+  const preload = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) render(entry.target);
+    }
+  }, { rootMargin: preloadScreens * 100 + '% 0px' });
+
+  // Preserve the measured size before discarding KaTeX's tree. A wrapped
+  // inline equation cannot be replaced by a single rectangular placeholder.
+  const release = new IntersectionObserver(entries => {
+    const leaving = entries.filter(({ target, isIntersecting, boundingClientRect }) =>
+      !isIntersecting && target.firstChild && boundingClientRect.height &&
+      !target.contains(document.activeElement) && !target.matches(':has(:target)') &&
+      !getSelection().containsNode(target, true) && target.getClientRects().length === 1
+    );
+    for (const { target, boundingClientRect } of leaving) {
+      const { body, display } = formulas.get(target);
+      if (display) target.style.setProperty('--math-height', boundingClientRect.height + 'px');
+      else target.style.setProperty('--math-width', boundingClientRect.width + 'px');
+      target.setAttribute('role', 'math');
+      target.setAttribute('aria-label', body);
+      target.replaceChildren();
+    }
+  }, { rootMargin: '250% 0px' });
+
+  function observe(slot) {
+    preload.observe(slot);
+    release.observe(slot);
+  }
+
+  for (const { node, segments } of records) {
+    const fragment = document.createDocumentFragment();
+    for (const seg of segments) {
+      if (seg.type === 'text') {
+        fragment.append(seg.value);
+        continue;
+      }
+      const slot = document.createElement('span');
+      slot.className = seg.display ? 'math-block' : 'math-inline';
+      slot.setAttribute('role', 'math');
+      slot.setAttribute('aria-label', seg.body);
+      // Estimate the first layout in em, then reuse the measured dimensions.
+      if (seg.display) {
+        const rows = 1 + (seg.body.match(/\\\\/g) || []).length;
+        slot.style.setProperty('--math-height', (3.3 * rows) + 'em');
+      } else {
+        slot.style.setProperty('--math-width', Math.max(.7, seg.body.length / 6) + 'em');
+      }
+      for (const id of seg.ids || []) anchors.set(id, slot);
+      formulas.set(slot, { body: seg.body, display: seg.display });
+      fragment.append(slot);
+      observe(slot);
+    }
+    node.replaceWith(fragment);
+  }
+
+  function renderViewport(scope, top, jumping) {
+    // Materialize the area above a distant heading too. Otherwise equations
+    // replacing taller placeholders can throw off the final scroll position.
+    const start = jumping ? top - preloadScreens * innerHeight : top;
+    const batch = [];
+    for (const [slot, { display }] of formulas) {
+      if (slot.firstChild || !scope.contains(slot) || slot.closest('details:not([open]) > :not(summary)')) continue;
+      // Fit an entire visible paragraph, including formulas below its fold.
+      const box = display ? slot : slot.closest('p, li') || slot;
+      const rect = box.getBoundingClientRect();
+      if (rect.top < top + innerHeight && rect.bottom >= start) batch.push(slot);
+    }
+    batch.forEach(render);
+  }
+
+  function followEquation(id) {
+    if (!id.startsWith('eq-') && !id.startsWith('block-')) return;
+    const slot = anchors.get(id);
+    if (slot) render(slot);
+    const anchor = document.getElementById(id);
+    if (!anchor) return;
+    for (const inner of anchor.querySelectorAll('.math-block, .math-inline')) {
+      if (formulas.has(inner)) render(inner);
+    }
+    anchor.scrollIntoView();
+  }
+
+  window.addEventListener('beforeprint', () => {
+    preload.disconnect();
+    release.disconnect();
+    for (const slot of formulas.keys()) render(slot);
+  });
+  window.addEventListener('afterprint', () => {
+    for (const slot of formulas.keys()) observe(slot);
+  });
+  return { renderViewport, followEquation };
+}

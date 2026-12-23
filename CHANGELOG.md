@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Good Rag measures text in the browser and prepares paragraphs above and below the viewport while scrolling. Opening a disclosure, following a section link or switching back to summaries fits the newly visible text immediately.
+- Visual line breaks preserve the original spaces when readers copy text. Selected paragraphs wait until the selection clears before reflowing. Printed text wraps to the paper width.
 - Good Rag fits visible paragraphs after rendering first-screen formulas, without waiting for the page transition to finish. Offscreen paragraphs and formulas still load on demand. Browsers that support `blocking="render"` wait for the initial fit before painting.
 - Local SVG illustrations with explicit integer pixel dimensions reserve space before the image loads.
 - Compact blog lists now show one post per row on the homepage and the Blog page. Weekly lists still adapt their column count to the available width.

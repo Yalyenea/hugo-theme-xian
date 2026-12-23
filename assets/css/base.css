@@ -48,3 +48,9 @@ small, time { color: var(--secondary-text); font: .8rem/1.5 var(--font-mono); }
   white-space: nowrap;
   border: 0;
 }
+
+.rag-br::after { white-space: pre; content: "\A"; }
+@media print {
+  .rag-br { display: none; }
+  .rag-fit { letter-spacing: inherit !important; word-spacing: inherit !important; }
+}
