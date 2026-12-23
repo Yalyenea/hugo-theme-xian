@@ -1,4 +1,4 @@
-<div class="entries">
+<div class="entries entries-{{ (index .pages 0).Section }}">
   {{ range .pages }}
     <a class="entry" href="{{ .RelPermalink }}">
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>

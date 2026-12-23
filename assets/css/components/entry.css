@@ -33,11 +33,11 @@
 :root:not([data-compact]) #list-mode .to-summary,
 :root[data-compact] #list-mode .to-compact,
 :root[data-compact] .entry span { display: none; }
-:root[data-compact] .entries {
+:root[data-compact] .entries { padding-top: 6px; }
+:root[data-compact] .entries-weekly {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   column-gap: clamp(36px, 6vw, 64px);
-  padding-top: 6px;
 }
 :root[data-compact] .entry {
   grid-template-columns: minmax(0, max-content) minmax(12px, 1fr) max-content;
