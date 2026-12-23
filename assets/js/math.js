@@ -317,11 +317,12 @@
 
     // Load before the viewport reaches a formula, but keep it for another
     // screen on the way out so reversing scroll doesn't rebuild it.
+    const preloadMargin = 900;
     const preload = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) render(entry.target);
       }
-    }, { rootMargin: '900px 0px' });
+    }, { rootMargin: preloadMargin + 'px 0px' });
 
     // Preserve the measured size before discarding KaTeX's tree. A wrapped
     // inline equation cannot be replaced by a single rectangular placeholder.
@@ -383,19 +384,29 @@
       if (id.startsWith('^')) id = 'block-' + id.slice(1);
       const slot = anchors.get(id);
       if (slot) render(slot);
-      const target = document.getElementById(id);
-      if (target) {
-        for (const inner of target.querySelectorAll('.math-block, .math-inline')) {
-          if (formulas.has(inner)) render(inner);
-        }
-        target.scrollIntoView();
+      const anchor = document.getElementById(id);
+      if (!anchor) return;
+      const heading = anchor.closest('h2, h3, h4, h5, h6');
+      if (!heading && !id.startsWith('eq-') && !id.startsWith('block-')) return;
+      if (heading) {
+        // Render the preload region above the heading before scrolling.
+        // Otherwise replacing placeholders can move it out of view.
+        const top = heading.getBoundingClientRect().top;
+        const start = top - preloadMargin - parseFloat(getComputedStyle(heading).scrollMarginTop);
+        const above = Array.from(formulas.keys()).filter(slot => {
+          if (slot.firstChild) return false;
+          const rect = slot.getBoundingClientRect();
+          return rect.top < top && rect.bottom >= start;
+        });
+        above.forEach(render);
       }
+      const target = heading || anchor;
+      for (const inner of target.querySelectorAll('.math-block, .math-inline')) {
+        if (formulas.has(inner)) render(inner);
+      }
+      target.scrollIntoView();
     }
-    window.addEventListener('hashchange', () => {
-      if (location.hash.startsWith('#eq-') || location.hash.startsWith('#block-') || location.hash.startsWith('#^') || location.hash.startsWith('#%5E')) {
-        followHash();
-      }
-    });
+    window.addEventListener('hashchange', followHash);
     followHash();
     window.addEventListener('beforeprint', () => {
       preload.disconnect();

@@ -34,6 +34,9 @@ other = "Page not found."
 [postNavigation]
 other = "Article navigation"
 
+[postFeedback]
+other = 'Spotted a mistake or have a different take? <a href="mailto:{{ . }}">Email me</a>.'
+
 [shortcutBottom]
 other = "Jump to the bottom"
 

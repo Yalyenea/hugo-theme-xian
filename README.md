@@ -63,7 +63,8 @@ The example serves Chinese at `/` and English at `/en/`. Paths below are relativ
 
 - **Projects** live in [data/projects.toml](exampleSite/data/projects.toml). Give each item a name and localized descriptions (inline Markdown links are supported). Add `url`, `icon`, `cover` or a Hugo page reference such as `article = "/posts/rhythm"` as needed. Tags accept text and links, as in `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`.
 - **RSS** includes full feeds for Home, Blog and Weekly in each language.
-- **Math** uses KaTeX from jsDelivr when `math = true`. A fenced `pseudo` block enables algorithm and math rendering automatically. Xian resolves equation references across the article, renders formulas near the viewport and renders the full article for printing.
+- **Feedback** appears below blog posts when you set `params.feedbackEmail` in `hugo.toml`. Weekly issues omit the link.
+- **Math** uses KaTeX from jsDelivr when `math = true`. A fenced `pseudo` block enables algorithm and math rendering automatically. Xian resolves equation references across the article, renders formulas near the viewport and renders the full article for printing. On pages with `math = true`, heading IDs include inline math. For a custom ID, write `## Why Divide by $n-1$? {#sample-variance}`.
 - **Obsidian syntax** supports `^block-id` anchors (inline or after a blank line), wikilinks (`[[Page]]`, `[[#Heading]]`, `[[Page#^block-id|Alias]]`), standard Markdown `#^block-id` links, block and section embeds (`![[...]]`), `==highlights==` and `%%comments%%`. Clicking a block link scrolls smoothly, opens enclosing collapsed callouts and flashes a subtle highlight.
 - **Markdown** publication is off by default. Enabling `params.publishMarkdown` exposes the complete source of articles, including front matter.
 

@@ -356,6 +356,10 @@ html[lang^="zh"] .markdown-body,
     pointer-events: none;
 }
 
+.post-content :is(h2, h3, h4, h5, h6) > .block-anchor {
+    scroll-margin-top: inherit;
+}
+
 .post-content .block-math-wrapper {
     margin-block: 1em;
 }
@@ -454,6 +458,12 @@ html[lang^="zh"] .markdown-body,
     }
 }
 
+.post-feedback {
+    margin: 2rem 0 0;
+    color: var(--secondary-text);
+    font-size: .95rem;
+}
+
 .post-nav {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -483,7 +493,7 @@ html[lang^="zh"] .markdown-body,
 .math-inline:empty { display: inline-block; width: var(--math-width); max-width: 100%; height: 1em; }
 .post-content :is(p, li) .math-inline:not(:empty) { display: inline-block; width: max-content; max-width: 100%; }
 .math-block [id^="eq-"] { scroll-margin-top: var(--anchor-offset); }
-.post-content .katex-display { margin: 0; overflow-x: auto; padding-block: .3em; }
+.post-content .katex-display { margin: 0; overflow-x: auto; overflow-y: hidden; padding-block: .3em; }
 .post-content pre code { white-space: pre; }
 .section-link { font: .85em var(--font-mono); opacity: 0; padding-inline: 8px; color: var(--link-color); transition: opacity .16s ease, color .16s ease; }
 :is(h2,h3,h4):hover .section-link, .section-link:focus-visible, .section-link.copied { opacity: 1; }

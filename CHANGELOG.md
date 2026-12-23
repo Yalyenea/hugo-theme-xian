@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- Section links now include inline math in heading IDs. Existing links still work, and nearby formulas render before a jump to keep the heading in view.
+- Wide display equations scroll horizontally without a vertical scrollbar.
+- Set `params.feedbackEmail` to show a localized email link below blog posts.
 - Block IDs immediately after display equations now attach to the equation even when Hugo adds a newline. Equation jumps aim for the center of the viewport to leave room for layout changes during lazy rendering.
 - Good Rag measures inline equations after KaTeX renders them. Reflow preserves the original nodes so distant equations can still unload and render again on return.
 - The Markdown passthrough hook escapes HTML characters in TeX, including comparisons like `i<j`. Links to the site's own blog posts stay on the preview host.

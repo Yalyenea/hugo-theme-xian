@@ -34,6 +34,9 @@ other = "页面不存在。"
 [postNavigation]
 other = "文章导航"
 
+[postFeedback]
+other = '发现错误或有不同想法？欢迎<a href="mailto:{{ . }}">来信交流</a>。'
+
 [shortcutBottom]
 other = "跳到底部"
 

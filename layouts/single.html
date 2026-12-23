@@ -1,5 +1,6 @@
 {{ define "main" }}
 {{ $post := in .Site.Params.mainSections .Type }}
+{{ $article := partial "article-content.html" . }}
 {{ $prev := .PrevInSection }}
 {{ $next := .NextInSection }}
 <article id="article" class="post{{ if eq .TranslationKey "about" }} profile{{ end }}"
@@ -16,18 +17,23 @@
       <time data-pagefind-meta="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
     {{ end }}
   </header>
-  {{ if findRE "<li>" .TableOfContents }}
+  {{ if findRE "<li>" $article.toc }}
     <aside class="toc" id="toc">
       <strong>{{ i18n "tocTitle" }}</strong>
       <button type="button" class="toc-toggle" id="toc-toggle" aria-label="{{ i18n "tocTitle" }}"
         aria-expanded="false" aria-controls="toc-body"></button>
       <div class="toc-body" id="toc-body">
-        {{ .TableOfContents | replaceRE `[ \t]+\^[A-Za-z0-9-]+</a>` "</a>" | safeHTML }}
+        {{ $article.toc | replaceRE `[ \t]+\^[A-Za-z0-9-]+</a>` "</a>" | safeHTML }}
       </div>
     </aside>
   {{ end }}
   <div class="post-body">
-    <div class="post-content markdown-body" id="post-content" data-pagefind-body>{{ partial "obsidian/render.html" . }}</div>
+    <div class="post-content markdown-body" id="post-content" data-pagefind-body>{{ $article.content }}</div>
+    {{ if eq .Section "posts" }}
+      {{ with .Site.Params.feedbackEmail }}
+        <p class="post-feedback markdown-body" data-pagefind-ignore>{{ i18n "postFeedback" . | safeHTML }}</p>
+      {{ end }}
+    {{ end }}
     {{ if $post }}
       {{ if and .Site.Params.showPostNavigation (or $prev $next) }}
         <nav class="post-nav" aria-label="{{ i18n "postNavigation" }}" data-pagefind-ignore>
