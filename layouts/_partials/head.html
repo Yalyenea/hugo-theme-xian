@@ -147,4 +147,8 @@
     {{ $mathScript := resources.Get "js/math.js" | minify | fingerprint }}
     <script src="{{ $mathScript.RelPermalink }}" integrity="{{ $mathScript.Data.Integrity }}" crossorigin="anonymous" defer></script>
   {{ end }}
+  {{ if not (in (slice "explore" "search") .Layout) }}
+    {{ $rag := resources.Get "js/rag.js" | minify | fingerprint }}
+    <script src="{{ $rag.RelPermalink }}" defer blocking="render"></script>
+  {{ end }}
 </head>

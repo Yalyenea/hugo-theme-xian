@@ -49,9 +49,6 @@
 {{ if and .IsPage (not (in (slice "projects" "search") .Layout)) }}
   {{ $files = $files | append "article" }}
 {{ end }}
-{{ if not (in (slice "explore" "search") .Layout) }}
-  {{ $files = $files | append "rag" }}
-{{ end }}
 {{ $parts := slice }}
 {{ range $files }}
   {{ $parts = $parts | append (resources.Get (printf "js/%s.js" .)) }}

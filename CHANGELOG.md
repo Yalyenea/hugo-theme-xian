@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Good Rag fits visible paragraphs after rendering first-screen formulas, without waiting for the page transition to finish. Offscreen paragraphs and formulas still load on demand. Browsers that support `blocking="render"` wait for the initial fit before painting.
+- Local SVG illustrations with explicit integer pixel dimensions reserve space before the image loads.
 - Compact blog lists now show one post per row on the homepage and the Blog page. Weekly lists still adapt their column count to the available width.
 - Section links now include inline math in heading IDs. Existing links still work, and nearby formulas render before a jump to keep the heading in view.
 - Wide display equations scroll horizontally without a vertical scrollbar.

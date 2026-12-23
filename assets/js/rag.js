@@ -880,8 +880,8 @@
   });
 
   const sizes = new ResizeObserver(entries => {
-    for (const { target, contentRect } of entries) {
-      const width = contentRect.width;
+    for (const { target } of entries) {
+      const width = target.clientWidth;
       if (!width || lastWidths.get(target) === width) continue;
       lastWidths.set(target, width);
       enqueue(target);
@@ -901,11 +901,19 @@
     }
   }, { rootMargin: '600px 0px' });
 
-  async function start() {
-    if (document.activeViewTransition) await document.activeViewTransition.finished;
-    await document.fonts.ready;
+  function start() {
     const candidates = Array.from(document.querySelectorAll(SELECTOR)).filter(isCandidate);
     if (!candidates.length) return;
+    // IntersectionObserver runs after paint. Fit the first viewport now and
+    // let the observers handle the rest of the document and later resizes.
+    const visible = candidates.filter(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < innerHeight;
+    });
+    for (const el of visible) {
+      lastWidths.set(el, el.clientWidth);
+      ragElement(el);
+    }
     for (const el of candidates) {
       visibility.observe(el);
       for (const slot of el.querySelectorAll('.math-inline')) {
@@ -914,13 +922,15 @@
     }
     window.addEventListener('scroll', deferDuringInteraction, { passive: true });
     window.addEventListener('resize', deferDuringInteraction);
-    document.fonts.addEventListener('loadingdone', () => {
-      calibrationCache.clear();
+    document.fonts.addEventListener('loadingdone', ({ fontfaces }) => {
+      const mathOnly = fontfaces.every(face => face.family.startsWith('KaTeX_'));
+      if (!mathOnly) calibrationCache.clear();
       lastWidths = new WeakMap();
-      nearby.forEach(enqueue);
+      for (const el of nearby) {
+        if (!mathOnly || el.querySelector('.math-inline')) enqueue(el);
+      }
     });
   }
 
-  if (document.readyState === 'complete') start();
-  else document.addEventListener('DOMContentLoaded', start, { once: true });
+  start();
 })();

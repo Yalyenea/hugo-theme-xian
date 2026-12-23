@@ -13,6 +13,17 @@
       {{- $candidates = slice (printf "%s 720w" $src) (printf "%s %dw" $large.RelPermalink $large.Width) -}}
     {{- end -}}
   {{- end -}}
+{{- else if and (hasPrefix .Destination "/images/") (hasSuffix $url.Path ".svg") -}}
+  {{- with resources.Get (strings.TrimPrefix "/" $url.Path) -}}
+    {{- /* Hugo exposes no intrinsic dimensions for SVG resources. */ -}}
+    {{- range findRE `<svg\b[^>]*>` .Content 1 -}}
+      {{- $width := findRESubmatch `\swidth=["']([0-9]+)(?:px)?["']` . -}}
+      {{- $height := findRESubmatch `\sheight=["']([0-9]+)(?:px)?["']` . -}}
+      {{- if and $width $height -}}
+        {{- $image = dict "Width" (index $width 0 1) "Height" (index $height 0 1) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
 {{- end -}}
 <img
   {{ with $candidates }}data-original-src="{{ $url.Path }}"{{ end }}

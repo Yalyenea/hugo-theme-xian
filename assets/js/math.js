@@ -373,6 +373,15 @@
       node.replaceWith(fragment);
     }
 
+    function renderRange(start, end) {
+      const slots = Array.from(formulas.keys()).filter(slot => {
+        if (slot.firstChild) return false;
+        const rect = slot.getBoundingClientRect();
+        return rect.top < end && rect.bottom >= start;
+      });
+      slots.forEach(render);
+    }
+
     function followHash() {
       if (!location.hash) return;
       let id;
@@ -393,12 +402,7 @@
         // Otherwise replacing placeholders can move it out of view.
         const top = heading.getBoundingClientRect().top;
         const start = top - preloadMargin - parseFloat(getComputedStyle(heading).scrollMarginTop);
-        const above = Array.from(formulas.keys()).filter(slot => {
-          if (slot.firstChild) return false;
-          const rect = slot.getBoundingClientRect();
-          return rect.top < top && rect.bottom >= start;
-        });
-        above.forEach(render);
+        renderRange(start, top);
       }
       const target = heading || anchor;
       for (const inner of target.querySelectorAll('.math-block, .math-inline')) {
@@ -408,6 +412,8 @@
     }
     window.addEventListener('hashchange', followHash);
     followHash();
+    // Inline widths must be available for first-screen line breaking.
+    renderRange(0, innerHeight);
     window.addEventListener('beforeprint', () => {
       preload.disconnect();
       release.disconnect();
