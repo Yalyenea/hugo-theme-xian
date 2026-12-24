@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Homepage Blog and Weekly controls use bottom-aligned icons without dividers. Their localized labels appear on hover and keyboard focus. Archive pages retain their text labels.
+
 - Set `params.wordmarkIcon` to replace the period in the header and homepage title with a small image. The homepage mark still shuffles the signal. Rotation respects reduced motion preferences.
 
 ## 2026-12-23

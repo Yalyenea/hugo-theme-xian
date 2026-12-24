@@ -28,8 +28,10 @@
     <section class="latest-posts">
       <div class="line">
         <h2>{{ $posts.Title }}</h2>
-        {{ partial "list-mode.html" . }}
-        <a href="{{ $posts.RelPermalink }}">{{ i18n "allPosts" }}</a>
+        <div class="home-actions">
+          {{ partial "list-mode.html" . }}
+          {{ partial "archive-link.html" (dict "page" $posts "label" (i18n "allPosts")) }}
+        </div>
       </div>
       {{ partial "entries.html" (dict "pages" (first 3 $posts.RegularPages.ByDate.Reverse)) }}
     </section>
@@ -38,9 +40,11 @@
     <section class="latest">
       <div class="line">
         <h2>{{ .Title }}</h2>
-        {{ partial "explore-link.html" . }}
-        {{ if not $hasPosts }}{{ partial "list-mode.html" . }}{{ end }}
-        <a href="{{ .RelPermalink }}">{{ i18n "viewAll" }}</a>
+        <div class="home-actions">
+          {{ partial "explore-link.html" . }}
+          {{ if not $hasPosts }}{{ partial "list-mode.html" . }}{{ end }}
+          {{ partial "archive-link.html" (dict "page" . "label" (i18n "viewAll")) }}
+        </div>
       </div>
       {{ partial "entries.html" (dict "pages" (first 4 .RegularPages.ByDate.Reverse)) }}
     </section>

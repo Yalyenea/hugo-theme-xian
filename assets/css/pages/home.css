@@ -38,10 +38,51 @@
 .signal-pluck:enabled { pointer-events: auto; cursor: grab; }
 .signal-pluck:active { cursor: grabbing; }
 .latest-posts { margin-bottom: 48px; }
-.latest .line, .latest-posts .line { padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
-.latest .line { flex-wrap: wrap; justify-content: start; }
-.latest .line > a:last-child { margin-left: auto; }
-.latest #list-mode + a:last-child { margin-left: 0; }
+.latest .line, .latest-posts .line {
+  align-items: flex-end;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+/* Align the visible icons with the heading descenders while keeping 40px hit areas. */
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  margin-right: -10px;
+}
+.latest-posts .home-actions { height: 16px; }
+.home-actions :is(a, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.home-actions .explore-link { color: var(--secondary-text); }
+.home-actions #list-mode svg, .home-actions .explore-link svg { display: block; width: 19px; }
+.home-actions .archive-link svg { width: 21px; }
+.home-actions a:hover, .home-actions #list-mode:hover { color: var(--signal-rose); }
+.home-actions .action-label {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 3px);
+  right: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgb(37 34 48 / 4%);
+  background: var(--code-bg);
+  color: var(--text-color);
+  font: 13px/1.5 system-ui;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.home-actions :focus-visible .action-label { opacity: 1; }
+@media (hover: hover) {
+  .home-actions :is(a, button):hover .action-label { opacity: 1; transition: opacity .12s .25s; }
+}
 .is-home main { padding-bottom: 48px; }
 @media (max-width: 740px) {
   .intro .site-signal { right: -4vw; width: 52vw; }
@@ -50,16 +91,10 @@
 @media (max-width: 480px) {
   .intro { min-height: clamp(173px, 49vw, 212px); }
   .intro h1 { font-size: 4rem; }
-  .latest .line { gap: 4px 8px; }
+  .home-actions { margin-right: -8px; }
   .latest .line h2 { font-size: 1.35rem; }
-  .latest .explore-link { font-size: .8rem; }
   .intro-links { gap: 14px; margin-top: 12px; }
   .intro-links a { font-size: .88rem; gap: 5px; }
   .intro-links svg { width: 15px; }
   .intro .site-signal { width: 48vw; }
-}
-@media (max-width: 360px) {
-  .latest .line { column-gap: 5px; }
-  .latest #list-mode + a { padding-left: 5px; }
-  .latest #list-mode svg { display: none; }
 }
