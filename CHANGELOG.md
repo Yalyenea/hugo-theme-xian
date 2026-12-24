@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Set `params.wordmarkIcon` to replace the period in the header and homepage title with a small image. The homepage mark still shuffles the signal. Rotation respects reduced motion preferences.
+
 ## 2026-12-23
 
 - Good Rag measures text in the browser and prepares paragraphs above and below the viewport while scrolling. Opening a disclosure, following a section link or switching back to summaries fits the newly visible text immediately.

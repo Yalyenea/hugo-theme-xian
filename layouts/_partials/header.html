@@ -13,7 +13,7 @@
     </button>
   </div>
   <div class="wrap nav-row">
-    <a class="brand" href="{{ $home }}">{{ .Site.Title }}<span>.</span></a>
+    <a class="brand" href="{{ $home }}">{{ partial "wordmark.html" (dict "shuffle" false) }}</a>
     <nav id="sections" aria-label="{{ i18n "siteNavigation" }}">
       {{ range slice "/posts" "/weekly" "/projects" "/about" }}
         {{ with $.Site.GetPage . }}

@@ -3,7 +3,7 @@
   <div class="intro">
     <div>
       <h1{{ if gt (strings.RuneCount .Site.Title) 8 }} class="long-title"{{ end }} aria-label="{{ .Site.Title }}">
-        {{ .Site.Title }}<span>.<button class="signal-shuffle" aria-label="{{ i18n "shuffleSignal" }}" disabled></button></span>
+        {{ partial "wordmark.html" (dict "shuffle" true) }}
       </h1>
       <div class="intro-links">
         {{ with .Site.GetPage "/posts" }}

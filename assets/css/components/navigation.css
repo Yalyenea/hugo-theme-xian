@@ -34,6 +34,19 @@
 .nav-row { height: var(--mast-height); padding-top: 10px; gap: 54px; }
 .brand { font: bold 2rem/1 var(--font-brand); letter-spacing: -.06em; }
 .brand span, .intro span { color: var(--signal-rose); }
+.wordmark-icon {
+  display: inline-block;
+  width: .375em;
+  height: .375em;
+  margin-left: .035em;
+  vertical-align: baseline;
+}
+.wordmark-icon img { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-icon img { transition: transform .48s ease-out; }
+  .brand:is(:hover, :focus-visible) .wordmark-icon img,
+  .wordmark-icon:has(.signal-shuffle:is(:hover, :focus-visible)) img { transform: rotate(42deg); }
+}
 .brand:hover, #sections a:hover, .tools a:hover { text-decoration: none; }
 #sections { gap: 30px; height: 100%; font-size: .98rem; }
 #sections > a { position: relative; display: flex; align-items: center; height: 100%; color: var(--text-color); transition: color .16s ease; }
