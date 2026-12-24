@@ -28,7 +28,7 @@
     <section class="latest-posts">
       <div class="line">
         <h2>{{ $posts.Title }}</h2>
-        <div class="home-actions">
+        <div class="section-actions">
           {{ partial "list-mode.html" . }}
           {{ partial "archive-link.html" (dict "page" $posts "label" (i18n "allPosts")) }}
         </div>
@@ -40,7 +40,7 @@
     <section class="latest">
       <div class="line">
         <h2>{{ .Title }}</h2>
-        <div class="home-actions">
+        <div class="section-actions">
           {{ partial "explore-link.html" . }}
           {{ if not $hasPosts }}{{ partial "list-mode.html" . }}{{ end }}
           {{ partial "archive-link.html" (dict "page" . "label" (i18n "viewAll")) }}

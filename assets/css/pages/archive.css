@@ -13,13 +13,6 @@
   .archive .entry time { grid-column: 2; grid-row: 1; }
   .archive .entry strong { grid-column: 1; grid-row: 1; }
 }
-.explore-link { display: inline-flex; align-items: center; gap: 6px; }
-.explore-link svg { width: 16px; }
-@media (max-width: 360px) {
-  .archive .line { gap: 8px; }
-  .explore-link svg { display: none; }
-}
-
 .archive > .posts-end {
   margin-top: clamp(32px, 5vw, 56px);
   color: var(--secondary-text);

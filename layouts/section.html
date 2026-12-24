@@ -2,8 +2,10 @@
 <div class="wrap archive">
   <div class="line">
     <h1>{{ .Title }}</h1>
-    {{ if .RegularPages }}{{ partial "list-mode.html" . }}{{ end }}
-    {{ partial "explore-link.html" . }}
+    <div class="section-actions">
+      {{ if .RegularPages }}{{ partial "list-mode.html" . }}{{ end }}
+      {{ partial "explore-link.html" . }}
+    </div>
   </div>
   {{ with .RegularPages.ByDate.Reverse }}
     {{ $blog := eq $.Section "posts" }}

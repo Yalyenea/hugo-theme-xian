@@ -25,11 +25,51 @@
   .entry span { grid-column: 1 / -1; }
 }
 
-#list-mode { margin-left: auto; color: var(--secondary-text); font-size: .84rem; transition: color .16s ease; }
-#list-mode:hover { color: var(--link-color); }
-#list-mode > span { display: flex; align-items: center; gap: 6px; min-height: 36px; }
-#list-mode svg { width: 16px; }
-.archive #list-mode + a { border-left: 1px solid var(--border-color); line-height: 1.2; padding-left: 14px; }
+/* Align the visible icons with the heading descenders while keeping 40px hit areas. */
+.section-actions {
+  display: flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  margin-right: -10px;
+}
+.section-actions:has(.explore-link) { height: 18px; }
+.section-actions :is(a, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.section-actions :is(button, .explore-link) { color: var(--secondary-text); }
+.section-actions svg { display: block; width: 19px; }
+.section-actions .archive-link svg { width: 21px; }
+.section-actions :is(a, button):hover { color: var(--signal-rose); }
+.section-actions .action-label {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 3px);
+  right: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgb(37 34 48 / 4%);
+  background: var(--code-bg);
+  color: var(--text-color);
+  font: 13px/1.5 system-ui;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.section-actions :focus-visible .action-label { opacity: 1; }
+@media (hover: hover) {
+  .section-actions :is(a, button):hover .action-label { opacity: 1; transition: opacity .12s .25s; }
+}
+@media (max-width: 480px) {
+  .section-actions { margin-right: -8px; }
+}
+
 :root:not([data-compact]) #list-mode .to-summary,
 :root[data-compact] #list-mode .to-compact,
 :root[data-compact] .entry span { display: none; }
@@ -60,7 +100,3 @@
 }
 :root[data-compact] .entry time { grid-area: 1 / 3; transition: color .16s ease; }
 :root[data-compact] .entry:is(:hover, :focus-visible) time { color: var(--link-color); }
-@media (max-width: 600px) {
-  #list-mode, .archive #list-mode + a { font-size: .8rem; }
-  .archive #list-mode + a { padding-left: 10px; }
-}

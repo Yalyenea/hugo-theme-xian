@@ -2,8 +2,7 @@
 
 ## 2026-12-24
 
-- Homepage Blog and Weekly controls use bottom-aligned icons without dividers. Their localized labels appear on hover and keyboard focus. Archive pages retain their text labels.
-
+- The homepage and the Blog and Weekly archives share bottom-aligned icons without dividers. Labels appear on hover and keyboard focus. The Weekly compass stays visible on narrow screens.
 - Set `params.wordmarkIcon` to replace the period in the header and homepage title with a small image. The homepage mark still shuffles the signal. Rotation respects reduced motion preferences.
 
 ## 2026-12-23
