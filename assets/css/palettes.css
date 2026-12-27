@@ -1,0 +1,28 @@
+{{/* Generate page colors and swatches from the same palette. */}}
+{{ range $palette := hugo.Data.palettes }}
+  {{ with $palette.accents }}
+    :root[data-xian-palette="{{ $palette.id }}"] {
+      --signal-pine: color-mix(in srgb, {{ .pine }} 82%, var(--text-color));
+      --signal-iris: color-mix(in srgb, {{ .iris }} 82%, var(--text-color));
+      --signal-rose: color-mix(in srgb, {{ .rose }} 82%, var(--text-color));
+      --signal-gold: {{ .gold }};
+    }
+  {{ end }}
+  {{ range $mode := slice "light" "dark" }}
+    {{ with index $palette $mode }}
+      {{ if eq $mode "dark" }}
+        :root[data-xian-theme="dark"][data-xian-palette="{{ $palette.id }}"],
+        :root[data-xian-theme="dark"] [data-xian-palette="{{ $palette.id }}"]
+      {{ else }}
+        {{ if eq $palette.id "rose-pine" }}:root:not([data-xian-palette]),{{ end }}
+        [data-xian-palette="{{ $palette.id }}"]
+      {{ end }} {
+        --bg-color: {{ .base }};
+        --code-bg: {{ .surface }};
+        --text-color: {{ .text }};
+        --link-color: {{ .link }};
+        --secondary-text: {{ .sub }};
+      }
+    {{ end }}
+  {{ end }}
+{{ end }}

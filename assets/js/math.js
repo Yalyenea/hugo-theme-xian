@@ -1,3 +1,5 @@
+import { mathTools } from './math-tools.js';
+
 export function initMath() {
   const article = document.getElementById('article');
   if (!article || typeof katex === 'undefined') return;
@@ -254,6 +256,7 @@ export function initMath() {
           // Goldmark keeps blockquote `>` prefixes on continuation lines of multiline display math.
           seg.body = seg.body.replace(/^[ \t]*(?:>[ \t]?)+/gm, '');
         }
+        seg.source = seg.body.trim();
         const envMatch = seg.body.match(OUTER_ENV_RE);
         if (envMatch) {
           const lead = envMatch[1];
@@ -275,6 +278,7 @@ export function initMath() {
     records.forEach(function (record) {
       record.segments.forEach(function (seg) {
         if (seg.type !== 'math') return;
+        seg.source ??= seg.body.trim();
         seg.body = seg.body.replace(/\\(eq)?ref\{([^}]+)\}/g, function (full, isEq, rawName) {
           const entry = labels.get(rawName.trim());
           if (!entry) return full;
@@ -303,11 +307,13 @@ export function initMath() {
   };
   const formulas = new Map();
   const anchors = new Map();
+  const { addCopy, equation } = mathTools(formulas, anchors, render);
 
   function render(slot) {
     if (slot.firstChild) return;
     const { body, display } = formulas.get(slot);
     katex.render(body, slot, { ...options, displayMode: display });
+    if (display) addCopy(slot);
     slot.removeAttribute('aria-label');
     slot.removeAttribute('role');
   }
@@ -363,7 +369,7 @@ export function initMath() {
         slot.style.setProperty('--math-width', Math.max(.7, seg.body.length / 6) + 'em');
       }
       for (const id of seg.ids || []) anchors.set(id, slot);
-      formulas.set(slot, { body: seg.body, display: seg.display });
+      formulas.set(slot, seg);
       fragment.append(slot);
       observe(slot);
     }
@@ -405,5 +411,5 @@ export function initMath() {
   window.addEventListener('afterprint', () => {
     for (const slot of formulas.keys()) observe(slot);
   });
-  return { renderViewport, followEquation };
+  return { renderViewport, followEquation, equation };
 }

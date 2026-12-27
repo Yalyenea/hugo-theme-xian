@@ -16,37 +16,22 @@
   let suggestion;
   const message = $('discovery-message');
   const legend = $('topics');
-  const total = $('map-total');
   const resetMap = $('reset-map');
-  const count = $('map-count');
+  const focusMap = $('focus-map');
   const number = new Intl.NumberFormat(document.documentElement.lang);
   const groupToggle = $('group-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointers = new Map();
   const state = { view: root.dataset.mode, grouped: false, term: '', highlight: '', selected: null, hover: null, scale: 1, x: 0, y: 0 };
-  let data, nodes = [], visible = [], topics = [], palette = [];
-  let width = 0, height = 0, frame = 0, drag, searchTimer, canvasBox = null;
-  let groupProgress = 0, transition, radius = 0;
-  let active = new Set();
-  const TAU = Math.PI * 2;
+  let data, nodes = [], visible = [], topics = [];
   const topicName = (topic) => en ? topic.nameEn : topic.name;
   const title = node => node.current.title ?? (en && node.titleEn ? node.titleEn : node.title);
   const href = node => node.current.href ?? node.url;
   const description = node => node.current.description ?? (en ? node.descriptionEn ?? node.description : node.description);
   const { normalize } = searchUI;
-  function hash(text) {
-    let value = 2166136261;
-    for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 16777619);
-    // Mix the final bits so adjacent candidate seeds do not trace similar arcs.
-    value = Math.imul(value ^ (value >>> 16), 0x7feb352d);
-    value = Math.imul(value ^ (value >>> 15), 0x846ca68b);
-    value ^= value >>> 16;
-    return (value >>> 0) / 4294967296;
-  }
   function colors() {
-    const style = getComputedStyle(document.documentElement);
     const dark = document.documentElement.dataset.xianTheme === 'dark';
-    palette = topics.map((topic) => {
+    const palette = topics.map((topic) => {
       const hex = parseInt(topic.color.slice(1), 16);
       const channels = [hex >> 16, (hex >> 8) & 255, hex & 255];
       return `rgb(${channels.map((value) => dark ? Math.round(value * .7 + 255 * .3) : value).join(',')})`;
@@ -55,92 +40,121 @@
       topic.colorCSS = palette[i];
       root.style.setProperty('--topic-' + topic.id, palette[i]);
     });
-    return {
-      fontBody: getComputedStyle(root).fontFamily,
-      bgColor: style.getPropertyValue('--bg-color').trim(),
-      textColor: style.getPropertyValue('--text-color').trim(),
-    };
   }
-  let theme, pendingHover;
-  let needsDraw = false;
-  function scheduleDraw(hoverOnly = false) {
-    if (state.view !== 'map') return;
-    if (!hoverOnly) needsDraw = true;
-    if (frame) return;
-    frame = requestAnimationFrame((time) => {
-      frame = 0;
-      advanceLayout(time);
-      if (pendingHover) {
-        const node = hit(pendingHover.x, pendingHover.y);
-        pendingHover = null;
-        if (state.hover !== node) {
-          state.hover = node;
-          canvas.style.cursor = node ? 'pointer' : '';
-          renderPreview(node);
-        } else if (!transition && !needsDraw) {
-          return;
-        }
+  const spinButton = $('spin-map');
+  let globe, frame = 0, timer, lastFrame = 0, searchTimer, canvasBox;
+  let width = 0, height = 0, radius = 0, groupProgress = 0;
+  let drag, transition, turning, pendingHover;
+  let active = new Set();
+  let spinning = !reducedMotion.matches, overGlobe = false, moved = false;
+  const centerX = () => width / 2 + state.x;
+  const centerY = () => height / 2 + state.y;
+
+  function updateSpin() {
+    spinButton.ariaPressed = spinning;
+    spinButton.title = spinning ? label('暂停自转', 'Pause rotation') : label('开始自转', 'Start rotation');
+    spinButton.setAttribute('aria-label', spinButton.title);
+  }
+  function toggleSpin() {
+    spinning = !spinning;
+    if (spinning && state.scale !== 1) fit();
+    if (spinning && state.selected) clearPreview();
+    updateSpin();
+    scheduleDraw();
+  }
+  updateSpin();
+  spinButton.onclick = toggleSpin;
+
+  function scheduleDraw() {
+    if (state.view !== 'map' || frame || !globe || document.hidden) return;
+    clearTimeout(timer);
+    frame = requestAnimationFrame(draw);
+  }
+  function canSpin() {
+    return spinning && !overGlobe && !drag && !state.hover && !state.selected &&
+      !state.highlight && !transition && !turning && !suggestion && state.scale === 1 &&
+      visible.length === nodes.length;
+  }
+  function progress(animation, now) {
+    const t = Math.max(0, Math.min(1, (now - animation.start) / animation.duration));
+    return 1 - (1 - t) ** 3;
+  }
+  function draw(now) {
+    frame = 0;
+    if (!width || !height || state.view !== 'map' || !visible.length || document.hidden) return;
+    if (transition) {
+      const t = progress(transition, now);
+      groupProgress = transition.from + (Number(state.grouped) - transition.from) * t;
+      if (t === 1) transition = null;
+    }
+    if (turning) {
+      const t = progress(turning, now);
+      const delta = t - turning.last;
+      globe.turn(turning.dx * delta, turning.dy * delta);
+      turning.last = t;
+      if (t === 1) turning = null;
+    } else if (canSpin()) {
+      globe.turn(Math.min(50, now - lastFrame) * .000052, 0);
+    }
+    lastFrame = now;
+    globe.project(centerX(), centerY(), radius * state.scale, groupProgress);
+    if (pendingHover && !transition && !turning) {
+      const node = globe.hit(visible, pendingHover.x, pendingHover.y);
+      pendingHover = null;
+      if (state.hover !== node) {
+        state.hover = node;
+        canvas.style.cursor = node ? 'pointer' : '';
+        renderPreview(node);
       }
-      needsDraw = false;
-      draw();
-      if (transition) scheduleDraw();
-    });
+    }
+    const focused = state.hover || state.selected || suggestion;
+    globe.draw(width, height, active, state.highlight, focused, focused ? relatedTo(focused) : []);
+    resetMap.hidden = !moved && state.scale === 1;
+    if (transition || turning) scheduleDraw();
+    else if (canSpin()) timer = setTimeout(scheduleDraw, 22);
   }
-  function screen(node) { return { x: node.x * state.scale + state.x, y: node.y * state.scale + state.y }; }
-  let hitGrid;
-  function applyLayout() {
-    hitGrid = null;
-    nodes.forEach((node) => {
-      node.x = node.mergedX + (node.groupedX - node.mergedX) * groupProgress;
-      node.y = node.mergedY + (node.groupedY - node.mergedY) * groupProgress;
-    });
+  function rotateBy(dx, dy, duration) {
+    turning = null;
+    if (reducedMotion.matches || !duration) globe.turn(dx, dy);
+    else turning = { dx, dy, duration, start: performance.now(), last: 0 };
+    scheduleDraw();
   }
-  function advanceLayout(time) {
-    if (!transition) return;
-    const progress = Math.min(1, (time - transition.started) / transition.duration);
-    const eased = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-    groupProgress = transition.from + (transition.to - transition.from) * eased;
-    applyLayout();
-    if (transition.cameraFrom) ['scale', 'x', 'y'].forEach((key) => {
-      state[key] = transition.cameraFrom[key] + (transition.cameraTo[key] - transition.cameraFrom[key]) * eased;
-    });
-    if (progress === 1) transition = null;
-  }
-  function finishTransition() {
-    if (transition?.cameraFrom) Object.assign(state, transition.cameraTo);
-    transition = null;
-    groupProgress = state.grouped ? 1 : 0;
-    applyLayout();
-    if (frame) { cancelAnimationFrame(frame); frame = 0; }
-  }
-  function cameraFor() {
-    return { scale: 1, x: width / 2, y: height / 2 };
+  function reveal(links, animate = true) {
+    if (!links.length) return;
+    const { dx, dy } = globe.facing(links, state.grouped);
+    const distance = Math.hypot(dx, dy);
+    if (state.grouped && state.scale > 1) {
+      const topic = links[0].category;
+      state.x = -radius * state.scale * topic.cx;
+      state.y = -radius * state.scale * topic.cy;
+    }
+    rotateBy(dx, dy, animate && distance > .01 ? Math.min(760, 200 + 220 * distance) : 0);
   }
   function fit() {
-    if (!nodes.length || !width || !height) return;
-    finishTransition();
-    Object.assign(state, cameraFor());
+    if (!globe) return;
+    pendingHover = turning = transition = null;
+    groupProgress = Number(state.grouped);
+    moved = false;
+    Object.assign(state, { scale: 1, x: 0, y: 0 });
+    globe.reset();
+    if (suggestion) reveal([suggestion], false);
     scheduleDraw();
   }
   function updateGroupToggle() {
     groupToggle.hidden = state.view !== 'map';
-    $('visible-count').classList.toggle('sr-only', state.view === 'map' && !state.grouped);
     groupToggle.setAttribute('aria-pressed', String(state.grouped));
     groupToggle.textContent = state.grouped ? label('合拢', 'Merge') : label('分组', 'Group');
-    groupToggle.setAttribute('aria-label', state.grouped ? label('合拢为一个圆', 'Merge into one circle') : label('按分类分组', 'Group by topic'));
+    groupToggle.setAttribute('aria-label', state.grouped ? label('合拢为一个球', 'Merge into one globe') : label('按分类分组', 'Group by topic'));
   }
   function toggleGrouping() {
-    if (!data || !nodes.length) return;
+    if (!globe || !nodes.length) return;
     state.grouped = !state.grouped;
     updateGroupToggle();
     clearPreview();
+    Object.assign(state, { scale: 1, x: 0, y: 0 });
     if (reducedMotion.matches) { fit(); return; }
-    // Keep the current position and camera when reversing an unfinished transition.
-    const to = state.grouped ? 1 : 0;
-    transition = { from: groupProgress, to, started: performance.now(), duration: 720 * Math.max(.25, Math.abs(to - groupProgress)),
-      cameraFrom: { scale: state.scale, x: state.x, y: state.y }, cameraTo: cameraFor() };
+    transition = { from: groupProgress, start: performance.now(), duration: 700 };
+    if (suggestion) reveal([suggestion]);
     scheduleDraw();
   }
   function resize() {
@@ -148,79 +162,27 @@
     canvasBox = box;
     if (!box.width || !box.height) return;
     if (width === box.width && height === box.height) { scheduleDraw(); return; }
-    finishTransition();
-    width = box.width; height = box.height;
-    projectMap();
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    width = box.width;
+    height = box.height;
+    const wide = width >= 1024 && !surface.classList.contains('split') && !root.hasAttribute('data-immersive');
+    const next = Math.min(wide ? width / 2 - 216 : width * .456, height * .46);
+    if (radius) { state.x *= next / radius; state.y *= next / radius; }
+    radius = next;
+    surface.style.setProperty('--map-margin', width / 2 - radius + 'px');
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, 4096 / width);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    fit();
-  }
-  function projectMap() {
-    radius = Math.min(width, height) * .455;
-    // The largest topic sits in the middle, with the six others around it.
-    const largest = Math.max(...topics.map(topic => topic.count));
-    const inner = topics.find(topic => topic.count === largest);
-    // Place the larger neighbours on alternating sides of the centre.
-    const rest = topics.filter(topic => topic !== inner).sort((a, b) => b.count - a.count);
-    const satellites = rest.filter((_, i) => i % 2 === 0).concat(rest.filter((_, i) => i % 2).reverse());
-    const unit = radius / 3.18;
-    topics.forEach(topic => {
-      const angle = satellites.indexOf(topic) * 2 * Math.PI / satellites.length - Math.PI / 2;
-      const offset = topic === inner ? 0 : unit * 2.14;
-      topic.radius = unit * Math.sqrt(topic.count / largest);
-      topic.x = offset * Math.cos(angle);
-      topic.y = offset * Math.sin(angle);
-    });
-    nodes.forEach(node => {
-      const topic = node.category;
-      node.mergedX = node.mx * radius;
-      node.mergedY = node.my * radius;
-      node.groupedX = topic.x + node.sx * topic.radius;
-      node.groupedY = topic.y + node.sy * topic.radius;
-    });
-    applyLayout();
+    scheduleDraw();
   }
 
   function buildMap() {
-    // Divide the ring by topic, assigning each track in proportion to its area.
-    const turns = Math.max(5, Math.round(Math.sqrt(data.links.length / 7)));
-    let angle = -Math.PI / 2;
-    const gap = .036;
-    const span = (2 * Math.PI - topics.length * gap) / data.links.length;
-    const hub = .39;
-    nodes = topics.flatMap(topic => {
-      const links = data.links.filter(link => link.topic === topic.id);
-      topic.count = links.length;
-      topic.start = angle + gap / 2;
-      topic.end = topic.start + topic.count * span;
-      angle = topic.end + gap / 2;
-      const area = r => (r * r - hub * hub) / (1 - hub * hub);
-      const points = [];
-      for (let row = 0; row < turns; row++) {
-        const step = (1 - hub) / turns;
-        const r = hub + step * (row + .5);
-        const end = Math.round(area(r + step / 2) * topic.count);
-        const start = points.length;
-        for (let i = start; i < end; i++) {
-          const link = links[i];
-          const a = topic.start + (i - start + .4 + .2 * (row % 2)) / (end - start) * (topic.end - topic.start) + (1 - r) * .42;
-          const dist = Math.sqrt((i + .5) / topic.count);
-          const spiral = i * Math.PI * (3 - Math.sqrt(5));
-          // Search already owns these records. Share them without extending its search text.
-          Object.assign(link, { category: topic, depth: hash(link.id),
-            mx: r * Math.cos(a), my: r * Math.sin(a),
-            sx: dist * Math.cos(spiral), sy: dist * Math.sin(spiral),
-            keywordText: normalize(link.keywords.join(' ')) });
-          points.push(link);
-        }
-      }
-      return points;
-    });
+    globe = new WeeklyGlobe(ctx, topics, data.links);
+    nodes = globe.nodes;
     // Associations use only recorded domains and keywords, weighted toward more specific matches.
     const groups = new Map();
-    nodes.forEach((node, index) => {
-      node.order = index;
+    nodes.forEach(node => {
+      node.keywordText = normalize(node.keywords.join(' '));
       const keys = [...new Set([
         ...(node.domain ? [`domain:${normalize(node.domain)}`] : []),
         ...(node.keywords || []).filter(Boolean).map((word) => `word:${normalize(word)}`),
@@ -246,85 +208,6 @@
     node.related = [...scores].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([other]) => other);
     return node.related;
   }
-  function draw() {
-    if (state.view !== 'map' || !width || !data) return;
-    ctx.clearRect(0, 0, width, height);
-    const size = radius * state.scale;
-    const pointSize = Math.max(.62, Math.min(4.2, size * .009));
-    const centered = state.scale === 1 && Math.abs(state.x - width / 2) < 1 && Math.abs(state.y - height / 2) < 1;
-    total.hidden = !centered || groupProgress > .01;
-    resetMap.hidden = centered || Boolean(transition);
-    if (groupProgress < 1) {
-      for (const topic of topics) {
-        ctx.globalAlpha = (1 - groupProgress) * (state.highlight && state.highlight !== topic.id ? .15 : .74);
-        ctx.strokeStyle = topic.colorCSS;
-        ctx.lineWidth = state.highlight === topic.id ? 2.4 : 1.1;
-        ctx.beginPath();
-        ctx.arc(state.x, state.y, size * 1.028, topic.start, topic.end);
-        ctx.stroke();
-      }
-    }
-    const focused = state.hover || state.selected;
-    const related = focused ? new Set(relatedTo(focused).filter(node => active.has(node.id))) : null;
-    if (focused && active.has(focused.id)) {
-      const p = screen(focused);
-      ctx.lineWidth = .7; ctx.globalAlpha = .28;
-      ctx.strokeStyle = focused.category.colorCSS;
-      related.forEach((node) => {
-        const q = screen(node);
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-      });
-    }
-    let lastFill = '';
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i];
-      const px = node.x * state.scale + state.x;
-      const py = node.y * state.scale + state.y;
-      if (px < -15 || px > width + 15 || py < -15 || py > height + 15) continue;
-      const selected = (focused || suggestion) === node;
-      const connected = related?.has(node);
-      const match = active.has(node.id);
-      const muted = state.highlight && node.topic !== state.highlight;
-      const dot = pointSize * (.72 + .5 * node.depth);
-      const enlarged = visible.length < 80 && match;
-      const isolated = visible.length <= 5 && match;
-      const r = selected || isolated ? 4 : connected || enlarged ? Math.max(2.7, dot) : dot;
-      const opacity = .6 + .4 * node.depth;
-      ctx.globalAlpha = !match || muted ? .12 : selected || connected || isolated ? 1 : opacity * (focused ? .53 : 1);
-      const color = node.category.colorCSS;
-      if (color !== lastFill) {
-        ctx.fillStyle = color;
-        lastFill = color;
-      }
-      ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
-      if (selected || isolated) {
-        ctx.globalAlpha = .5; ctx.lineWidth = 1;
-        ctx.strokeStyle = color; ctx.beginPath(); ctx.arc(px, py, r + 5, 0, TAU); ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-    if (groupProgress > 0 && visible.length === nodes.length) {
-      // Small names identify the regions without adding panels or drawing boundaries.
-      ctx.font = `${width < 600 ? 11 : 12}px ${theme.fontBody}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = theme.bgColor;
-      ctx.fillStyle = theme.textColor;
-      topics.forEach((topic) => {
-        const p = screen(topic);
-        if (p.x < 12 || p.x > width - 12 || p.y < 12 || p.y > height - 12) return;
-        ctx.globalAlpha = groupProgress * (focused && focused.topic !== topic.id ? .3 : .8);
-        const name = width < 470 ? topicName(topic).split(' & ')[0] : topicName(topic);
-        const half = ctx.measureText(name).width / 2 + 3;
-        const x = Math.min(width - half, Math.max(half, p.x));
-        ctx.strokeText(name, x, p.y);
-        ctx.fillText(name, x, p.y);
-      });
-      ctx.globalAlpha = 1;
-    }
-  }
   function showMessage(text) { message.textContent = text; message.hidden = !text; }
   function buildLegend() {
     for (const topic of topics) {
@@ -344,10 +227,14 @@
         name.append(suffix);
       }
       button.append(name, amount);
+      button.title = topicName(topic) + ' · ' + amount.textContent;
+      button.setAttribute('aria-label', button.title);
       function highlight(id) {
+        if (id && !state.grouped && !state.selected && !reducedMotion.matches) {
+          reveal(topic.links);
+          moved = true;
+        }
         state.highlight = id;
-        count.textContent = number.format(id ? topic.count : visible.length);
-        total.querySelector('span').textContent = id ? topicName(topic) : label('周刊链接', 'Weekly links');
         scheduleDraw();
       }
       button.onpointerenter = button.onfocus = () => highlight(topic.id);
@@ -390,7 +277,7 @@
     if (word && data.words.some(w => w.text === word)) state.term = word;
     search.value = state.term || params.get('q') || word || search.value;
     const view = params.get('view');
-    setView(['cloud', 'list'].includes(view) ? view : 'map');
+    setView(['cloud', 'list', 'time'].includes(view) ? view : 'map');
   }
 
   function syncURL() {
@@ -446,7 +333,11 @@
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       searchUI.highlight(link, name, query);
-      link.onpointerenter = () => { state.hover = item; scheduleDraw(); };
+      link.onpointerenter = () => {
+        state.hover = item;
+        if (state.view === 'map' && !state.selected) reveal([item]);
+        scheduleDraw();
+      };
       link.onpointerleave = () => { state.hover = null; scheduleDraw(); };
       row.append(link);
     }
@@ -524,7 +415,7 @@
     for (const button of topicOptions.children) button.setAttribute('aria-pressed', button.value === topic);
     clearFilters.hidden = !query && !issue && !topic;
     syncURL();
-    hitGrid = null;
+    if (state.view === 'time') return;
     visible = nodes.filter(node => {
       if (topic && node.topic !== topic) return false;
       if (state.term && !node.cloudKeywords.includes(state.term)) return false;
@@ -550,20 +441,29 @@
     });
     active = new Set(visible.map(node => node.id));
     const amount = number.format(visible.length);
-    count.textContent = amount;
-    total.querySelector('span').textContent = label('周刊链接', visible.length === 1 ? 'Weekly link' : 'Weekly links');
     $('visible-count').textContent = label(amount + ' 条链接', amount + (visible.length === 1 ? ' link' : ' links'));
-    suggestion = state.view === 'map' && visible.length ? pickLink() : null;
     renderList();
+    suggestion = state.view === 'map' && !results.hidden ? pickLink() : null;
+    shuffle.hidden = visible.length < 2;
+    spinButton.hidden = !results.hidden;
     showMessage(visible.length ? '' : label('没有匹配的链接', 'No links found'));
     clearPreview();
     if (state.view === 'cloud') renderCloud();
     if (state.view === 'map') fit();
   }
   function setView(view) {
-    finishTransition();
+    turning = transition = null;
+    clearTimeout(timer);
+    overGlobe = false;
     state.view = view;
     root.dataset.mode = view;
+    surface.hidden = view === 'time';
+    const timeline = $('time-view');
+    timeline.hidden = view !== 'time';
+    if (!timeline.hidden && !timeline.dataset.ready) {
+      initWeeklyTime(timeline, data, en);
+      timeline.dataset.ready = 'true';
+    }
     updateGroupToggle();
     root.querySelectorAll('[data-view]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.view === view));
     ['map', 'cloud'].forEach((name) => { $(`${name}-view`).hidden = name !== view; });
@@ -672,11 +572,12 @@
   function clearPreview() {
     pendingHover = null;
     state.selected = null; state.hover = null; state.highlight = '';
+    canvas.style.cursor = '';
     renderPreview(null);
     scheduleDraw();
   }
   function renderPreview(node) {
-    node ??= suggestion;
+    if (!root.hasAttribute('data-immersive')) node ??= suggestion;
     if (!node && preview.hidden) return;
     for (const topic of topics) topic.button.classList.toggle('lit', topic.id === node?.topic);
     preview.hidden = !node;
@@ -691,7 +592,6 @@
     $('preview-description').textContent = description(node);
     preview.classList.toggle('glance', node === state.hover);
     release.hidden = !state.selected;
-    shuffle.hidden = Boolean(state.selected) || visible.length < 2;
   }
 
   function pickLink(exclude) {
@@ -706,20 +606,22 @@
 
   function select(node) {
     pendingHover = null;
+    moved = true;
+    reveal([node]);
     state.hover = null;
     state.selected = node;
     renderPreview(node);
     scheduleDraw();
   }
   release.onclick = () => {
-    suggestion = state.selected;
+    if (!results.hidden) suggestion = state.selected;
     clearPreview();
     canvas.focus({ preventScroll: true });
   };
   shuffle.onclick = () => {
-    suggestion = pickLink(suggestion);
-    fit();
-    clearPreview();
+    if (visible.length < 2) return;
+    select(pickLink(state.selected || suggestion));
+    canvas.focus({ preventScroll: true });
   };
   function reset() {
     state.term = '';
@@ -728,137 +630,201 @@
     issuePicker.value = '';
     filter();
   }
-  // Index in map coordinates so panning and zooming can reuse the same cells.
-  const cellSize = 16;
-  function hit(x, y) {
-    let closest = null, distance = 13 * 13;
-    function check(node) {
-      const dx = node.x * state.scale + state.x - x;
-      const dy = node.y * state.scale + state.y - y;
-      const d = dx * dx + dy * dy;
-      if (d < distance || (d === distance && closest && node.order < closest.order)) {
-        closest = node;
-        distance = d;
+  function zoom(multiplier, x = centerX(), y = centerY()) {
+    if (!globe || !radius) return;
+    const next = Math.max(.55, Math.min(5, state.scale * multiplier));
+    turning = null;
+    if (state.grouped) {
+      const ratio = next / state.scale;
+      state.x = x - width / 2 - (x - centerX()) * ratio;
+      state.y = y - height / 2 - (y - centerY()) * ratio;
+      if (next <= 1) state.x = state.y = 0;
+    } else {
+      // Change the viewing direction by the angle subtended by the cursor
+      // so the same part of the sphere stays under a zoom gesture.
+      const dx = x - centerX(), dy = y - centerY(), d = Math.hypot(dx, dy);
+      if (d && d < radius * state.scale) {
+        const angle = Math.asin(Math.min(1, d / (radius * next))) - Math.asin(d / (radius * state.scale));
+        globe.turn(dx / d * angle, dy / d * angle);
+        moved = true;
       }
     }
-    if (transition || visible.length < 80) {
-      visible.forEach(check);
-      return closest;
-    }
-    const cell = value => Math.floor(value / cellSize);
-    if (!hitGrid) {
-      hitGrid = new Map();
-      for (const node of visible) {
-        const col = cell(node.x), row = cell(node.y);
-        if (!hitGrid.has(col)) hitGrid.set(col, new Map());
-        const column = hitGrid.get(col);
-        if (!column.has(row)) column.set(row, []);
-        column.get(row).push(node);
-      }
-    }
-    const left = cell((x - state.x - 13) / state.scale);
-    const right = cell((x - state.x + 13) / state.scale);
-    const top = cell((y - state.y - 13) / state.scale);
-    const bottom = cell((y - state.y + 13) / state.scale);
-    for (let col = left; col <= right; col++) {
-      const column = hitGrid.get(col);
-      if (!column) continue;
-      for (let row = top; row <= bottom; row++) column.get(row)?.forEach(check);
-    }
-    return closest;
-  }
-  function zoom(multiplier, x = width / 2, y = height / 2) {
-    if (transition) transition.cameraFrom = null;
-    const next = Math.max(.25, Math.min(8, state.scale * multiplier));
-    const ratio = next / state.scale;
-    state.x = x - (x - state.x) * ratio; state.y = y - (y - state.y) * ratio; state.scale = next;
-    pendingHover = null; state.hover = null; renderPreview(state.selected); scheduleDraw();
+    state.scale = next;
+    clearHover();
+    scheduleDraw();
   }
   function local(event) {
     const box = canvasBox || (canvasBox = canvas.getBoundingClientRect());
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   }
-  canvas.addEventListener('pointerenter', () => { canvasBox = canvas.getBoundingClientRect(); });
-  window.addEventListener('scroll', () => { canvasBox = null; }, { passive: true });
-  canvas.addEventListener('pointerdown', (event) => {
-    if (!data || event.button !== 0) return;
-    canvasBox = canvas.getBoundingClientRect();
-    if (transition) transition.cameraFrom = null;
+  function clearHover() {
     pendingHover = null;
-    const p = local(event); pointers.set(event.pointerId, p); canvas.setPointerCapture(event.pointerId);
-    drag = { x: p.x, y: p.y, moved: false }; canvas.classList.add('is-dragging');
+    state.hover = null;
+    canvas.style.cursor = '';
+    renderPreview(state.selected);
+  }
+  function over(p) {
+    return Math.hypot(p.x - centerX(), p.y - centerY()) < radius * state.scale + 6;
+  }
+  canvas.addEventListener('pointerenter', event => {
+    canvasBox = canvas.getBoundingClientRect();
+    overGlobe = over(local(event));
+  });
+  window.addEventListener('scroll', () => { canvasBox = null; }, { passive: true });
+  canvas.addEventListener('pointerdown', event => {
+    if (!globe || event.button !== 0) return;
+    canvasBox = canvas.getBoundingClientRect();
+    pendingHover = turning = null;
+    const p = local(event);
+    pointers.set(event.pointerId, p);
+    canvas.setPointerCapture(event.pointerId);
+    drag = { ...p, time: event.timeStamp, moved: false, pan: state.grouped && state.scale > 1 && !globe.hit(visible, p.x, p.y) };
     if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
+      clearPreview();
+      const [a, b] = pointers.values();
       drag.pinch = Math.hypot(a.x - b.x, a.y - b.y);
     }
   });
-  canvas.addEventListener('pointermove', (event) => {
+  canvas.addEventListener('pointermove', event => {
     const p = local(event);
+    overGlobe = over(p);
     if (pointers.has(event.pointerId)) {
-      const old = pointers.get(event.pointerId); pointers.set(event.pointerId, p);
+      const old = pointers.get(event.pointerId);
+      pointers.set(event.pointerId, p);
       if (pointers.size === 2) {
-        const [a, b] = [...pointers.values()], distance = Math.hypot(a.x - b.x, a.y - b.y);
+        const [a, b] = pointers.values(), distance = Math.hypot(a.x - b.x, a.y - b.y);
         if (drag.pinch) zoom(distance / drag.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
-        drag.pinch = distance; drag.moved = true;
-      } else {
-        state.x += p.x - old.x; state.y += p.y - old.y;
-        if (Math.hypot(p.x - drag.x, p.y - drag.y) > 4) drag.moved = true;
+        drag.pinch = distance;
+        drag.moved = true;
+        return;
       }
-      scheduleDraw(); return;
+      if (!drag.moved) {
+        if (Math.hypot(p.x - drag.x, p.y - drag.y) < 4) return;
+        drag.moved = true;
+        canvas.classList.add('is-dragging');
+        clearPreview();
+      }
+      const dx = p.x - old.x, dy = p.y - old.y;
+      if (drag.pan) {
+        state.x += dx;
+        state.y += dy;
+      } else {
+        const size = radius * state.scale * (state.grouped ? .45 : .88);
+        globe.turn(dx / size, dy / size);
+        const factor = 1 / (size * Math.max(8, event.timeStamp - drag.time));
+        drag.vx = dx * factor;
+        drag.vy = dy * factor;
+      }
+      drag.time = event.timeStamp;
+      moved = true;
+      scheduleDraw();
+      return;
     }
-    if (!state.selected) {
+    if (!state.selected && event.pointerType !== 'touch') {
       pendingHover = p;
-      scheduleDraw(true);
+      scheduleDraw();
     }
   });
   function endPointer(event) {
-    const p = local(event), moved = drag?.moved;
-    pointers.delete(event.pointerId);
+    if (!pointers.delete(event.pointerId)) return;
+    const p = local(event);
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-    if (event.type === 'pointerup' && !moved) {
-      const node = hit(p.x, p.y);
+    if (event.type === 'pointerup' && !drag.moved && !transition) {
+      const node = globe.hit(visible, p.x, p.y);
       if (node && (event.metaKey || event.ctrlKey)) window.open(href(node), '_blank', 'noopener,noreferrer');
       else if (node && node !== state.selected) select(node);
       else clearPreview();
+    } else if (event.type === 'pointerup' && !reducedMotion.matches && drag.vx != null && event.timeStamp - drag.time < 70) {
+      const coast = Math.min(95, .65 / Math.hypot(drag.vx, drag.vy));
+      rotateBy(drag.vx * coast, drag.vy * coast, 320);
     }
-    if (!pointers.size) { drag = null; canvas.classList.remove('is-dragging'); }
-    else { const remaining = [...pointers.values()][0]; drag = { ...remaining, moved: true }; }
+    if (pointers.size) {
+      const [point] = pointers.values();
+      drag = { ...point, time: event.timeStamp, moved: true };
+    } else {
+      drag = null;
+      canvas.classList.remove('is-dragging');
+    }
+    scheduleDraw();
   }
-  canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
-  canvas.addEventListener('pointerleave', () => { pendingHover = null; state.hover = null; renderPreview(state.selected); scheduleDraw(); });
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('pointerleave', () => {
+    overGlobe = false;
+    clearHover();
+    scheduleDraw();
+  });
+  document.addEventListener('visibilitychange', scheduleDraw);
   canvas.addEventListener('wheel', (event) => {
-    if (!event.ctrlKey && document.documentElement.scrollHeight > window.innerHeight + 1) return;
+    if (!event.ctrlKey && !root.hasAttribute('data-immersive') && document.documentElement.scrollHeight > window.innerHeight + 1) return;
     event.preventDefault();
     const p = local(event);
     zoom(Math.exp(-event.deltaY * .0015), p.x, p.y);
   }, { passive: false });
   canvas.addEventListener('keydown', (event) => {
-    if (transition) transition.cameraFrom = null;
+    if (event.key === 'Enter' && event.shiftKey) return;
+    if (event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) toggleSpin();
+      return;
+    }
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Escape', '+', '-', '=', '0'].includes(event.key)) event.preventDefault();
+    if (event.key === 'Escape' && root.hasAttribute('data-immersive')) return;
     if (event.key === 'Escape') {
       if (state.selected) clearPreview();
       else reset();
     } else if (event.key === '+' || event.key === '=') zoom(1.3);
     else if (event.key === '-') zoom(1 / 1.3);
     else if (event.key === '0') { clearPreview(); fit(); }
-    else if (event.key === 'Enter' && (state.selected || suggestion)) $('preview-title').click();
+    else if (event.key === 'Enter' && !preview.hidden) $('preview-title').click();
     else if (event.key.startsWith('Arrow') && visible.length) {
-      const current = visible.indexOf(state.selected || suggestion);
       const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+      const current = Math.max(step < 0 ? 0 : -1, visible.indexOf(state.selected || suggestion));
       const node = visible[(current + step + visible.length) % visible.length];
-      const p = screen(node);
-      if (p.x < 30 || p.x > width - 30 || p.y < 30 || p.y > height - 50) { state.x = width / 2 - node.x * state.scale; state.y = height / 2 - node.y * state.scale; }
       select(node);
     }
   });
   root.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => { if (data) setView(button.dataset.view); }));
   groupToggle.addEventListener('click', toggleGrouping);
+  $('zoom-in').onclick = () => zoom(1.3);
+  $('zoom-out').onclick = () => zoom(1 / 1.3);
+  function immersive(open) {
+    pendingHover = null;
+    state.hover = null;
+    root.toggleAttribute('data-immersive', open);
+    focusMap.ariaPressed = open;
+    focusMap.title = (open ? label('退出沉浸地图', 'Exit immersive map') : label('沉浸地图', 'Immersive map')) + ' (Shift + Enter)';
+    for (const el of [document.querySelector('#mast'), root.querySelector('.discovery-toolbar'), legend, results]) el.inert = open;
+    canvasBox = null;
+    resize();
+    renderPreview(state.selected);
+    (open ? canvas : focusMap).focus({ preventScroll: true });
+  }
+  focusMap.onclick = () => immersive(!root.hasAttribute('data-immersive'));
+  document.addEventListener('keydown', event => {
+    if (state.view !== 'map' || !data || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest('input,select,textarea,[contenteditable]') || document.querySelector('dialog[open], #shortcut-overlay:not([hidden]), #theme-panel:not([hidden])')) return;
+    const open = root.hasAttribute('data-immersive');
+    if (event.key === 'Escape' && open) immersive(false);
+    if ((event.key === 'f' || event.key === 'Enter' && event.shiftKey) && !event.repeat && visible.length) {
+      event.preventDefault();
+      immersive(!open);
+    }
+  });
   resetMap.addEventListener('click', () => {
     clearPreview();
     fit();
     canvas.focus({ preventScroll: true });
   });
-  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && transition) fit(); });
+  reducedMotion.addEventListener('change', () => {
+    spinning = !reducedMotion.matches;
+    updateSpin();
+    if (!spinning) {
+      turning = transition = null;
+      groupProgress = Number(state.grouped);
+    }
+    scheduleDraw();
+  });
   searchUI.bind(search, results, query => {
     clearTimeout(searchTimer);
     state.term = '';
@@ -879,14 +845,14 @@
   new ResizeObserver(() => { if (!data) return; if (state.view === 'map') resize(); }).observe($('map-view'));
   new ResizeObserver(() => { if (data && state.view === 'cloud') renderCloud(); }).observe(cloud);
   new MutationObserver(() => {
-    theme = colors();
+    colors();
     scheduleDraw();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-xian-theme'] });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-xian-theme', 'data-xian-palette'] });
   async function init() {
     try {
       data = await searchUI.load();
       topics = data.topics.map(topic => ({ ...topic }));
-      theme = colors();
+      colors();
       data.words = data.words[en ? 'en' : 'cn'];
       for (const link of data.links) link.cloudKeywords = en ? link.keywordsEn : link.keywordsCn;
       buildMap();

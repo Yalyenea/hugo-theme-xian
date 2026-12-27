@@ -1,10 +1,6 @@
 {{- site.Title -}}
 <span{{ if site.Params.wordmarkIcon }} class="wordmark-icon"{{ end }}>
-  {{- with site.Params.wordmarkIcon -}}
-    <img src="{{ . | relURL }}" alt="">
-  {{- else -}}
-    .
-  {{- end -}}
+  {{- partial "wordmark-icon.html" . -}}
   {{- if .shuffle -}}
     <button class="signal-shuffle" aria-label="{{ i18n "shuffleSignal" }}" disabled></button>
   {{- end -}}

@@ -15,6 +15,7 @@
     <h1 class="post-title" data-pagefind-meta="title">{{ .Title }}</h1>
     {{ if $post }}
       <time data-pagefind-meta="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      <button type="button" hidden id="resume-reading">{{ if eq .Site.Language.Lang "en" }}Continue reading{{ else }}继续阅读{{ end }}</button>
     {{ end }}
   </header>
   {{ if findRE "<li>" $article.toc }}
@@ -29,6 +30,7 @@
   {{ end }}
   <div class="post-body">
     <div class="post-content markdown-body" id="post-content" data-pagefind-body>{{ $article.content }}</div>
+    {{ partial "reading.html" . }}
     {{ if eq .Section "posts" }}
       {{ with .Site.Params.feedbackEmail }}
         <p class="post-feedback markdown-body" data-pagefind-ignore>{{ i18n "postFeedback" . | safeHTML }}</p>

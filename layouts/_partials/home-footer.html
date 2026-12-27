@@ -1,0 +1,52 @@
+{{- $prose := slice -}}
+{{- with .Site.GetPage "/posts" -}}
+  {{- range .RegularPages.ByDate -}}
+    {{- $lines := slice -}}
+    {{- range findRE "(?s)<p>.*?</p>" .Content 20 -}}
+      {{- $text := . | plainify | htmlUnescape | replaceRE "\\$[^$]+\\$" "x" | replaceRE "\\s+" " " -}}
+      {{- if gt (strings.RuneCount $text) 12 }}{{ $lines = $lines | append $text }}{{ end -}}
+    {{- end -}}
+    {{- $prose = $prose | append (substr (delimit $lines "\n") 0 1400) -}}
+  {{- end -}}
+{{- end -}}
+{{- $scenes := slice -}}
+{{- range $name := .Site.Params.homeFooter -}}
+  {{- $scenes = $scenes | append (dict "name" $name "label" (i18n (printf "%sScene" $name))) -}}
+{{- end -}}
+<footer class="home-footer" data-pagefind-ignore>
+  <div class="footer-gallery" role="img" hidden
+    data-prose="{{ $prose | jsonify }}" data-issues="{{ with .Site.GetPage "/weekly" }}{{ len .RegularPages }}{{ end }}"
+    data-scenes="{{ $scenes | jsonify }}"></div>
+  <div class="wrap footer-links">
+    <div class="footer-signature">
+      <a class="to-top" href="#top" title="{{ i18n "backToTop" }}">{{ .Site.Title }}</a>
+      <button class="new-scene" type="button" aria-label="{{ i18n "newScene" }}" title="{{ i18n "newScene" }}" disabled>
+        {{ partial "wordmark-icon.html" . }}
+      </button>
+    </div>
+    <nav aria-label="{{ i18n "footerExplore" }}">
+      <h2>{{ i18n "footerExplore" }}</h2>
+      {{ with .Site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+      {{ with .Site.GetPage "/weekly" }}
+        <div class="footer-weekly">
+          <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+          <div class="section-actions">{{ partial "explore-link.html" . }}</div>
+        </div>
+      {{ end }}
+      {{ range slice "/projects" "/about" "/uses" }}
+        {{ with $.Site.GetPage . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+      {{ end }}
+    </nav>
+    <nav aria-label="{{ i18n "footerContact" }}">
+      <h2>{{ i18n "footerContact" }}</h2>
+      {{ with .Site.Params.feedbackEmail }}<a href="mailto:{{ . }}">{{ i18n "footerEmail" }}</a>{{ end }}
+      {{ range .Site.Params.footerProfiles }}
+        <a href="{{ .url }}" rel="me">{{ .name }}</a>
+      {{ end }}
+    </nav>
+    <nav aria-label="{{ i18n "feeds" }}">
+      <h2>{{ i18n "feeds" }}</h2>
+      {{ partial "feeds.html" . }}
+    </nav>
+  </div>
+</footer>

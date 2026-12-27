@@ -1,0 +1,108 @@
+.is-home > main { min-height: calc(100svh - var(--mast-space)); flex: none; }
+.home-footer {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  --quiet: color-mix(in srgb, var(--secondary-text) 62%, var(--text-color));
+}
+.home-footer:has(.footer-gallery:not([hidden])) { min-height: 100svh; }
+.footer-gallery { flex: 1 0 max(300px, 48svh); }
+.footer-gallery canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-footer[data-tone="stars"], .home-footer[data-tone="midnight"] {
+  --code-bg: #24314f;
+  --text-color: #e6eaf5;
+  --link-color: #b8dbf6;
+  --signal-iris: #e7cdff;
+  --secondary-text: #a1acc6;
+}
+.home-footer[data-tone="deep"], .home-footer[data-tone="pine"] {
+  --code-bg: #1c414b;
+  --text-color: #e1eeec;
+  --link-color: #b7e5e4;
+  --signal-iris: #ffdb9c;
+  --secondary-text: #a3bcbf;
+}
+.home-footer[data-tone="frost"], .home-footer[data-tone="lake"] {
+  --code-bg: #f1f8f6;
+  --text-color: #28474d;
+  --link-color: #17596a;
+  --signal-iris: #8a493b;
+  --secondary-text: #47646c;
+}
+.home-footer[data-tone="wheat"], .home-footer[data-tone="parchment"], .home-footer[data-tone="sand"] {
+  --code-bg: #fff8eb;
+  --signal-iris: #894449;
+  --text-color: #59402b;
+  --link-color: #884522;
+  --secondary-text: #896144;
+}
+.home-footer[data-tone="parchment"] {
+  --text-color: #383e38;
+  --link-color: #37524e;
+  --secondary-text: #686554;
+}
+:root[data-xian-theme="dark"] .home-footer[data-tone="wheat"] {
+  --code-bg: #432f33;
+  --signal-iris: #ffefbd;
+  --text-color: #fff0d9;
+  --link-color: #ffcb85;
+  --secondary-text: #d3b79f;
+}
+.footer-links {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75fr repeat(2, minmax(max-content, 1fr)) max-content;
+  align-items: start;
+  gap: clamp(16px, 2.5vw, 32px);
+  padding: clamp(36px, 7svh, 104px) 0 clamp(42px, 8svh, 104px);
+}
+.home-footer :focus-visible { outline-color: var(--link-color); }
+.home-footer[data-scene="strings"] canvas { touch-action: pan-y pinch-zoom; }
+.footer-signature {
+  place-self: center start;
+  display: flex;
+  align-items: center;
+  gap: .055em;
+  font: bold clamp(72px, 7.5vw, 94px)/1 var(--font-brand);
+  letter-spacing: -.075em;
+  margin-top: -.22em;
+}
+.footer-signature .to-top:hover { color: var(--signal-iris); text-decoration: none; }
+.new-scene {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  translate: 0 .17em;
+  color: var(--signal-rose);
+  border-radius: 50%;
+}
+.new-scene :is(img, svg) { width: .34em; height: .34em; }
+.footer-links nav { display: flex; flex-direction: column; align-items: start; font-size: .94rem; }
+.footer-links h2 { margin-bottom: 17px; font-size: .82rem; font-weight: 500; color: var(--quiet); letter-spacing: .08em; }
+.footer-links nav a:not(.explore-link) { display: flex; align-items: center; min-height: 38px; color: var(--text-color); }
+.footer-links nav a:hover { color: var(--link-color); }
+.footer-weekly { display: flex; align-items: center; }
+.footer-weekly .section-actions { align-self: center; margin-right: 0; }
+.footer-weekly .explore-link svg { width: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Change ink near the midpoint of the picture's eased dissolve. */
+  .footer-gallery:has(canvas + canvas) + .footer-links :is(a, h2) {
+    transition: color .12s ease .24s;
+  }
+  .new-scene :is(img, svg) { transition: transform .45s ease-out; }
+  .new-scene:is(:hover, :focus-visible) :is(img, svg) { transform: rotate(42deg); }
+  .new-scene:active :is(img, svg) { transform: rotate(64deg) scale(.88); }
+}
+@media (max-width: 740px) {
+  .footer-gallery { flex-basis: max(260px, 43svh); }
+  .footer-links { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 28px 10px; padding: 26px 0 36px; }
+  .footer-signature { grid-column: 1 / -1; font-size: 62px; margin: 0; }
+  .footer-links nav { font-size: .875rem; }
+  .footer-links nav a:not(.explore-link) { min-height: 40px; }
+  .footer-links h2 { margin-bottom: 12px; }
+}
+@media (max-width: 370px) {
+  .footer-links nav { font-size: .75rem; }
+}

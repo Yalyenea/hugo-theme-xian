@@ -5,19 +5,20 @@
 {{ with .Translations }}{{ $switch = (index . 0).RelPermalink }}{{ end }}
 <header class="mast" id="mast">
   <div class="wrap mast-string">
-    <button aria-label="{{ i18n "pluckHeader" }}" disabled>
+    <button class="string-grip" aria-label="{{ i18n "pluckHeader" }}" disabled>
       <svg aria-hidden="true" viewBox="0 0 104 16" fill="none" stroke="currentColor" stroke-linecap="round">
         <path d="M0 8H9C21 8 24 5 31 5S44 14 52 14 65 2 73 2 85 8 95 8H104"/>
         <path d="M9 8C24 8 27 10 35 10S46 4 53 4 65 12 73 12 85 8 95 8"/>
       </svg>
     </button>
+    {{ partial "theme-panel.html" . }}
   </div>
   <div class="wrap nav-row">
     <a class="brand" href="{{ $home }}">{{ partial "wordmark.html" (dict "shuffle" false) }}</a>
     <nav id="sections" aria-label="{{ i18n "siteNavigation" }}">
       {{ range slice "/posts" "/weekly" "/projects" "/about" }}
         {{ with $.Site.GetPage . }}
-        <a href="{{ .RelPermalink }}" {{ if or (eq . $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ if eq .TranslationKey "about" }}{{ i18n "about" }}{{ else }}{{ .LinkTitle }}{{ end }}</a>
+        <a class="string-hanger" href="{{ .RelPermalink }}" {{ if or (eq . $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ if eq .TranslationKey "about" }}{{ i18n "about" }}{{ else }}{{ .LinkTitle }}{{ end }}</a>
         {{ end }}
       {{ end }}
       <div class="mobile-only">{{ partial "feeds.html" . }}</div>
@@ -41,7 +42,9 @@
           </g>
         </svg>
       </button>
-      <button id="theme-toggle" aria-label="{{ i18n "themeToggleLabel" }}">
+      {{ if and .Site.Params.homeFooter hugo.Data.ambience }}{{ partialCached "ambience.html" . .Language.Lang }}{{ end }}
+      <button id="theme-toggle" type="button" aria-keyshortcuts="S" aria-label="{{ i18n "themeMode" }}"
+        data-light="{{ i18n "themeLight" }}" data-dark="{{ i18n "themeDark" }}">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <mask id="eclipse" stroke="none">
             <rect width="24" height="24" fill="white"/>

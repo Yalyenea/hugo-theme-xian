@@ -1,4 +1,4 @@
-{{- $content := partial "obsidian/render.html" . -}}
+{{- $content := partialCached "obsidian/render.html" . . -}}
 {{- $toc := .TableOfContents -}}
 {{- if .Params.math -}}
   {{- /* Goldmark omits math from automatic IDs. Read rendered headings in order

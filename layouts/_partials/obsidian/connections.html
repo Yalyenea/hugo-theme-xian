@@ -1,0 +1,21 @@
+{{- /* Index resolved links, so code samples, hidden comments and missing notes add no edges. */ -}}
+{{- $pages := newScratch -}}
+{{- $edges := newScratch -}}
+{{- range .RegularPages -}}
+  {{- $pages.Set .RelPermalink . -}}
+{{- end -}}
+{{- range .RegularPages -}}
+  {{- $from := . -}}
+  {{- $body := partialCached "obsidian/render.html" . . -}}
+  {{- $seen := slice -}}
+  {{- range findRESubmatch `<a\s[^>]*?href="(/[^"?#]*)` $body -}}
+    {{- $path := index . 1 -}}
+    {{- if or (eq $path $from.RelPermalink) (in $seen $path) }}{{ continue }}{{ end -}}
+    {{- with $pages.Get $path -}}
+      {{- $seen = $seen | append $path -}}
+      {{- $edges.Add (print "out" $from.RelPermalink) (slice .) -}}
+      {{- $edges.Add (print "in" $path) (slice $from) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $edges -}}

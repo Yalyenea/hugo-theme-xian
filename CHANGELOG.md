@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28
+
+- Weekly Explore lays links on a rotating globe. Drag to turn it, select a dot to bring it forward, or split the globe into topic groups. The timeline offers another way to browse issues.
+- Readers can preview linked articles in the margin, inspect equations above the text, copy LaTeX, follow backlinks and resume reading across translations.
+- The header string now hosts a keyboard-accessible palette picker. The sun and moon switch light and dark modes directly.
+- Sites can enable a gallery below the homepage and pair scenes with ambient audio. Audio loads only after a reader presses play. The waveform responds to the sound and respects reduced motion.
+- Project listings can link to localized project notes when the corresponding page has body text.
+
 ## 2026-12-27
 
 - Weekly Explore opens on the link map. Hover to preview a link, select a dot to pin it, or use Shuffle to discover another link. Choosing a topic keeps the map in view.

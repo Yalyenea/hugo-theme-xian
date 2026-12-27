@@ -1,0 +1,71 @@
+[
+  {
+    "id": "rose-pine",
+    "name": "Rosé Pine",
+    "light": {"base": "#faf4ed", "surface": "#fffaf3", "text": "#575279", "link": "#286983", "sub": "#797593"},
+    "dark": {"base": "#232136", "surface": "#2a273f", "text": "#e0def4", "link": "#c4a7e7", "sub": "#b1adc8"}
+  },
+  {
+    "id": "xian",
+    "name": "Xian",
+    "light": {"base": "#f6f4eb", "surface": "#eeede2", "text": "#283e3c", "link": "#176b69", "sub": "#5b706c"},
+    "dark": {"base": "#112326", "surface": "#193033", "text": "#e2ede6", "link": "#8ed8c4", "sub": "#9dbcb6"},
+    "accents": {"pine": "#429b91", "iris": "#6681a1", "rose": "#c46c54", "gold": "#dfaa52"}
+  },
+  {
+    "id": "catppuccin",
+    "name": "Catppuccin",
+    "light": {"base": "#eff1f5", "surface": "#e6e9ef", "text": "#4c4f69", "link": "#1851c3", "sub": "#57586a"},
+    "dark": {"base": "#1e1e2e", "surface": "#313244", "text": "#cdd6f4", "link": "#8fb8fa", "sub": "#afb6cf"},
+    "accents": {"pine": "#81c8be", "iris": "#bca0e5", "rose": "#e78284", "gold": "#e5c890"}
+  },
+  {
+    "id": "nord",
+    "name": "Nord",
+    "dark": {"base": "#2e3440", "surface": "#3b4252", "text": "#eceff4", "link": "#8fc4d3", "sub": "#c6cad0"},
+    "light": {"base": "#eceff4", "surface": "#e5e9f0", "text": "#2e3440", "link": "#405d88", "sub": "#58637a"},
+    "accents": {"pine": "#88c0c5", "iris": "#9b8db9", "rose": "#bf616a", "gold": "#d8bb7d"}
+  },
+  {
+    "id": "everforest",
+    "name": "Everforest",
+    "light": {"base": "#fdf6e3", "surface": "#f4f0d9", "text": "#5c6a72", "link": "#627001", "sub": "#636b6e"},
+    "dark": {"base": "#2d353b", "surface": "#343f44", "text": "#d3c6aa", "link": "#a7c080", "sub": "#bbb3a0"},
+    "accents": {"pine": "#7fb4a2", "iris": "#aa93bd", "rose": "#d47b7f", "gold": "#c6ad70"}
+  },
+  {
+    "id": "gruvbox",
+    "name": "Gruvbox",
+    "light": {"base": "#fbf1c7", "surface": "#f2e5bc", "text": "#3c3836", "link": "#076678", "sub": "#625d53"},
+    "dark": {"base": "#282828", "surface": "#3c3836", "text": "#ebdbb2", "link": "#a6bfb5", "sub": "#c5b998"},
+    "accents": {"pine": "#70a896", "iris": "#a78cb5", "rose": "#d56857", "gold": "#d0b552"}
+  },
+  {
+    "id": "solarized",
+    "name": "Solarized",
+    "light": {"base": "#fdf6e3", "surface": "#eee8d5", "text": "#52646b", "link": "#1c6599", "sub": "#586365"},
+    "dark": {"base": "#002b36", "surface": "#073642", "text": "#9dabac", "link": "#69afe0", "sub": "#9cabad"},
+    "accents": {"pine": "#42aaa1", "iris": "#8c8bd0", "rose": "#dc6162", "gold": "#b9a64f"}
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "light": {"base": "#ffffff", "surface": "#f6f8fa", "text": "#1f2328", "link": "#0968d8", "sub": "#4c4f53"},
+    "dark": {"base": "#0d1117", "surface": "#161b22", "text": "#e6edf3", "link": "#3f8bf8", "sub": "#bbc1c7"},
+    "accents": {"pine": "#4ca4ac", "iris": "#a17cdb", "rose": "#de6571", "gold": "#b6a14a"}
+  },
+  {
+    "id": "one",
+    "name": "One",
+    "light": {"base": "#fafafa", "surface": "#f0f0f1", "text": "#383a42", "link": "#3462c5", "sub": "#5f6067"},
+    "dark": {"base": "#282c34", "surface": "#21252b", "text": "#abb2bf", "link": "#70b7f1", "sub": "#acb1ba"},
+    "accents": {"pine": "#63b5b8", "iris": "#b48bd2", "rose": "#df7b83", "gold": "#d0bd7e"}
+  },
+  {
+    "id": "notion",
+    "name": "Notion",
+    "light": {"base": "#ffffff", "surface": "#f7f6f3", "text": "#37352f", "link": "#1e6ebf", "sub": "#5f5d59"},
+    "dark": {"base": "#191919", "surface": "#202020", "text": "#d4d4d4", "link": "#529cca", "sub": "#afafaf"},
+    "accents": {"pine": "#6c9f9e", "iris": "#a18ab9", "rose": "#cc7771", "gold": "#b4a15e"}
+  }
+]

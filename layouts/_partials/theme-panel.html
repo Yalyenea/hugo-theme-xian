@@ -1,0 +1,16 @@
+<button id="theme-picker" class="string-hanger" type="button" aria-expanded="false" aria-controls="theme-panel"
+  aria-label="{{ i18n "themeToggleLabel" }}" title="{{ i18n "themeToggleLabel" }}"></button>
+<div id="theme-panel" role="group" aria-label="{{ i18n "themeToggleLabel" }}" hidden>
+  <div id="theme-stops" role="slider" tabindex="0" aria-label="{{ i18n "themePalette" }}"
+    aria-valuemin="1" aria-valuemax="{{ len hugo.Data.palettes }}" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
+    {{- range hugo.Data.palettes }}
+      {{- $name := .name }}
+      {{- if eq .id "xian" }}{{ $name = i18n "themeXian" }}{{ end }}
+      <span class="theme-stop" data-xian-palette="{{ .id }}" data-name="{{ $name }}" aria-hidden="true"></span>
+    {{- end }}
+    <span id="theme-tip" aria-hidden="true" hidden></span>
+  </div>
+  <button type="button" id="theme-system" aria-label="{{ i18n "themeSystem" }}" title="{{ i18n "themeSystem" }}">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-4 0h8"/></svg>
+  </button>
+</div>

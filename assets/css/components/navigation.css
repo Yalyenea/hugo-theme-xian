@@ -1,6 +1,7 @@
 .skip { position: fixed; top: -80px; z-index: 50; padding: 12px; background: var(--bg-color); }
 .skip:focus { top: 0; }
 .mast {
+  --tool-width: 42px;
   position: sticky;
   top: 0;
   margin-top: var(--mast-inset);
@@ -9,7 +10,7 @@
   transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-.mast.away:not(:focus-within) { transform: translateY(-100%); }
+.mast.away:not(:has(:focus-visible, .rss[open], #theme-picker[aria-expanded=true])) { transform: translateY(-100%); }
 .nav-row, #sections, .tools { display: flex; align-items: center; }
 /* Align the suspension points with the centre of the string. */
 .mast-string {
@@ -24,13 +25,13 @@
 }
 .mast-string::before, .mast-string::after { content: ""; flex: 1; height: 1px; background: currentColor; }
 .mast-string::before { flex: 1.65; transform-origin: left; transform: skewY(var(--left-angle, 0rad)); }
-.mast-string::after { transform-origin: right; transform: skewY(var(--right-angle, 0rad)); }
-.mast-string button { width: 104px; height: 32px; touch-action: pinch-zoom; user-select: none; }
-.mast-string button:enabled { pointer-events: auto; cursor: grab; }
-.mast-string button:active { cursor: grabbing; }
-.mast-string svg { display: block; width: 100%; height: 16px; color: var(--signal-pine); opacity: .78; }
-.mast-string button:is(:hover, :focus-visible) svg { opacity: 1; stroke-width: 1.5; }
-.mast-string path + path { stroke: var(--signal-rose); opacity: .72; }
+.mast-string::after { min-width: calc(5 * var(--tool-width)); transform-origin: right; transform: skewY(var(--right-angle, 0rad)); }
+.mast-string > .string-grip { width: 104px; height: 32px; touch-action: pinch-zoom; user-select: none; }
+.mast-string > .string-grip:enabled { pointer-events: auto; cursor: grab; }
+.mast-string > .string-grip:active { cursor: grabbing; }
+.mast-string > .string-grip svg { display: block; width: 100%; height: 16px; color: var(--signal-pine); opacity: .78; }
+.mast-string > .string-grip:is(:hover, :focus-visible) svg { opacity: 1; stroke-width: 1.5; }
+.mast-string > .string-grip path + path { stroke: var(--signal-rose); opacity: .72; }
 .nav-row { height: var(--mast-height); padding-top: 10px; gap: 54px; }
 .brand { font: bold 2rem/1 var(--font-brand); letter-spacing: -.06em; }
 .brand span, .intro span { color: var(--signal-rose); }
@@ -41,42 +42,45 @@
   margin-left: .035em;
   vertical-align: baseline;
 }
-.wordmark-icon img { display: block; width: 100%; height: 100%; }
+.wordmark-icon :is(img, svg) { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .wordmark-icon img { transition: transform .48s ease-out; }
-  .brand:is(:hover, :focus-visible) .wordmark-icon img,
-  .wordmark-icon:has(.signal-shuffle:is(:hover, :focus-visible)) img { transform: rotate(42deg); }
+  .wordmark-icon :is(img, svg) { transition: transform .48s ease-out; }
+  .brand:is(:hover, :focus-visible) .wordmark-icon :is(img, svg),
+  .wordmark-icon:has(.signal-shuffle:is(:hover, :focus-visible)) :is(img, svg) { transform: rotate(42deg); }
 }
 .brand:hover, #sections a:hover, .tools a:hover { text-decoration: none; }
 #sections { gap: 30px; height: 100%; font-size: .98rem; }
-#sections > a { position: relative; display: flex; align-items: center; height: 100%; color: var(--text-color); transition: color .16s ease; }
+#sections > a { display: flex; align-items: center; height: 100%; color: var(--text-color); transition: color .16s ease; }
 #sections > a[aria-current], #sections a:hover, .tools > :hover { color: var(--link-color); }
-@media (min-width: 741px) {
-  #sections > a::before, #sections > a::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    translate: -50% 0;
-    background: color-mix(in srgb, var(--secondary-text) 55%, transparent);
-  }
-  #sections > a::before { top: 0; width: 1px; height: 8px; }
-  #sections > a::after {
-    top: 7px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--bg-color);
-    border: 1px solid color-mix(in srgb, var(--secondary-text) 72%, transparent);
-  }
-  #sections > a:is([aria-current], :hover, :focus-visible)::after {
-    background: var(--signal-rose);
-    border-color: var(--signal-rose);
-  }
+.string-hanger { position: relative; }
+.string-hanger::before, .string-hanger::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.string-hanger::before {
+  top: var(--string-top, 0px);
+  width: 1px;
+  height: 8px;
+  background: color-mix(in srgb, var(--secondary-text) 55%, transparent);
+}
+.string-hanger::after {
+  top: calc(var(--string-top, 0px) + 7px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg-color);
+  border: 1px solid color-mix(in srgb, var(--secondary-text) 72%, transparent);
+}
+.nav-row .string-hanger:is([aria-current], [aria-pressed=true], :hover, :focus-visible)::after {
+  background: var(--signal-rose);
+  border-color: var(--signal-rose);
 }
 @media (min-width: 741px) and (prefers-reduced-motion: no-preference) {
-  #sections > a:is(:hover, :focus-visible)::before { animation: pull .48s ease-out; transform-origin: top; }
-  #sections > a:is(:hover, :focus-visible)::after { animation: settle .48s ease-out; }
-  .mast:has(:is(#sections > a, #theme-toggle):is(:hover, :focus-visible)) .mast-string svg { animation: ring .6s ease-out; }
+  .nav-row .string-hanger:is(:hover, :focus-visible)::before { animation: pull .48s ease-out; transform-origin: top; }
+  .nav-row .string-hanger:is(:hover, :focus-visible)::after { animation: settle .48s ease-out; }
+  .mast:has(:is(.string-hanger, #theme-toggle):is(:hover, :focus-visible)) .mast-string > .string-grip svg { animation: ring .6s ease-out; }
   #theme-toggle:is(:hover, :focus-visible) { animation: sway .62s ease-out; }
   @keyframes sway { 22% { rotate: -8deg; } 52% { rotate: 5deg; } 78% { rotate: -2deg; } }
   @keyframes pull { 30% { transform: scaleY(1.5); } 60% { transform: scaleY(.8); } }
@@ -88,29 +92,19 @@
   --tool-height: 44px;
   --string-top: calc((var(--tool-height) + 10px - var(--mast-height)) / 2);
 }
-.tools > * { display: grid; place-items: center; width: 42px; height: var(--tool-height); color: var(--text-color); transition: color .16s ease; }
+.tools > * { display: grid; place-items: center; width: var(--tool-width); height: var(--tool-height); color: var(--text-color); transition: color .16s ease; }
 #theme-toggle {
   position: relative;
   transform-origin: 50% var(--string-top);
 }
-#theme-toggle::before, #theme-toggle::after {
-  content: "";
-  position: absolute;
-  bottom: calc(50% + 12px);
-  pointer-events: none;
-}
-#theme-toggle::before {
-  top: var(--string-top);
-  width: 1px;
-  background: color-mix(in srgb, var(--secondary-text) 55%, transparent);
-}
-#theme-toggle::after {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--secondary-text);
-}
 .tools svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; }
+#ambience path, .string-grip path { transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  #ambience path, .string-grip path { transition: transform .12s linear; }
+  .string-grip path { transform: scaleY(var(--resonance, 1)); }
+}
+#ambience[aria-pressed="true"] { color: var(--link-color); }
+#ambience[aria-busy="true"] { opacity: .65; }
 .tools .lang-switch-btn { font: .87rem var(--font-mono); }
 .mobile-only, .tools .mobile-only { display: none; }
 #theme-toggle svg { width: 21px; }
@@ -126,13 +120,13 @@
 }
 @media (min-width: 741px) and (max-width: 880px) {
   .mast-string::before { flex: 2.1; }
-  .mast-string button { width: 68px; }
+  .mast-string > .string-grip { width: 68px; }
 }
 @media (max-width: 740px) {
   :root { --mast-height: 62px; --mast-inset: 8px; }
   .mast-string::before { flex: 1; }
   .mast-string::after { flex-basis: 110px; }
-  .mast-string button { width: min(76px, 20vw); }
+  .mast-string > .string-grip { width: min(76px, 20vw); }
   #menu svg { transition: transform .22s cubic-bezier(0.22, 1, 0.36, 1), color .16s ease; }
   #menu[aria-expanded=true] svg { transform: rotate(45deg); color: var(--link-color); }
   .nav-row { gap: 10px; }
@@ -145,6 +139,7 @@
     box-shadow: 0 18px 22px #2321360c;
   }
   #sections > a { padding: 10px 0; }
+  #sections > a::before, #sections > a::after { content: none; }
   #sections > a[aria-current] { font-weight: bold; }
   #sections .mobile-only { display: flex; gap: 18px; border-top: 1px solid var(--rule); padding-top: 12px; font-size: .8rem; }
 }

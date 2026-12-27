@@ -78,7 +78,8 @@
         return;
       }
 
-      if (overlay.hidden && isEditableTarget(event.target)) return;
+      if (overlay.hidden && isEditableTarget(event.target) &&
+          !(event.key === 's' && event.target.matches('#theme-toggle, #theme-picker, #theme-system'))) return;
       if (event.key === '?') {
         event.preventDefault();
         toggleOverlay();

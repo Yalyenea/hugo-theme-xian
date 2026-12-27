@@ -1,3 +1,57 @@
+[ambiencePlay]
+other = "播放环境声"
+
+[ambienceStop]
+other = "关闭环境声"
+
+[ambienceError]
+other = "环境声加载失败，点击重试"
+
+[footerExplore]
+other = "探索"
+
+[footerContact]
+other = "联系"
+
+[footerEmail]
+other = "写信给我"
+
+[yesterdayScene]
+other = "水中昨夜。江中留着十二小时前的天光，划过水面可以看见此刻的倒影。"
+
+[inkScene]
+other = "行末成山。用博客文章的行末轮廓描画远山。"
+
+[stringsScene]
+other = "无弦。轻拨海上的月光，光带会像琴弦一样振动。"
+
+[snowScene]
+other = "快雪初霁。雪地上的脚印通向山口，风吹落枝头的积雪。"
+
+[mirrorScene]
+other = "天水之间。星空与倒影相接，轻触水面，星光碎成波纹。"
+
+[windScene]
+other = "风的形状。四季的风掠过花瓣、芦苇、树影、草甸与飞雪。"
+
+[rainScene]
+other = "雨落无声。细雨落入湖中，雨停后林木的倒影重新浮现。"
+
+[riverScene]
+other = "远山之间，一叶小舟浮在江上"
+
+[starsScene]
+other = "星轨掠过群山与松林，轻点夜空可以看见流星"
+
+[wheatScene]
+other = "风掠过金色的麦田，几朵罂粟花点缀其间"
+
+[newScene]
+other = "换一幅"
+
+[backToTop]
+other = "回到顶部"
+
 [backHome]
 other = "返回首页"
 
@@ -77,7 +131,7 @@ other = "搜索"
 other = "Vim 风格阅读导航"
 
 [shortcutTheme]
-other = "切换主题"
+other = "切换浅色和深色"
 
 [shortcutTitle]
 other = "快捷键"
@@ -91,14 +145,26 @@ other = "跳到顶部"
 [siteNavigation]
 other = "站点导航"
 
-[themeSwitchToDark]
+[themeDark]
 other = "切换到深色模式"
 
-[themeSwitchToLight]
+[themeLight]
 other = "切换到浅色模式"
 
+[themeSystem]
+other = "跟随系统"
+
+[themeMode]
+other = "切换明暗模式"
+
+[themePalette]
+other = "配色"
+
+[themeXian]
+other = "弦"
+
 [themeToggleLabel]
-other = "切换主题"
+other = "选择配色"
 
 [tocTitle]
 other = "目录"

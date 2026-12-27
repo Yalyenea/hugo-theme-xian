@@ -1,6 +1,11 @@
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let currentTurn;
+  const flower = () => {
+    const hour = new Date().getHours();
+    document.documentElement.style.setProperty('--flower-light', 1 + .06 * Math.sin(hour * Math.PI / 12));
+  };
+  window.addEventListener('pageshow', flower);
 
   function stop() {
     currentTurn = null;

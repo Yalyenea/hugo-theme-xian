@@ -11,10 +11,12 @@
   {{ if $enableMath }}<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>{{ end }}
   <script data-cfasync="false">
     (() => {
+      const root = document.documentElement;
+      if (window.frameElement?.id === 'reading-frame') root.classList.add('reading-preview');
       const theme = localStorage.getItem('theme') || 'system';
-      if (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.dataset.xianTheme = 'dark';
-      }
+      const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) root.dataset.xianTheme = 'dark';
+      root.dataset.xianPalette = localStorage.getItem('xian-palette') || 'rose-pine';
     })();
   </script>
 
@@ -101,29 +103,33 @@
     {{ with $favicon }}<meta property="og:image" content="{{ . | absURL }}" />{{ end }}
   {{ end }}
   {{ $bundle := "site" }}
-  {{ $files := slice "tokens" "base" "components/navigation" "components/search" "components/shortcuts" "signal-motion" }}
+  {{ $files := slice "tokens" "base" "components/navigation" "components/theme-panel" "components/search" "components/shortcuts" "signal-motion" }}
   {{ if eq .Layout "projects" }}
     {{ $bundle = "projects" }}
     {{ $files = $files | append "pages/archive" "pages/projects" }}
   {{ else if eq .Layout "explore" }}
     {{ $bundle = "explore" }}
-    {{ $files = $files | append "pages/discovery" }}
+    {{ $files = $files | append "pages/discovery" "pages/weekly-time" }}
   {{ else if and .IsPage (ne .Layout "search") }}
     {{ $bundle = "article" }}
-    {{ $files = $files | append "pages/article" "syntax" }}
+    {{ $files = $files | append "pages/article" "components/reading" "syntax" }}
   {{ else }}
     {{ $files = $files | append "components/entry" "pages/home" "pages/archive" }}
+    {{ if and .IsHome .Site.Params.homeFooter }}
+      {{ $bundle = "home" }}
+      {{ $files = $files | append "components/home-footer" }}
+    {{ end }}
   {{ end }}
+  {{ $palettes := resources.Get "css/palettes.css" | resources.ExecuteAsTemplate "css/themes.css" . }}
   {{ $parts := slice }}
   {{ range $files }}{{ $parts = $parts | append (resources.Get (printf "css/%s.css" .)) }}{{ end }}
+  {{ $parts = $parts | append $palettes }}
   {{ $styles := $parts | resources.Concat (printf "css/%s.css" $bundle) | minify | fingerprint }}
   {{ with .OutputFormats.Get "RSS" }}
     <link href="{{ .RelPermalink }}" rel="alternate" type="application/rss+xml" title="{{ $.Title }}">
   {{ else }}
     <link href="{{ .Site.Home.RelPermalink }}index.xml" rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}">
   {{ end }}
-    <meta name="theme-switch-light-label" content="{{ i18n "themeSwitchToLight" }}">
-    <meta name="theme-switch-dark-label" content="{{ i18n "themeSwitchToDark" }}">
 
   {{ if or .IsHome (and .IsSection (ne .Layout "explore")) }}
     <script>document.documentElement.toggleAttribute('data-compact', localStorage.getItem('list-mode') === 'compact')</script>
@@ -144,8 +150,9 @@
     <script src="{{ $algorithmScript.RelPermalink }}" integrity="{{ $algorithmScript.Data.Integrity }}" crossorigin="anonymous" defer></script>
   {{ end }}
   {{ if or $enableMath (not (in (slice "explore" "search") .Layout)) }}
-    {{ $target := cond $enableMath "js/rag-math.min.js" "js/rag.min.js" }}
-    {{ $options := dict "targetPath" $target "minify" true "defines" (dict "WITH_MATH" (string $enableMath)) }}
+    {{ $reading := and .IsPage (not (in (slice "projects" "search") .Layout)) }}
+    {{ $target := cond $enableMath "js/rag-math.min.js" (cond $reading "js/rag-article.min.js" "js/rag.min.js") }}
+    {{ $options := dict "targetPath" $target "minify" true "defines" (dict "WITH_MATH" (string $enableMath) "WITH_READING" (string $reading)) }}
     {{ $rag := resources.Get "js/rag.js" | js.Build $options | fingerprint }}
     <script src="{{ $rag.RelPermalink }}" defer blocking="render"></script>
   {{ end }}

@@ -263,6 +263,6 @@
   new MutationObserver(() => {
     refreshColors();
     play();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-xian-theme"] });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-xian-theme", "data-xian-palette"] });
   shuffle.disabled = pluck.disabled = false;
 })();

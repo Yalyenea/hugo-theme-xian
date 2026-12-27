@@ -3,6 +3,11 @@
   const feeds = document.querySelector('#feeds');
   const menu = document.querySelector('#menu');
   const sections = document.querySelector('#sections');
+  // Clicking an already focused control can retain the keyboard focus ring and pin the mast.
+  mast.addEventListener('pointerdown', event => {
+    if (event.button === 0) event.target.closest(':focus-visible')?.blur();
+  });
+
   function openMenu(open) {
     sections.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', open);
@@ -24,7 +29,6 @@
       menu.focus();
     }
   });
-  document.querySelector('#theme-toggle').onclick = window.toggleTheme;
   document.querySelector('.lang-switch-btn')?.addEventListener('click', event => {
     sessionStorage.setItem('xian-language', event.currentTarget.hreflang);
   });
@@ -50,9 +54,9 @@
 
 (() => {
   const string = document.querySelector('.mast-string');
-  const grip = string.querySelector('button');
+  const grip = string.querySelector('.string-grip');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const hangers = document.querySelectorAll('.nav-row > .brand, #sections > a, #theme-toggle');
+  const hangers = document.querySelectorAll('.nav-row > .brand, .mast .string-hanger, #theme-toggle');
   let drag, frame, left, right, weights, maxPull;
   let offset = 0;
 
@@ -62,7 +66,7 @@
     const handle = grip.getBoundingClientRect();
     left = handle.left - bounds.left;
     right = bounds.right - handle.right;
-    // Keep the sloping string above the first stationary icon.
+    // Keep the sloping string above the stationary search icon.
     const search = document.querySelector('#open-search svg').getBoundingClientRect();
     const clearance = search.top - (bounds.top + bounds.height / 2) - 2;
     maxPull = Math.min(52, right * clearance / (bounds.right - search.left));
@@ -86,6 +90,7 @@
 
   function release(y) {
     if (reduced.matches) return bend(0);
+    string.dispatchEvent(new CustomEvent('xian-pluck', { detail: y }));
     window.turnSignal();
     const start = performance.now();
     function ring(now) {

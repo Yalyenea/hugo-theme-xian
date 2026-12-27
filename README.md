@@ -2,7 +2,7 @@
 
 [中文说明](README.zh-CN.md) · [Example site](exampleSite/) · [MIT](LICENSE.md)
 
-Xian is a Hugo theme for bilingual blogs and weekly reading. Switch between summaries and compact lists, search posts and links with `/`, or explore past issues through a map, word cloud or list. Press `?` for keyboard shortcuts.
+Xian is a Hugo theme for bilingual blogs and weekly reading. Switch between summaries and compact lists, search posts and links with `/`, or explore past issues through a globe, word cloud, list or timeline. Press `?` for keyboard shortcuts.
 
 On narrow screens, hover over or tap the short lines on the right to open the article outline. Longer lines mark parent sections. The darker line tracks the current section.
 
@@ -26,7 +26,7 @@ Open [the home page](http://127.0.0.1:1313/). Rerun `just dev` after edits, or u
 
 Xian (弦) means “string.” Hover over the curves to pull them gently, or tap to pluck them. Drag horizontally to steer the curves and vertically to change their amplitude. Release to let them spring back. Click the period after the site title for a new pattern.
 
-Click the waveform in the header or drag it up or down and release. The site title and navigation spring back with the string. Use the sun or moon on the far right to switch themes. The flower responds to plucks and theme changes unless the reader prefers reduced motion.
+Drag the waveform in the header and release it to pluck the string. The sun or moon switches light and dark modes. Click the bead above it to open the palette picker. Use the arrow keys to browse, Enter to confirm or Escape to cancel.
 
 ## Start a site
 
@@ -51,6 +51,8 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 Deploy the contents of `public/`. Enable submodule checkout in CI and run `git submodule update --init` after cloning the site.
 
 ## Content and settings
+
+Set `params.homeFooter = ["river", "ink", "strings", "snow", "stars", "wheat"]` in `hugo.toml` to enable the homepage gallery. For optional sound, provide an MP3 at `assets/ambience/<scene>.mp3` for each enabled scene and add matching entries such as `river = { cn = "江月小舟", en = "A Boat in the Moonlight" }` to `data/ambience.toml`. The sound control appears site-wide. Audio loads only on request.
 
 The example serves Chinese at `/` and English at `/en/`. Paths below are relative to `content/cn/` or `content/en/`.
 

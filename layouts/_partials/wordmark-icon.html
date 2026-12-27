@@ -1,0 +1,11 @@
+{{- with site.Params.wordmarkIcon -}}
+  {{- $icon := urls.Parse . -}}
+  {{- if $icon.Fragment -}}
+    {{- $svg := resources.Get (strings.TrimPrefix "/" $icon.Path) | fingerprint -}}
+    <svg aria-hidden="true"><use href="{{ $svg.RelPermalink }}#{{ $icon.Fragment }}" width="100%" height="100%"/></svg>
+  {{- else -}}
+    <img src="{{ . | relURL }}" alt="">
+  {{- end -}}
+{{- else -}}
+  .
+{{- end -}}

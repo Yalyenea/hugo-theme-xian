@@ -1,11 +1,6 @@
 :root {
-    --bg-color: #faf4ed;
-    --text-color: #575279;
-    --link-color: #286983;
     --border-color: #cecacd;
-    --secondary-text: #797593;
-    --code-bg: #fffaf3;
-    --code-text: #575279;
+    --code-text: var(--text-color);
     --blockquote-color: #797593;
     --blockquote-border: #cecacd;
     --mark-bg: color-mix(in srgb, #c5aaa9 42%, transparent);
@@ -29,13 +24,7 @@
 }
 
 :root[data-xian-theme="dark"] {
-    --bg-color: #232136;
-    --text-color: #e0def4;
-    --link-color: #c4a7e7;
     --border-color: #56526e;
-    --secondary-text: #b1adc8;
-    --code-bg: #2a273f;
-    --code-text: #e0def4;
     --blockquote-color: #908caa;
     --blockquote-border: #56526e;
     --mark-bg: color-mix(in srgb, #c5aaa9 28%, transparent);
@@ -44,4 +33,14 @@
     --signal-iris: #c4a7e7;
     --signal-rose: #eb6f92;
     --signal-gold: #f6c177;
+}
+
+:root[data-xian-palette]:not([data-xian-palette="rose-pine"]) {
+    --petal-pine: var(--signal-pine);
+    --petal-iris: var(--signal-iris);
+    --petal-rose: var(--signal-rose);
+    --border-color: color-mix(in srgb, var(--text-color) 24%, var(--bg-color));
+    --blockquote-color: var(--secondary-text);
+    --blockquote-border: var(--border-color);
+    --mark-bg: color-mix(in srgb, var(--link-color) 16%, transparent);
 }

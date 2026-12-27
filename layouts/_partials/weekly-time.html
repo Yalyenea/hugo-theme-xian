@@ -1,0 +1,27 @@
+{{ $en := eq .Site.Language.Lang "en" }}
+<section id="time-view" hidden>
+  <div class="time-heading">
+    <h2>{{ if $en }}Topics over time{{ else }}兴趣流向{{ end }}</h2>
+    <output id="time-summary" for="time-month"></output>
+  </div>
+  <div class="time-chart">
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <input id="time-month" type="range" min="0" step="1" aria-label="{{ if $en }}Browse by month{{ else }}选择月份{{ end }}">
+  </div>
+  <div class="time-axis" aria-hidden="true"></div>
+  <div id="time-topics" aria-label="{{ if $en }}Links by topic{{ else }}按主题查看{{ end }}"></div>
+  <p class="time-sources"></p>
+  <div class="time-columns">
+    <section>
+      <div class="time-heading"><h2 id="anniversary"></h2><a id="past-issue"></a></div>
+      <div id="past-links"></div>
+    </section>
+    <section>
+      <div class="time-heading">
+        <h2>{{ if $en }}Rediscover{{ else }}重新发现{{ end }}</h2>
+        <button type="button" id="new-five">{{ if $en }}Shuffle{{ else }}换一组{{ end }}</button>
+      </div>
+      <div id="time-picks" aria-live="polite"></div>
+    </section>
+  </div>
+</section>

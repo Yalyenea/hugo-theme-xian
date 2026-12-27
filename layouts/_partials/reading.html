@@ -1,0 +1,29 @@
+{{- $en := eq .Site.Language.Lang "en" -}}
+{{- $index := partialCached "obsidian/connections.html" .Site .Site.Language.Lang -}}
+{{- $out := $index.Get (print "out" .RelPermalink) -}}
+{{- $in := $index.Get (print "in" .RelPermalink) -}}
+{{ if or $out $in }}
+  <nav class="connections" data-pagefind-ignore aria-label="{{ if $en }}Article links{{ else }}文章关联{{ end }}">
+    {{ range slice (dict "pages" $out "title" (cond $en "Links" "正向链接")) (dict "pages" $in "title" (cond $en "Backlinks" "反向链接")) }}
+      {{ if .pages }}
+        <section><h2>{{ .title }} <span>{{ len .pages }}</span></h2>
+          {{- range .pages }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end -}}
+        </section>
+      {{ end }}
+    {{ end }}
+  </nav>
+{{ end }}
+<aside id="reading-pane" popover aria-label="{{ if $en }}Preview{{ else }}预览{{ end }}" data-pagefind-ignore>
+  <div class="preview-bar">
+    <strong id="reading-title"></strong>
+    <a id="read-source">{{ if $en }}Open full page{{ else }}打开原文{{ end }}</a>
+    <a id="read-equation">{{ if $en }}Go to equation{{ else }}跳到公式{{ end }}</a>
+    <button type="button" aria-label="{{ if $en }}Close preview{{ else }}关闭预览{{ end }}">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12m0-12L3 15"/></svg>
+    </button>
+  </div>
+  <div id="reading-excerpt"></div>
+  <div id="preview-grip" role="separator" aria-orientation="horizontal" tabindex="0"
+    aria-label="{{ if $en }}Preview height{{ else }}预览高度{{ end }}"
+    title="{{ if $en }}Drag to resize · Double-click to reset{{ else }}拖动调整高度 · 双击恢复默认{{ end }}"></div>
+</aside>

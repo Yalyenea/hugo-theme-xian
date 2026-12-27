@@ -1,3 +1,57 @@
+[ambiencePlay]
+other = "Play ambience"
+
+[ambienceStop]
+other = "Stop ambience"
+
+[ambienceError]
+other = "Could not load ambience. Click to retry."
+
+[footerExplore]
+other = "Explore"
+
+[footerContact]
+other = "Contact"
+
+[footerEmail]
+other = "Email me"
+
+[yesterdayScene]
+other = "Last night on the river. Stir the water to see the present sky in place of the one from twelve hours ago."
+
+[inkScene]
+other = "Ridges traced from the line endings of the blog’s articles."
+
+[stringsScene]
+other = "Moonlit strings. Pluck the bands of silver light on the sea."
+
+[snowScene]
+other = "After the snow. Footprints cross a sunlit pass as the wind scatters snow from the branches."
+
+[mirrorScene]
+other = "Between sky and water. Touch the reflection to scatter the stars."
+
+[windScene]
+other = "The shape of wind through the seasons, from petals and reeds to drifts of snow."
+
+[rainScene]
+other = "Quiet rain. Reflections of the forest return as the lake grows still."
+
+[riverScene]
+other = "A small sailboat on a river between mountain ranges"
+
+[starsScene]
+other = "Star trails above wooded mountains. Tap the sky to see a shooting star."
+
+[wheatScene]
+other = "Wind sweeps through a field of golden wheat and red poppies"
+
+[newScene]
+other = "New view"
+
+[backToTop]
+other = "Back to top"
+
 [backHome]
 other = "Back to home"
 
@@ -77,7 +131,7 @@ other = "Search"
 other = "Vim-style reading navigation"
 
 [shortcutTheme]
-other = "Toggle theme"
+other = "Switch between light and dark"
 
 [shortcutTitle]
 other = "Shortcuts"
@@ -91,14 +145,26 @@ other = "Jump to the top"
 [siteNavigation]
 other = "Site navigation"
 
-[themeSwitchToDark]
+[themeDark]
 other = "Switch to dark mode"
 
-[themeSwitchToLight]
+[themeLight]
 other = "Switch to light mode"
 
+[themeSystem]
+other = "Follow system"
+
+[themeMode]
+other = "Toggle light and dark mode"
+
+[themePalette]
+other = "Palette"
+
+[themeXian]
+other = "Xian"
+
 [themeToggleLabel]
-other = "Toggle theme"
+other = "Choose palette"
 
 [tocTitle]
 other = "Contents"

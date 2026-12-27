@@ -1,5 +1,6 @@
 // Size changes and lazy math share one queue. Only work near the reader.
 import { initMath } from './math.js';
+import { initReading } from './reading.js';
 import {
   applyPlan, fontSpec, isCandidate, overflowing, readParagraph, restore, shouldRag
 } from './rag/paragraph.js';
@@ -119,6 +120,7 @@ const visibility = new IntersectionObserver(entries => {
 
 function start() {
   const math = WITH_MATH ? initMath() : null;
+  if (WITH_READING) initReading(math);
   const listMode = document.getElementById('list-mode');
   const candidates = Array.from(document.querySelectorAll(SELECTOR)).filter(isCandidate);
   if (!math && !candidates.length) return;

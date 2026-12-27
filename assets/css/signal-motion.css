@@ -12,6 +12,7 @@
   view-transition-name: xian-signal;
 }
 
+.site-signal :is(svg, canvas) { filter: brightness(var(--flower-light)); }
 .site-signal svg { display: block; width: 100%; height: 100%; }
 .site-signal use { stroke-width: 1.6; }
 .site-signal .echo { stroke-width: 1; opacity: .34; }
