@@ -180,6 +180,7 @@ export function initMath() {
   function collectMathNodes(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
+        if (!/[$\\]/.test(node.data)) return NodeFilter.FILTER_REJECT;
         let el = node.parentElement;
         while (el && el !== root) {
           if (IGNORED_TAGS.has(el.tagName) || el.classList.contains('katex')) {
@@ -194,9 +195,7 @@ export function initMath() {
     const records = [];
     let node;
     while ((node = walker.nextNode())) {
-      const value = node.nodeValue || '';
-      if (!/[$\\]/.test(value)) continue;
-      const segments = splitMathSegments(value);
+      const segments = splitMathSegments(node.data);
       if (segments.some(function (seg) { return seg.type === 'math'; })) {
         records.push({ node, segments });
       }

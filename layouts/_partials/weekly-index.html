@@ -1,0 +1,4 @@
+{{- /* Keep the public JSON endpoints stable and cache each edition by content. */ -}}
+{{- $file := printf "weekly-%s.json" . -}}
+{{- $index := resources.FromString $file (os.ReadFile (printf "static/%s" $file)) | fingerprint -}}
+{{- return $index.RelPermalink -}}

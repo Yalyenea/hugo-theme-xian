@@ -4,18 +4,19 @@ const searchUI = (() => {
   const indexURL = document.getElementById('discovery')?.dataset.index || document.getElementById('search').dataset.links;
   let index;
   function load() {
-    index ??= fetch(indexURL).then(async response => {
+    index ??= fetch(indexURL).then(response => {
       if (!response.ok) throw new Error(`Link index: HTTP ${response.status}`);
-      const data = await response.json();
-      for (const link of data.links) {
-        link.matches = normalize([link.title, link.titleEn, link.description, link.descriptionEn, link.domain].join('\n'));
-      }
-      return data;
+      return response.json();
     }).catch(error => {
       index = undefined;
       throw error;
     });
     return index;
+  }
+
+  function matches(link, term) {
+    link.matches ??= normalize([link.title, link.titleEn, link.description, link.descriptionEn, link.domain].join('\n'));
+    return link.matches.includes(term);
   }
 
   function bind(input, results, onChange) {
@@ -103,7 +104,7 @@ const searchUI = (() => {
     }
     return result;
   }
-  return { bind, load, normalize, row, highlight };
+  return { bind, load, matches, normalize, row, highlight };
 })();
 
 (() => {
@@ -173,7 +174,7 @@ const searchUI = (() => {
   async function links(query) {
     const { links } = await searchUI.load();
     const term = searchUI.normalize(query);
-    return links.filter(link => link.matches.includes(term));
+    return links.filter(link => searchUI.matches(link, term));
   }
 
   async function pages(query, type) {
@@ -224,8 +225,11 @@ const searchUI = (() => {
       console.error(error);
     }
     async function run() {
-      const [posts, external] = await Promise.all([
-        scope === 'links' ? [] : pages(query, scope),
+      // The first five posts are always shown. Fetch their fragments while the link index loads.
+      const hits = scope === 'links' ? Promise.resolve([]) : pages(query, scope);
+      const [posts, initial, external] = await Promise.all([
+        hits,
+        hits.then(items => request === version ? Promise.all(items.slice(0, 5).map(resolve)) : []),
         labels.links && ['all', 'links'].includes(scope) ? links(query) : []
       ]);
       if (request !== version) return;
@@ -235,7 +239,8 @@ const searchUI = (() => {
       more.textContent = labels.more;
       async function batch() {
         more.disabled = true;
-        const rows = await Promise.all(items.slice(offset, offset + 10).map(resolve));
+        const rows = await Promise.all(items.slice(offset, offset + 10).map((item, i) =>
+          initial[offset + i] ?? resolve(item)));
         if (request !== version) return;
         clearTimeout(pending);
         if (!offset) {

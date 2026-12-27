@@ -146,7 +146,7 @@ def normalized_url(raw: str, internal_hosts: set[str]) -> str | None:
 
 def plain(children: list) -> str:
     return re.sub(r"\s+", " ", "".join(
-        token.content if token.type in {"text", "code_inline", "html_inline"}
+        token.content if token.type in {"text", "code_inline"}
         else " " if token.type in {"softbreak", "hardbreak"} else ""
         for token in children)).strip()
 
@@ -198,7 +198,7 @@ def entry_parts(children: list):
                 yield raw, unquote(urlsplit(raw).path.rsplit("/", 1)[-1]) or urlsplit(raw).hostname
                 start = match.start() + len(raw)
             yield token.content[start:]
-        elif token.type in {"code_inline", "html_inline"}:
+        elif token.type == "code_inline":
             yield token.content
         elif token.type in {"softbreak", "hardbreak"}:
             yield " "

@@ -1,18 +1,8 @@
-import { river } from './gallery/river.js';
-import { stars } from './gallery/stars.js';
-import { wheat } from './gallery/wheat.js';
-import { yesterday, mirror } from './gallery/reflections.js';
-import { ink } from './gallery/ink.js';
-import { strings } from './gallery/strings.js';
-import { snow } from './gallery/snow.js';
-import { rain } from './gallery/rain.js';
-import { wind } from './gallery/wind.js';
-
 const footer = document.querySelector('.home-footer');
 const stage = footer.querySelector('.footer-gallery');
 const shuffle = footer.querySelector('.new-scene');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const renderers = { river, stars, wheat, yesterday, mirror, ink, strings, snow, rain, wind };
+let renderers;
 const works = JSON.parse(stage.dataset.scenes);
 const prose = JSON.parse(stage.dataset.prose);
 const issues = Number(stage.dataset.issues);
@@ -74,7 +64,6 @@ function advance() {
   clearTimeout(prepareTimer);
   index = (index + 1) % works.length;
   announceScene();
-  if (!settings) return sync();
   current.stop?.(true);
 
   // A second click halfway through a dissolve starts from the visible blend.
@@ -111,6 +100,7 @@ function advance() {
 }
 
 function sync() {
+  if (!renderers) return;
   clearTimeout(clock);
   clearTimeout(prepareTimer);
   if (!nearby || document.hidden || reduced.matches) {
@@ -148,6 +138,7 @@ function sync() {
     prepared = null;
     setScene();
     stage.replaceChildren(current.canvas);
+    shuffle.disabled = false;
   }
   if (!transition) activate();
 }
@@ -160,7 +151,6 @@ function interact(event) {
 
 announceScene();
 stage.hidden = false;
-shuffle.disabled = false;
 stage.addEventListener('pointerdown', interact);
 stage.addEventListener('pointermove', interact);
 stage.addEventListener('pointerup', interact);
@@ -171,10 +161,19 @@ footer.querySelector('.to-top').addEventListener('click', event => {
   document.querySelector('.brand').focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' });
 });
+// Select the soundtrack immediately, but load the canvas code only on approach.
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  import(stage.dataset.gallery).then(module => {
+    renderers = module;
+    sync();
+  });
+}, { rootMargin: '96px' }).observe(footer);
 new IntersectionObserver(entries => {
   nearby = entries.at(-1).isIntersecting;
   sync();
-}, { rootMargin: '200px' }).observe(footer);
+}).observe(footer);
 const resize = new ResizeObserver(sync);
 resize.observe(stage);
 resize.observe(footer);

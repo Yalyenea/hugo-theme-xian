@@ -1,72 +1,27 @@
-<div class="shortcut-overlay" id="shortcut-overlay" hidden>
-  <div class="shortcut-panel" role="dialog" aria-modal="true" aria-labelledby="shortcut-title">
-    <div class="shortcut-title" id="shortcut-title">{{ i18n "shortcutTitle" }}</div>
-    <div class="shortcut-subtitle">{{ i18n "shortcutSubtitle" }}</div>
-    <div class="shortcut-divider"></div>
-    <div class="shortcut-list">
-      <div class="shortcut-key">?</div>
-      <div class="shortcut-desc">{{ i18n "shortcutToggle" }}</div>
-      <div class="shortcut-key">/ · ⌘K</div>
-      <div class="shortcut-desc">{{ i18n "shortcutSearch" }}</div>
-      <div class="shortcut-key">j</div>
-      <div class="shortcut-desc">{{ i18n "shortcutScrollDown" }}</div>
-      <div class="shortcut-key">k</div>
-      <div class="shortcut-desc">{{ i18n "shortcutScrollUp" }}</div>
-      <div class="shortcut-key">d</div>
-      <div class="shortcut-desc">{{ i18n "shortcutHalfPageDown" }}</div>
-      <div class="shortcut-key">u</div>
-      <div class="shortcut-desc">{{ i18n "shortcutHalfPageUp" }}</div>
-      <div class="shortcut-key">gg</div>
-      <div class="shortcut-desc">{{ i18n "shortcutTop" }}</div>
-      <div class="shortcut-key">Shift + g</div>
-      <div class="shortcut-desc">{{ i18n "shortcutBottom" }}</div>
-      <div class="shortcut-key" data-requires="content">t</div>
-      <div class="shortcut-desc" data-requires="content">{{ i18n "shortcutContent" }}</div>
-      <div class="shortcut-key" data-requires="comments">c</div>
-      <div class="shortcut-desc" data-requires="comments">{{ i18n "shortcutComments" }}</div>
-      <div class="shortcut-key" data-requires="prev">[</div>
-      <div class="shortcut-desc" data-requires="prev">{{ i18n "shortcutPrev" }}</div>
-      <div class="shortcut-key" data-requires="next">]</div>
-      <div class="shortcut-desc" data-requires="next">{{ i18n "shortcutNext" }}</div>
-      <div class="shortcut-key">s</div>
-      <div class="shortcut-desc">{{ i18n "shortcutTheme" }}</div>
-      {{ if eq .Layout "explore" }}
-        <div class="shortcut-key">⇧ ↵</div>
-        <div class="shortcut-desc">{{ if eq .Site.Language.Lang "en" }}Immersive map{{ else }}沉浸地图{{ end }}</div>
-      {{ end }}
-      {{ if hugo.IsMultilingual }}
-      <div class="shortcut-key">l</div>
-      <div class="shortcut-desc">{{ i18n "shortcutLang" }}</div>
-      {{ end }}
-      <div class="shortcut-key">Esc</div>
-      <div class="shortcut-desc">{{ i18n "shortcutClose" }}</div>
-    </div>
-  </div>
-</div>
-
-{{ if ne .Layout "search" }}
-<dialog id="palette" aria-label="{{ i18n "navSearch" }}">{{ partial "search.html" . }}</dialog>
-{{ end }}
-{{ $files := slice "theme" "navigation" "shortcuts" "search" }}
+{{ $files := slice "theme" "navigation" "shortcuts" "search" "article" }}
 {{ if and .Site.Params.homeFooter hugo.Data.ambience }}{{ $files = $files | append "ambience" }}{{ end }}
-{{ if .IsHome }}{{ $files = $files | append "signal-play" }}{{ end }}
-{{ if eq .Layout "explore" }}{{ $files = $files | append "weekly-time" "weekly-globe" "discovery" }}{{ end }}
-{{ if and .IsPage (not (in (slice "projects" "search") .Layout)) }}
-  {{ $files = $files | append "article" }}
-{{ end }}
 {{ $parts := slice }}
 {{ range $files }}
   {{ $parts = $parts | append (resources.Get (printf "js/%s.js" .)) }}
 {{ end }}
-{{ $bundle := $parts | resources.Concat (printf "js/bundle-%s.js" (delimit $files "-")) | minify | fingerprint }}
+{{ $bundle := $parts | resources.Concat "js/site.js" | minify | fingerprint }}
 <script src="{{ $bundle.RelPermalink }}" defer></script>
-{{ if and .IsHome .Site.Params.homeFooter }}
-  {{ $gallery := resources.Get "js/home-footer.js" | js.Build (dict "minify" true) | fingerprint }}
-  <script src="{{ $gallery.RelPermalink }}" defer></script>
+{{ if .IsHome }}
+  {{ $home := slice (resources.Get "js/signal-play.js") }}
+  {{ if .Site.Params.homeFooter }}{{ $home = $home | append (resources.Get "js/home-footer.js" | js.Build (dict "minify" true)) }}{{ end }}
+  {{ $play := $home | resources.Concat "js/home.js" | minify | fingerprint }}
+  <script src="{{ $play.RelPermalink }}" defer></script>
+{{ else if eq .Layout "explore" }}
+  {{ $explore := slice (resources.Get "js/weekly-time.js") (resources.Get "js/weekly-globe.js") (resources.Get "js/discovery.js") | resources.Concat "js/explore.js" | minify | fingerprint }}
+  <script src="{{ $explore.RelPermalink }}" defer></script>
 {{ end }}
 <script type="speculationrules">
 {
   "prefetch": [
+    {
+      "where": { "selector_matches": ".intro-links a, .archive .entry:nth-child(-n+2), .archive .explore-link" },
+      "eagerness": "immediate"
+    },
     {
       "where": {
         "and": [

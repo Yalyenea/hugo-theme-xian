@@ -1,4 +1,4 @@
-<section id="search" data-pagefind="{{ "pagefind/pagefind.js" | relURL }}" {{ if .Site.GetPage "/weekly/explore" }}data-links="{{ "weekly-search.json" | relURL }}"{{ end }} data-loading="{{ i18n "loading" }}" data-empty="{{ i18n "noResults" }}" data-error="{{ i18n "error" }}" data-more="{{ i18n "more" }}" data-pagefind-ignore>
+<section id="search" data-pagefind="{{ printf "%s/pagefind.js" (.Site.Params.pagefindDir | default "pagefind") | relURL }}" {{ if .Site.GetPage "/weekly/explore" }}data-links="{{ partialCached "weekly-index.html" "search" "search" }}"{{ end }} data-loading="{{ i18n "loading" }}" data-empty="{{ i18n "noResults" }}" data-error="{{ i18n "error" }}" data-more="{{ i18n "more" }}" data-pagefind-ignore>
   {{ partial "search-field.html" (dict "id" "site-search" "hint" (i18n "input") "label" (i18n "navSearch") "results" "matches" "popup" (ne .Layout "search")) }}
   <div class="search-scopes" role="group" aria-label="{{ i18n "searchScope" }}">
     <button data-scope="all" aria-pressed="true">{{ i18n "all" }}</button>

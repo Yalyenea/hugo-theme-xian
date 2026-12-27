@@ -48,6 +48,8 @@ npx -y pagefind@1.5.2 --site public
 uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 ```
 
+如需自定义搜索索引目录，将 `params.pagefindDir` 设为与 Pagefind 的 `--output-subdir` 相同的值。默认目录为 `pagefind`。
+
 部署 `public/` 中的文件。CI 需要检出子模块，重新克隆站点后运行 `git submodule update --init`。
 
 ## 写作与配置

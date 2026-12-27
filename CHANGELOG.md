@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- The homepage, archives and articles share cached styles and scripts. Blog thumbnails reserve space before loading, and the homepage loads only the configured gallery scenes as readers approach the footer.
+- Weekly Explore reuses search results and word cloud layouts across views. Search can fetch article excerpts while the link index loads. Both Weekly indexes now have fingerprinted URLs alongside their original public URLs.
+- Set `params.pagefindDir` to match a custom Pagefind output directory. Sites using the default `pagefind/` directory need no configuration.
 - Weekly Explore lays links on a rotating globe. Drag to turn it, select a dot to bring it forward, or split the globe into topic groups. The timeline offers another way to browse issues.
 - Readers can preview linked articles in the margin, inspect equations above the text, copy LaTeX, follow backlinks and resume reading across translations.
 - The header string now hosts a keyboard-accessible palette picker. The sun and moon switch light and dark modes directly.

@@ -13,8 +13,10 @@
 {{- range $name := .Site.Params.homeFooter -}}
   {{- $scenes = $scenes | append (dict "name" $name "label" (i18n (printf "%sScene" $name))) -}}
 {{- end -}}
+{{- $exports := printf "export { %s } from './gallery.js';" (delimit (uniq .Site.Params.homeFooter) ", ") -}}
+{{- $gallery := resources.FromString "js/scenes.js" $exports | js.Build (dict "format" "esm" "minify" true) | fingerprint -}}
 <footer class="home-footer" data-pagefind-ignore>
-  <div class="footer-gallery" role="img" hidden
+  <div class="footer-gallery" role="img" hidden data-gallery="{{ $gallery.RelPermalink }}"
     data-prose="{{ $prose | jsonify }}" data-issues="{{ with .Site.GetPage "/weekly" }}{{ len .RegularPages }}{{ end }}"
     data-scenes="{{ $scenes | jsonify }}"></div>
   <div class="wrap footer-links">

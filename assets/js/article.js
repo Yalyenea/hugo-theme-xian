@@ -1,5 +1,6 @@
 (() => {
     const article = document.getElementById('article');
+    if (!article) return;
     const codeCopyLabel = article.dataset.copy;
     const codeCopiedLabel = article.dataset.copied;
     const codePlainTextLabel = article.dataset.plain;

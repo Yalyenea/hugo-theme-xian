@@ -1,35 +1,9 @@
-{{- $url := urls.Parse .Destination -}}
-{{- $src := .Destination -}}
-{{- $image := false -}}
-{{- $candidates := slice -}}
-{{- if and (hasPrefix .Destination "/images/") (findRE `(?i)\.(png|jpe?g|webp)$` $url.Path) -}}
-  {{- with resources.Get (strings.TrimPrefix "/" $url.Path) -}}
-    {{- $image = . -}}
-    {{- if and (ne .MediaType.SubType "webp") (gt .Width 720) -}}
-      {{- $small := .Resize "720x webp q86" -}}
-      {{- $large := .Resize (printf "%dx webp q86" (math.Min 1440 .Width | int)) -}}
-      {{- $image = $small -}}
-      {{- $src = $small.RelPermalink -}}
-      {{- $candidates = slice (printf "%s 720w" $src) (printf "%s %dw" $large.RelPermalink $large.Width) -}}
-    {{- end -}}
-  {{- end -}}
-{{- else if and (hasPrefix .Destination "/images/") (hasSuffix $url.Path ".svg") -}}
-  {{- with resources.Get (strings.TrimPrefix "/" $url.Path) -}}
-    {{- /* Hugo exposes no intrinsic dimensions for SVG resources. */ -}}
-    {{- range findRE `<svg\b[^>]*>` .Content 1 -}}
-      {{- $width := findRESubmatch `\swidth=["']([0-9]+)(?:px)?["']` . -}}
-      {{- $height := findRESubmatch `\sheight=["']([0-9]+)(?:px)?["']` . -}}
-      {{- if and $width $height -}}
-        {{- $image = dict "Width" (index $width 0 1) "Height" (index $height 0 1) -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
+{{- $asset := partial "image.html" (dict "src" .Destination) -}}
 <img
-  {{ with $candidates }}data-original-src="{{ $url.Path }}"{{ end }}
-  src="{{ $src | safeURL }}"
-  {{ with $image }}width="{{ .Width }}" height="{{ .Height }}"{{ end }}
-  {{ with $candidates }}srcset="{{ delimit . ", " }}" sizes="auto, (max-width: 800px) 90vw, 720px"{{ end }}
+  {{ with $asset.candidates }}data-original-src="{{ $asset.path }}"{{ end }}
+  src="{{ $asset.src | safeURL }}"
+  {{ with $asset.image }}width="{{ .Width }}" height="{{ .Height }}"{{ end }}
+  {{ with $asset.candidates }}srcset="{{ delimit . ", " }}" sizes="auto, (max-width: 800px) 90vw, 720px"{{ end }}
   alt="{{ .PlainText }}"
   {{ with .Title }}title="{{ . }}"{{ end }}
   loading="lazy"

@@ -182,7 +182,6 @@
     // Associations use only recorded domains and keywords, weighted toward more specific matches.
     const groups = new Map();
     nodes.forEach(node => {
-      node.keywordText = normalize(node.keywords.join(' '));
       const keys = [...new Set([
         ...(node.domain ? [`domain:${normalize(node.domain)}`] : []),
         ...(node.keywords || []).filter(Boolean).map((word) => `word:${normalize(word)}`),
@@ -359,7 +358,18 @@
     return row;
   }
 
-  let nextBatch;
+  function groupRows() {
+    const ordered = [...visible].sort((a, b) => b.current.issue - a.current.issue || a.current.order - b.current.order);
+    const entries = new Map();
+    for (const node of ordered) {
+      const key = node.current.group ?? node.id;
+      if (!entries.has(key)) entries.set(key, []);
+      entries.get(key).push(node);
+    }
+    return [...entries.values()];
+  }
+
+  let nextBatch, listRows;
   function renderList() {
     nextBatch?.disconnect();
     const list = state.view === 'list';
@@ -370,14 +380,7 @@
     results.hidden = !show || !visible.length;
     results.replaceChildren();
     if (results.hidden) return;
-    const ordered = [...visible].sort((a, b) => b.current.issue - a.current.issue || a.current.order - b.current.order);
-    const entries = new Map();
-    for (const node of ordered) {
-      const key = node.current.group ?? node.id;
-      if (!entries.has(key)) entries.set(key, []);
-      entries.get(key).push(node);
-    }
-    const rows = [...entries.values()];
+    const rows = listRows ??= groupRows();
     let offset = 0, lastIssue;
     const more = document.createElement('button');
     more.textContent = label('显示更多', 'Show more');
@@ -405,17 +408,11 @@
     batch();
   }
 
-  function filter() {
-    clearTimeout(searchTimer);
-    if (window.scrollY > 0 && surface.ariaBusy !== 'true') window.scrollTo(0, 0);
-    results.ariaBusy = 'false';
-    const query = normalize(search.value.trim());
-    const issue = Number(issuePicker.value);
-    const topic = topicPicker.value;
-    for (const button of topicOptions.children) button.setAttribute('aria-pressed', button.value === topic);
-    clearFilters.hidden = !query && !issue && !topic;
-    syncURL();
-    if (state.view === 'time') return;
+  // Switching views preserves the matches and the cloud layout keyed by their array.
+  let filterKey;
+  function updateMatches(query, issue, topic) {
+    const key = JSON.stringify([query, issue, topic, state.term]);
+    if (filterKey === key) return;
     visible = nodes.filter(node => {
       if (topic && node.topic !== topic) return false;
       if (state.term && !node.cloudKeywords.includes(state.term)) return false;
@@ -423,7 +420,8 @@
       if (!refs.length) return false;
       if (query && !state.term) {
         if (node.occurrences[0].issue === node.occurrences.at(-1).issue) {
-          if (!node.matches.includes(query) && !node.keywordText.includes(query)) return false;
+          node.keywordText ??= normalize(node.keywords.join(' '));
+          if (!searchUI.matches(node, query) && !node.keywordText.includes(query)) return false;
         } else {
           // For a repeated URL, show the edition whose wording matched the search.
           const match = refs.findLast(ref => {
@@ -440,6 +438,22 @@
       return true;
     });
     active = new Set(visible.map(node => node.id));
+    filterKey = key;
+    listRows = null;
+  }
+
+  function filter() {
+    clearTimeout(searchTimer);
+    if (window.scrollY > 0 && surface.ariaBusy !== 'true') window.scrollTo(0, 0);
+    results.ariaBusy = 'false';
+    const query = normalize(search.value.trim());
+    const issue = Number(issuePicker.value);
+    const topic = topicPicker.value;
+    for (const button of topicOptions.children) button.setAttribute('aria-pressed', button.value === topic);
+    clearFilters.hidden = !query && !issue && !topic;
+    syncURL();
+    if (state.view === 'time') return;
+    updateMatches(query, issue, topic);
     const amount = number.format(visible.length);
     $('visible-count').textContent = label(amount + ' 条链接', amount + (visible.length === 1 ? ' link' : ' links'));
     renderList();
@@ -470,7 +484,17 @@
     filter();
     if (view === 'map') resize();
   }
-  // ResizeObserver handles the first layout when switching to the cloud.
+  function cloudWords() {
+    if (visible.length === nodes.length) return data.words;
+    const counts = new Map();
+    for (const node of visible) {
+      for (const word of node.cloudKeywords) counts.set(word, (counts.get(word) || 0) + 1);
+    }
+    return data.words.filter(word => counts.has(word.text))
+      .map(word => ({ text: word.text, count: counts.get(word.text) }))
+      .sort((a, b) => b.count - a.count);
+  }
+
   let cloudLayout;
   // Rotate one shared spiral for each word instead of computing trigonometry
   // for every candidate position.
@@ -481,13 +505,7 @@
     if (cloudLayout?.links === visible && cloudLayout.w === w && cloudLayout.h === h) return;
     cloudLayout = { links: visible, w, h };
     cloud.replaceChildren();
-    const counts = new Map();
-    for (const node of visible) {
-      for (const word of node.cloudKeywords) counts.set(word, (counts.get(word) || 0) + 1);
-    }
-    const words = data.words.filter(word => counts.has(word.text))
-      .map(word => ({ text: word.text, count: counts.get(word.text) }))
-      .sort((a, b) => b.count - a.count);
+    const words = cloudWords();
     if (!words.length) return;
     const rectangles = [], max = words[0].count, min = words.at(-1).count;
     const baseSize = (word) => {

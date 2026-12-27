@@ -119,8 +119,8 @@ const visibility = new IntersectionObserver(entries => {
 }, { rootMargin: '125% 0px' });
 
 function start() {
-  const math = WITH_MATH ? initMath() : null;
-  if (WITH_READING) initReading(math);
+  const math = initMath();
+  initReading(math);
   const listMode = document.getElementById('list-mode');
   const candidates = Array.from(document.querySelectorAll(SELECTOR)).filter(isCandidate);
   if (!math && !candidates.length) return;
@@ -128,6 +128,7 @@ function start() {
   // First paint, opened details and large jumps cannot wait for the observers.
   // Render equations first, then measure text, then align the target.
   function fitViewport(scope = document, heading = null) {
+    if (listMode && document.documentElement.hasAttribute('data-compact')) return;
     const margin = heading ? parseFloat(getComputedStyle(heading).scrollMarginTop) : 0;
     const top = () => heading ? heading.getBoundingClientRect().top - margin : 0;
     math?.renderViewport(scope, top(), !!heading);
@@ -136,7 +137,8 @@ function start() {
     const end = start + innerHeight * (listMode ? 1.25 : 1);
     const visible = candidates.filter(el => {
       if (!scope.contains(el) || el.closest('details:not([open]) > :not(summary)')) return false;
-      const rect = el.getBoundingClientRect();
+      // Measuring a summary inside a skipped archive row forces its subtree to lay out.
+      const rect = (listMode ? el.parentElement : el).getBoundingClientRect();
       return rect.bottom > start && rect.top < end && needsLayout(el);
     });
     fitBatch(visible);

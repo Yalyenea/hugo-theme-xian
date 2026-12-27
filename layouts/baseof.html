@@ -14,6 +14,6 @@
   {{ if and (not .IsHome) (ne .Layout "explore") }}{{ partial "signal.html" . }}{{ end }}
   <main id="main">{{ block "main" . }}{{ end }}</main>
   {{ if and .IsHome .Site.Params.homeFooter }}{{ partial "home-footer.html" . }}{{ end }}
-  {{ partial "scripts.html" . }}
+  {{ partial "overlays.html" . }}
 </body>
 </html>

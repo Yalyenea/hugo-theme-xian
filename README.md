@@ -48,6 +48,8 @@ npx -y pagefind@1.5.2 --site public
 uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 ```
 
+For a custom search bundle directory, set `params.pagefindDir` to the same value you pass to Pagefind with `--output-subdir`. The default is `pagefind`.
+
 Deploy the contents of `public/`. Enable submodule checkout in CI and run `git submodule update --init` after cloning the site.
 
 ## Content and settings

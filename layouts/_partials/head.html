@@ -1,14 +1,22 @@
 {{ $hasPseudocode := and .IsPage (or (in .RawContent "```pseudo") (in .RawContent "~~~pseudo")) }}
 {{ $enableMath := and .IsPage (or (eq .Params.math true) $hasPseudocode) }}
+{{ $katex := "https://cdn.jsdelivr.net/npm/katex@0.16.40/dist" }}
 <head>
   <meta charset="utf-8" />
   {{/* The new document must opt in before the network stylesheet arrives. */}}
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   {{ hugo.Generator }}
   {{ if eq .Layout "explore" }}
-    <link rel="preload" as="fetch" href="{{ "weekly-links.json" | relURL }}" crossorigin>
+    <link rel="preload" as="fetch" href="{{ partialCached "weekly-index.html" "links" "links" }}" crossorigin>
   {{ end }}
-  {{ if $enableMath }}<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>{{ end }}
+  {{ if $enableMath }}
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    {{ if eq .Section "posts" }}
+      {{ range slice "Main-Regular" "Math-Italic" }}
+        <link rel="preload" as="font" type="font/woff2" href="{{ $katex }}/fonts/KaTeX_{{ . }}.woff2" crossorigin>
+      {{ end }}
+    {{ end }}
+  {{ end }}
   <script data-cfasync="false">
     (() => {
       const root = document.documentElement;
@@ -102,29 +110,15 @@
   {{ else }}
     {{ with $favicon }}<meta property="og:image" content="{{ . | absURL }}" />{{ end }}
   {{ end }}
-  {{ $bundle := "site" }}
-  {{ $files := slice "tokens" "base" "components/navigation" "components/theme-panel" "components/search" "components/shortcuts" "signal-motion" }}
-  {{ if eq .Layout "projects" }}
-    {{ $bundle = "projects" }}
-    {{ $files = $files | append "pages/archive" "pages/projects" }}
-  {{ else if eq .Layout "explore" }}
-    {{ $bundle = "explore" }}
-    {{ $files = $files | append "pages/discovery" "pages/weekly-time" }}
-  {{ else if and .IsPage (ne .Layout "search") }}
-    {{ $bundle = "article" }}
-    {{ $files = $files | append "pages/article" "components/reading" "syntax" }}
-  {{ else }}
-    {{ $files = $files | append "components/entry" "pages/home" "pages/archive" }}
-    {{ if and .IsHome .Site.Params.homeFooter }}
-      {{ $bundle = "home" }}
-      {{ $files = $files | append "components/home-footer" }}
-    {{ end }}
-  {{ end }}
+  {{/* Keep the same render-blocking assets across the home, archive and reading pages. */}}
+  {{ $files := slice "tokens" "base" "components/navigation" "components/theme-panel" "components/search" "components/shortcuts" "signal-motion"
+      "components/entry" "pages/home" "pages/archive" "pages/projects" "pages/article" "components/reading" }}
+  {{ if .Site.Params.homeFooter }}{{ $files = $files | append "components/home-footer" }}{{ end }}
   {{ $palettes := resources.Get "css/palettes.css" | resources.ExecuteAsTemplate "css/themes.css" . }}
   {{ $parts := slice }}
   {{ range $files }}{{ $parts = $parts | append (resources.Get (printf "css/%s.css" .)) }}{{ end }}
   {{ $parts = $parts | append $palettes }}
-  {{ $styles := $parts | resources.Concat (printf "css/%s.css" $bundle) | minify | fingerprint }}
+  {{ $styles := $parts | resources.Concat "css/site.css" | minify | fingerprint }}
   {{ with .OutputFormats.Get "RSS" }}
     <link href="{{ .RelPermalink }}" rel="alternate" type="application/rss+xml" title="{{ $.Title }}">
   {{ else }}
@@ -134,26 +128,31 @@
   {{ if or .IsHome (and .IsSection (ne .Layout "explore")) }}
     <script>document.documentElement.toggleAttribute('data-compact', localStorage.getItem('list-mode') === 'compact')</script>
   {{ end }}
-  <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
   {{ $signal := resources.Get "js/signal-motion.js" | minify }}
   <script>{{ $signal.Content | safeJS }}</script>
   {{ if $hasPseudocode }}
-    {{ $algorithmStyle := resources.Get "css/pseudocode.css" | minify | fingerprint }}
-    <link rel="stylesheet" href="{{ $algorithmStyle.RelPermalink }}" integrity="{{ $algorithmStyle.Data.Integrity }}" crossorigin="anonymous" />
+    {{/* The interactive event precedes deferred math layout. */}}
+    {{ $algorithmScript := resources.Get "js/pseudocode.js" | minify }}
+    <script>document.addEventListener("readystatechange", () => { {{ $algorithmScript.Content | safeJS }} }, { once: true })</script>
+    {{ $algorithmStyle := resources.Get "css/pseudocode.css" | minify }}
+    <style>{{ $algorithmStyle.Content | safeCSS }}</style>
+  {{ end }}
+  <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
+  {{ if and .IsPage (in (partialCached "obsidian/render.html" . .) `class="chroma"`) }}
+    {{ $syntax := resources.Get "css/syntax.css" | minify }}
+    <style>{{ $syntax.Content | safeCSS }}</style>
+  {{ end }}
+  {{ if eq .Layout "explore" }}
+    {{ $explore := slice (resources.Get "css/pages/discovery.css") (resources.Get "css/pages/weekly-time.css") | resources.Concat "css/explore.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $explore.RelPermalink }}">
   {{ end }}
   {{ if $enableMath }}
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.40/dist/katex-swap.min.css" integrity="sha384-FquYIK7OrWC4qOesQrre8SW5RD1AQ63XIbgWWZK5ePv08gsNEw7diib503UmDjnX" crossorigin="anonymous">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.40/dist/katex.min.js" integrity="sha384-KVukqdeLrVnRMhtuS+JxbqQzFmHDyzAWj//smK5ksfZKEPz0hSvLyYvAUE9yJuzF" crossorigin="anonymous"></script>
-  {{ end }}
-  {{ if $hasPseudocode }}
-    {{ $algorithmScript := resources.Get "js/pseudocode.js" | minify | fingerprint }}
-    <script src="{{ $algorithmScript.RelPermalink }}" integrity="{{ $algorithmScript.Data.Integrity }}" crossorigin="anonymous" defer></script>
+  <link rel="stylesheet" href="{{ $katex }}/katex-swap.min.css" integrity="sha384-FquYIK7OrWC4qOesQrre8SW5RD1AQ63XIbgWWZK5ePv08gsNEw7diib503UmDjnX" crossorigin="anonymous">
+  <script defer src="{{ $katex }}/katex.min.js" integrity="sha384-KVukqdeLrVnRMhtuS+JxbqQzFmHDyzAWj//smK5ksfZKEPz0hSvLyYvAUE9yJuzF" crossorigin="anonymous"></script>
   {{ end }}
   {{ if or $enableMath (not (in (slice "explore" "search") .Layout)) }}
-    {{ $reading := and .IsPage (not (in (slice "projects" "search") .Layout)) }}
-    {{ $target := cond $enableMath "js/rag-math.min.js" (cond $reading "js/rag-article.min.js" "js/rag.min.js") }}
-    {{ $options := dict "targetPath" $target "minify" true "defines" (dict "WITH_MATH" (string $enableMath) "WITH_READING" (string $reading)) }}
-    {{ $rag := resources.Get "js/rag.js" | js.Build $options | fingerprint }}
+    {{ $rag := resources.Get "js/rag.js" | js.Build (dict "minify" true) | fingerprint }}
     <script src="{{ $rag.RelPermalink }}" defer blocking="render"></script>
   {{ end }}
+  {{ partial "scripts.html" . }}
 </head>

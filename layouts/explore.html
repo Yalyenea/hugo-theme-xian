@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $en := eq .Site.Language.Lang "en" }}
-<section id="discovery" class="discovery wrap" data-mode="map" data-index="{{ "weekly-links.json" | relURL }}" data-language="{{ .Site.Language.Lang }}" aria-labelledby="discovery-title" data-pagefind-ignore>
+<section id="discovery" class="discovery wrap" data-mode="map" data-index="{{ partialCached "weekly-index.html" "links" "links" }}" data-language="{{ .Site.Language.Lang }}" aria-labelledby="discovery-title" data-pagefind-ignore>
   <h1 id="discovery-title" class="sr-only">{{ if $en }}Explore Weekly{{ else }}发现 Weekly{{ end }}</h1>
   <div class="discovery-toolbar">
     <nav class="discovery-nav" aria-label="{{ if $en }}Explore{{ else }}发现{{ end }}">
