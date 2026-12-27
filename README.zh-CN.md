@@ -57,7 +57,7 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 | 源文件 | 写法 |
 | --- | --- |
 | `posts/*.md` | 填写标题、日期和一句话摘要。 |
-| `weekly/1.md` | 中英文使用相同的数字文件名和 `translationKey`，按小标题整理 Markdown 链接。 |
+| `weekly/1.md` | 中英文使用相同的数字文件名和 `translationKey`，按小标题整理 Markdown 链接。同一列表项中的相关链接会在发现页一起显示。 |
 | `weekly/explore/_index.md` | 发现页索引至少需要一条已发布的外链。只写博客时，可移除两种语言的 `weekly/` 目录并跳过 Python 索引步骤。 |
 | `search.md` | 每种语言保留一个搜索页。Pagefind 在 Hugo 构建后索引 HTML。 |
 

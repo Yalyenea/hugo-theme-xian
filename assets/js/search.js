@@ -22,6 +22,7 @@ const searchUI = (() => {
     let active;
     const clear = input.parentElement.querySelector('.clear-search');
     function resetSelection() {
+      active?.removeAttribute('aria-current');
       active?.closest('.result')?.classList.remove('selected');
       active = null;
     }
@@ -55,6 +56,7 @@ const searchUI = (() => {
       const next = event.key === 'ArrowDown' ? (current + 1) % items.length : (current <= 0 ? items.length - 1 : current - 1);
       resetSelection();
       active = items[next];
+      active.setAttribute('aria-current', 'true');
       const row = active.closest('.result');
       row.classList.add('selected');
       row.scrollIntoView({ block: 'nearest' });
@@ -82,22 +84,15 @@ const searchUI = (() => {
     element.append(text.slice(start));
   }
 
-  function row(item, query, issue) {
-    const result = document.createElement(issue ? 'div' : 'a');
+  function row(item, query) {
+    const result = document.createElement('a');
     result.className = 'result';
-    const link = issue ? document.createElement('a') : result;
-    link.href = item.url;
+    result.href = item.url;
     const title = document.createElement('strong');
     const tag = document.createElement('small');
     highlight(title, item.title, query);
     tag.textContent = item.label;
-    link.append(title);
-    if (issue) {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      result.append(link);
-      tag.append(' · ', issue);
-    }
+    result.append(title);
     if (item.label) result.append(tag);
     if (item.text) {
       const text = document.createElement('p');
@@ -108,7 +103,7 @@ const searchUI = (() => {
     }
     return result;
   }
-  return { bind, load, normalize, row };
+  return { bind, load, normalize, row, highlight };
 })();
 
 (() => {

@@ -57,7 +57,7 @@ The example serves Chinese at `/` and English at `/en/`. Paths below are relativ
 | Source | What to include |
 | --- | --- |
 | `posts/*.md` | A title, date and short summary. |
-| `weekly/1.md` | Matching issue numbers and `translationKey` values across languages. Group Markdown links under headings. |
+| `weekly/1.md` | Matching issue numbers and `translationKey` values across languages. Group links under headings. Keep related links in the same list item so Explore shows them together. |
 | `weekly/explore/_index.md` | The Python indexer needs at least one published external link. For a blog without Weekly, omit both `weekly/` directories and skip the indexer. |
 | `search.md` | Keep one search page per language. Pagefind indexes the HTML after Hugo builds it. |
 

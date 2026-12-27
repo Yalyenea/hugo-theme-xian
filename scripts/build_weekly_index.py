@@ -176,7 +176,35 @@ def topic_for(section: str) -> str:
     return "other"
 
 
-def extract_links(body: str):
+def entry_parts(children: list):
+    """Keep original text and link order for items with several destinations."""
+    label = None
+    for token in children:
+        if token.type == "link_open":
+            href = str(token.attrGet("href"))
+            label = []
+        elif token.type == "link_close":
+            title = plain(label)
+            if title:
+                yield href, title
+            label = None
+        elif label is not None:
+            label.append(token)
+        elif token.type == "text":
+            start = 0
+            for match in re.finditer(r"https?://[^\s<>\[\]，。；、]+", token.content):
+                raw = match.group().rstrip(".,;:!?）)")
+                yield token.content[start:match.start()]
+                yield raw, unquote(urlsplit(raw).path.rsplit("/", 1)[-1]) or urlsplit(raw).hostname
+                start = match.start() + len(raw)
+            yield token.content[start:]
+        elif token.type in {"code_inline", "html_inline"}:
+            yield token.content
+        elif token.type in {"softbreak", "hardbreak"}:
+            yield " "
+
+
+def extract_entries(body: str):
     tokens = MarkdownIt("commonmark").parse(body)
     section = ""
     heading = False
@@ -195,36 +223,16 @@ def extract_links(body: str):
                 headings[heading_level] = plain(children)
                 section = " › ".join(headings[level] for level in sorted(headings))
                 continue
-            description = plain(children)
-            found = []
-            in_link = False
-            for i, child in enumerate(children):
-                if child.type == "link_open":
-                    in_link = True
-                    label = []
-                    for following in children[i + 1:]:
-                        if following.type == "link_close":
-                            break
-                        label.append(following)
-                    title = plain(label)
-                    # Image-only clickable thumbnails are presentation assets.
-                    if title:
-                        found.append((str(child.attrGet("href")), title))
-                elif child.type == "link_close":
-                    in_link = False
-                elif child.type == "text" and not in_link:
-                    for match in re.finditer(r"https?://[^\s<>\[\]，。；、]+", child.content):
-                        raw = match.group().rstrip(".,;:!?）)")
-                        found.append((raw, unquote(urlsplit(raw).path.rsplit("/", 1)[-1]) or urlsplit(raw).hostname))
-            for url, title in found:
-                clean = description
-                # Keep the adjacent author-written description and other labels,
-                # while avoiding a repeated title at the start of every card.
-                if clean.startswith(title):
-                    clean = clean[len(title):].lstrip(" ：:·—-|")
-                    # A sentence separator is distinct from a name such as .NET.
-                    clean = re.sub(r"^(?:。|\.(?=\s|$))\s*", "", clean)
-                yield url, title, clean, section, (token.map or [0])[0] + 1
+            parts = list(entry_parts(children))
+            if any(isinstance(part, tuple) for part in parts):
+                yield parts, plain(children), section, token.map[0] + 1
+
+
+def summary(text: str, title: str) -> str:
+    if text.startswith(title):
+        text = text[len(title):].lstrip(" ：:·—-|")
+        return re.sub(r"^(?:。|\.(?=\s|$))\s*", "", text)
+    return text
 
 
 def terms(text: str, language: str = "canonical") -> set[str]:
@@ -248,7 +256,7 @@ def terms(text: str, language: str = "canonical") -> set[str]:
 
 
 def build(source: Path, as_of: date) -> dict:
-    links, issues = {}, {}
+    links, issues, groups = {}, {}, []
     config = tomllib.loads((source / "hugo.toml").read_text())
     site = config["baseURL"].rstrip("/")
     params = config.get("params", {})
@@ -276,31 +284,51 @@ def build(source: Path, as_of: date) -> dict:
                                             "title": metadata["title"], "url": f"{site}/weekly/{number}/"})
         if language == "en":
             issue["titleEn"] = metadata["title"]
-        for raw_url, title, description, section, line in extract_links(body):
-            canonical = normalized_url(raw_url, internal_hosts)
-            if not canonical:
-                continue
-            link = links.setdefault(canonical, {
-                "id": hashlib.sha256(canonical.encode()).hexdigest()[:12],
-                "url": raw_url, "title": title, "description": description,
-                "domain": urlsplit(canonical).hostname, "topic": topic_for(section),
-                "occurrences": [],
-                "keywordsCn": set(), "keywordsEn": set(),
-            })
-            # Count actual copy from each edition, never a translation of the
-            # canonical graph terms or a fallback to the other edition's text.
-            field = "keywordsCn" if language == "zh" else "keywordsEn"
-            link[field].update(terms(f"{title} {description}", "cn" if language == "zh" else "en"))
-            # Read cn before en, keeping original author copy as the primary text.
-            if language == "en" and "titleEn" not in link:
-                link["titleEn"], link["descriptionEn"] = title, description
-            # Only advertise Markdown when the site explicitly publishes it.
-            occurrence = {"issue": number, "date": published, "language": language,
-                          "section": section, "url": f"{issue_url}/"}
-            if params.get("publishMarkdown"):
-                occurrence.update(source=f"{issue_url}.md", sourceLine=line + offset)
-            if not any(o["issue"] == number and o["language"] == language for o in link["occurrences"]):
+        for parts, text, section, line in extract_entries(body):
+            row, members = [], []
+            for part in parts:
+                if isinstance(part, str):
+                    if part:
+                        row.append(part)
+                    continue
+                raw_url, title = part
+                canonical = normalized_url(raw_url, internal_hosts)
+                if not canonical:
+                    row.append(title)
+                    continue
+                description = summary(text, title)
+                link = links.setdefault(canonical, {
+                    "id": hashlib.sha256(canonical.encode()).hexdigest()[:12],
+                    "url": raw_url, "title": title, "description": description,
+                    "domain": urlsplit(canonical).hostname, "topic": topic_for(section),
+                    "occurrences": [], "keywordsCn": set(), "keywordsEn": set(),
+                })
+                # The map has one dot per URL. Use its latest Chinese section.
+                if language == "zh":
+                    link["topic"] = topic_for(section)
+                field = "keywordsCn" if language == "zh" else "keywordsEn"
+                link[field].update(terms(f"{title} {description}", "cn" if language == "zh" else "en"))
+                if language == "en" and "titleEn" not in link:
+                    link["titleEn"], link["descriptionEn"] = title, description
+                row.append([link["id"], title])
+                if any(o["issue"] == number and o["language"] == language for o in link["occurrences"]):
+                    continue
+                occurrence = {"issue": number, "date": published, "language": language,
+                              "section": section, "url": f"{issue_url}/", "order": line}
+                if params.get("publishMarkdown"):
+                    occurrence.update(source=f"{issue_url}.md", sourceLine=line + offset)
+                # A URL can reappear with a different title, summary or fragment.
+                suffix = "En" if language == "en" else ""
+                if title != link["title" + suffix] or description != link["description" + suffix]:
+                    occurrence.update(title=title, description=description)
+                if raw_url != link["url"]:
+                    occurrence["href"] = raw_url
                 link["occurrences"].append(occurrence)
+                members.append(occurrence)
+            if len(members) > 1:
+                for occurrence in members:
+                    occurrence["group"] = len(groups)
+                groups.append(row)
     if not links:
         raise SystemExit(f"No published external links found in {source}")
     entries = list(links.values())
@@ -335,7 +363,7 @@ def build(source: Path, as_of: date) -> dict:
                  "wordMetric": "unique links containing the term in that language edition",
                  "topicMethod": "original weekly chapter headings"},
         "issues": sorted(issues.values(), key=lambda issue: issue["number"], reverse=True),
-        "topics": topics, "words": words,
+        "topics": topics, "words": words, "groups": groups,
         "links": sorted(entries, key=lambda link: (-max(o["issue"] for o in link["occurrences"]), link["id"])),
     }
 

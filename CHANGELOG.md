@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27
+
+- Weekly Explore opens on the link map. Hover to preview a link, select a dot to pin it, or use Shuffle to discover another link. Choosing a topic keeps the map in view.
+- Combine topic, issue and keyword filters, then copy the URL to share the results. The list follows the page scroll and loads more entries as you read.
+- The Weekly index preserves the order and wording of links in each issue. Related links in one Markdown item share a description in Explore.
+
 ## 2026-12-24
 
 - The homepage and the Blog and Weekly archives share bottom-aligned icons without dividers. Labels appear on hover and keyboard focus. The Weekly compass stays visible on narrow screens.

@@ -11,6 +11,9 @@
   const cloud = $('word-cloud');
   const search = $('link-search');
   const preview = $('link-preview');
+  const shuffle = $('shuffle-link');
+  const release = $('release-link');
+  let suggestion;
   const message = $('discovery-message');
   const legend = $('topics');
   const total = $('map-total');
@@ -20,15 +23,16 @@
   const groupToggle = $('group-toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointers = new Map();
-  const state = { view: 'map', grouped: false, query: '', term: '', topic: '', highlight: '', selected: null, hover: null, scale: 1, x: 0, y: 0 };
-  let data, nodes = [], byDate = [], visible = [], topics = [], palette = [];
+  const state = { view: root.dataset.mode, grouped: false, term: '', highlight: '', selected: null, hover: null, scale: 1, x: 0, y: 0 };
+  let data, nodes = [], visible = [], topics = [], palette = [];
   let width = 0, height = 0, frame = 0, drag, searchTimer, canvasBox = null;
   let groupProgress = 0, transition, radius = 0;
   let active = new Set();
   const TAU = Math.PI * 2;
   const topicName = (topic) => en ? topic.nameEn : topic.name;
-  const title = (node) => en && node.titleEn ? node.titleEn : node.title;
-  const description = (node) => en && node.descriptionEn ? node.descriptionEn : node.description;
+  const title = node => node.current.title ?? (en && node.titleEn ? node.titleEn : node.title);
+  const href = node => node.current.href ?? node.url;
+  const description = node => node.current.description ?? (en ? node.descriptionEn ?? node.description : node.description);
   const { normalize } = searchUI;
   function hash(text) {
     let value = 2166136261;
@@ -71,9 +75,8 @@
         pendingHover = null;
         if (state.hover !== node) {
           state.hover = node;
-          preview.classList.remove('touch');
-          canvas.style.cursor = node ? 'pointer' : 'grab';
-          renderPreview(node || state.selected);
+          canvas.style.cursor = node ? 'pointer' : '';
+          renderPreview(node);
         } else if (!transition && !needsDraw) {
           return;
         }
@@ -278,24 +281,23 @@
       const px = node.x * state.scale + state.x;
       const py = node.y * state.scale + state.y;
       if (px < -15 || px > width + 15 || py < -15 || py > height + 15) continue;
-      const selected = state.selected === node;
-      const hovered = state.hover === node;
+      const selected = (focused || suggestion) === node;
       const connected = related?.has(node);
       const match = active.has(node.id);
       const muted = state.highlight && node.topic !== state.highlight;
       const dot = pointSize * (.72 + .5 * node.depth);
       const enlarged = visible.length < 80 && match;
       const isolated = visible.length <= 5 && match;
-      const r = selected || hovered || isolated ? 4 : connected || enlarged ? Math.max(2.7, dot) : dot;
+      const r = selected || isolated ? 4 : connected || enlarged ? Math.max(2.7, dot) : dot;
       const opacity = .6 + .4 * node.depth;
-      ctx.globalAlpha = !match || muted ? .12 : selected || hovered || connected || isolated ? 1 : opacity * (focused ? .53 : 1);
+      ctx.globalAlpha = !match || muted ? .12 : selected || connected || isolated ? 1 : opacity * (focused ? .53 : 1);
       const color = node.category.colorCSS;
       if (color !== lastFill) {
         ctx.fillStyle = color;
         lastFill = color;
       }
       ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
-      if (selected || hovered || isolated) {
+      if (selected || isolated) {
         ctx.globalAlpha = .5; ctx.lineWidth = 1;
         ctx.strokeStyle = color; ctx.beginPath(); ctx.arc(px, py, r + 5, 0, TAU); ctx.stroke();
       }
@@ -344,16 +346,14 @@
       button.append(name, amount);
       function highlight(id) {
         state.highlight = id;
+        count.textContent = number.format(id ? topic.count : visible.length);
+        total.querySelector('span').textContent = id ? topicName(topic) : label('周刊链接', 'Weekly links');
         scheduleDraw();
       }
       button.onpointerenter = button.onfocus = () => highlight(topic.id);
       button.onpointerleave = button.onblur = () => highlight('');
       button.onclick = () => {
-        clearTimeout(searchTimer);
-        state.highlight = '';
-        results.ariaBusy = 'false';
-        state.topic = topic.id;
-        search.value = topicName(topic);
+        topicPicker.value = topic.id;
         filter();
         results.focus({ preventScroll: true });
       };
@@ -361,53 +361,199 @@
     }
   }
   const results = $('results');
+  const topicPicker = $('topic-picker');
+  const issuePicker = $('issue-picker');
+  const clearFilters = $('reset-filters');
+  const topicOptions = $('topic-options');
+  const issueName = n => label('第 ' + n + ' 期', 'Weekly ' + n);
+
+  function setupFilters() {
+    for (const issue of data.issues) issuePicker.add(new Option(issueName(issue.number), issue.number));
+    for (const topic of topics) topicPicker.add(new Option(topicName(topic), topic.id));
+    for (const option of topicPicker.options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = option.value;
+      if (option.value) button.style.setProperty('--topic', 'var(--topic-' + option.value + ')');
+      button.textContent = option.value ? option.text.split(' & ')[0] : label('全部', 'All');
+      button.setAttribute('aria-label', option.text);
+      button.onclick = () => { topicPicker.value = option.value; filter(); };
+      topicOptions.append(button);
+    }
+    topicPicker.onchange = issuePicker.onchange = filter;
+    clearFilters.onclick = () => { reset(); search.focus(); };
+    root.querySelector('.discovery-filters').hidden = false;
+    const params = new URLSearchParams(location.search);
+    if (topics.some(t => t.id === params.get('topic'))) topicPicker.value = params.get('topic');
+    if (data.issues.some(i => String(i.number) === params.get('issue'))) issuePicker.value = params.get('issue');
+    const word = params.get('word');
+    if (word && data.words.some(w => w.text === word)) state.term = word;
+    search.value = state.term || params.get('q') || word || search.value;
+    const view = params.get('view');
+    setView(['cloud', 'list'].includes(view) ? view : 'map');
+  }
+
+  function syncURL() {
+    const url = new URL(location.href);
+    const filters = {
+      view: state.view === 'map' ? '' : state.view,
+      topic: topicPicker.value,
+      issue: issuePicker.value,
+      word: state.term,
+      q: state.term ? '' : search.value.trim(),
+    };
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+    const alternate = document.querySelector('.lang-switch-btn');
+    if (alternate) {
+      const target = new URL(alternate.href);
+      target.search = url.search;
+      alternate.href = target;
+    }
+  }
+
+  function issueHeader(occurrence) {
+    const heading = document.createElement('h2');
+    heading.className = 'issue-heading';
+    const link = document.createElement('a');
+    link.href = new URL(occurrence.url).pathname;
+    link.textContent = issueName(occurrence.issue);
+    const date = document.createElement('time');
+    date.dateTime = occurrence.date;
+    date.textContent = occurrence.date.replaceAll('-', '.');
+    heading.append(link, date);
+    return heading;
+  }
+
+  function entryRow(members) {
+    const node = members[0];
+    const row = document.createElement('div');
+    row.className = 'result';
+    const query = search.value.trim();
+    row.style.setProperty('--topic', 'var(--topic-' + node.topic + ')');
+    function text(value) {
+      const fragment = document.createDocumentFragment();
+      searchUI.highlight(fragment, value, query);
+      row.append(fragment);
+    }
+    function destination(item, name) {
+      const link = document.createElement('a');
+      link.href = href(item);
+      link.title = item.domain;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      searchUI.highlight(link, name, query);
+      link.onpointerenter = () => { state.hover = item; scheduleDraw(); };
+      link.onpointerleave = () => { state.hover = null; scheduleDraw(); };
+      row.append(link);
+    }
+    const group = node.current.group;
+    if (group != null) {
+      // Keep related links in their sentence, even when only one matches the filter.
+      for (const part of data.groups[group]) {
+        if (typeof part === 'string') text(part);
+        else {
+          const item = members.find(member => member.id === part[0]);
+          if (item) destination(item, part[1]);
+          else text(part[1]);
+        }
+      }
+    } else {
+      destination(node, title(node));
+      if (description(node)) text(' - ' + description(node));
+    }
+    return row;
+  }
+
+  let nextBatch;
   function renderList() {
+    nextBatch?.disconnect();
     const list = state.view === 'list';
-    const show = list || Boolean(state.query.trim() || state.term || state.topic);
+    const show = list || Boolean(search.value.trim() || topicPicker.value || issuePicker.value);
     legend.hidden = show || state.view !== 'map';
     surface.classList.toggle('split', show && !list && visible.length > 0);
     surface.classList.toggle('empty', !visible.length);
     results.hidden = !show || !visible.length;
     results.replaceChildren();
     if (results.hidden) return;
-    const ordered = byDate.filter(node => active.has(node.id));
-    let offset = 0;
+    const ordered = [...visible].sort((a, b) => b.current.issue - a.current.issue || a.current.order - b.current.order);
+    const entries = new Map();
+    for (const node of ordered) {
+      const key = node.current.group ?? node.id;
+      if (!entries.has(key)) entries.set(key, []);
+      entries.get(key).push(node);
+    }
+    const rows = [...entries.values()];
+    let offset = 0, lastIssue;
     const more = document.createElement('button');
     more.textContent = label('显示更多', 'Show more');
     function batch() {
+      nextBatch.unobserve(more);
       more.remove();
       const fragment = document.createDocumentFragment();
-      for (const node of ordered.slice(offset, offset + 24)) {
-        const issue = document.createElement('a');
-        const occurrence = node.occurrences.findLast(item => item.language === (en ? 'en' : 'zh')) || node.occurrences.at(-1);
-        issue.href = new URL(occurrence.url).pathname;
-        issue.textContent = 'Weekly #' + occurrence.issue;
-        const row = searchUI.row({
-          url: node.url, title: title(node), text: description(node), label: node.domain
-        }, state.topic ? '' : search.value.trim(), issue);
-        row.style.setProperty('--topic', 'var(--topic-' + node.topic + ')');
-        row.onpointerenter = () => { state.hover = node; scheduleDraw(); };
-        row.onpointerleave = () => { state.hover = null; scheduleDraw(); };
-        fragment.append(row);
+      for (const members of rows.slice(offset, offset + 36)) {
+        const current = members[0].current;
+        if (current.issue !== lastIssue) {
+          fragment.append(issueHeader(current));
+          lastIssue = current.issue;
+        }
+        fragment.append(entryRow(members));
       }
-      offset += 24;
-      if (offset < ordered.length) fragment.append(more);
+      offset += 36;
+      if (offset < rows.length) fragment.append(more);
       results.append(fragment);
+      if (more.isConnected) nextBatch.observe(more);
     }
+    nextBatch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && more.isConnected) batch();
+    }, { rootMargin: '500px 0px' });
     more.onclick = batch;
     batch();
-    results.scrollTop = 0;
   }
+
   function filter() {
-    const query = normalize(state.query.trim());
+    clearTimeout(searchTimer);
+    if (window.scrollY > 0 && surface.ariaBusy !== 'true') window.scrollTo(0, 0);
+    results.ariaBusy = 'false';
+    const query = normalize(search.value.trim());
+    const issue = Number(issuePicker.value);
+    const topic = topicPicker.value;
+    for (const button of topicOptions.children) button.setAttribute('aria-pressed', button.value === topic);
+    clearFilters.hidden = !query && !issue && !topic;
+    syncURL();
     hitGrid = null;
-    visible = nodes.filter(node => (!state.topic || node.topic === state.topic) &&
-      (!state.term || node.cloudKeywords.includes(state.term)) && (!query || node.matches.includes(query) || node.keywordText.includes(query)));
+    visible = nodes.filter(node => {
+      if (topic && node.topic !== topic) return false;
+      if (state.term && !node.cloudKeywords.includes(state.term)) return false;
+      let refs = issue ? node.occurrences.filter(o => o.issue === issue) : node.occurrences;
+      if (!refs.length) return false;
+      if (query && !state.term) {
+        if (node.occurrences[0].issue === node.occurrences.at(-1).issue) {
+          if (!node.matches.includes(query) && !node.keywordText.includes(query)) return false;
+        } else {
+          // For a repeated URL, show the edition whose wording matched the search.
+          const match = refs.findLast(ref => {
+            const english = ref.language === 'en';
+            const name = ref.title ?? (english ? node.titleEn : node.title);
+            const text = ref.description ?? (english ? node.descriptionEn : node.description);
+            return normalize([name, text, node.domain].join('\n')).includes(query);
+          });
+          if (!match) return false;
+          refs = refs.filter(o => o.issue === match.issue);
+        }
+      }
+      node.current = refs.findLast(o => o.language === (en ? 'en' : 'zh')) || refs.at(-1);
+      return true;
+    });
     active = new Set(visible.map(node => node.id));
     const amount = number.format(visible.length);
     count.textContent = amount;
-    if (en) total.querySelector('span').textContent = visible.length === 1 ? 'Weekly link' : 'Weekly links';
+    total.querySelector('span').textContent = label('周刊链接', visible.length === 1 ? 'Weekly link' : 'Weekly links');
     $('visible-count').textContent = label(amount + ' 条链接', amount + (visible.length === 1 ? ' link' : ' links'));
+    suggestion = state.view === 'map' && visible.length ? pickLink() : null;
     renderList();
     showMessage(visible.length ? '' : label('没有匹配的链接', 'No links found'));
     clearPreview();
@@ -418,12 +564,11 @@
     finishTransition();
     state.view = view;
     root.dataset.mode = view;
-    renderList();
     updateGroupToggle();
     root.querySelectorAll('[data-view]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.view === view));
     ['map', 'cloud'].forEach((name) => { $(`${name}-view`).hidden = name !== view; });
-    clearPreview();
-    if (view === 'map') { resize(); fit(); }
+    filter();
+    if (view === 'map') resize();
   }
   // ResizeObserver handles the first layout when switching to the cloud.
   let cloudLayout;
@@ -503,7 +648,10 @@
       for (let row = band(placement.y); row <= band(placement.y + bh); row++) bands[row].push(placement);
       rectangles.push({ ...placement, button });
       button.addEventListener('click', () => {
-        state.topic = ''; state.term = word.text; state.query = ''; search.value = word.text; setView('map'); filter(); canvas.focus({ preventScroll: true });
+        state.term = word.text;
+        search.value = word.text;
+        setView('list');
+        results.focus({ preventScroll: true });
       });
     });
     // Fit the packed words to the whole surface while preserving their relative sizes and gaps.
@@ -528,27 +676,57 @@
     scheduleDraw();
   }
   function renderPreview(node) {
+    node ??= suggestion;
     if (!node && preview.hidden) return;
     for (const topic of topics) topic.button.classList.toggle('lit', topic.id === node?.topic);
     preview.hidden = !node;
     if (!node) return;
-    const p = screen(node);
-    preview.style.left = p.x > width / 2 ? '8px' : 'auto';
-    preview.style.right = p.x > width / 2 ? 'auto' : '8px';
-    preview.style.top = p.y > height / 2 ? '8px' : 'auto';
-    preview.style.bottom = p.y > height / 2 ? 'auto' : '8px';
-    $('preview-title').href = node.url;
+    preview.style.setProperty('--topic', 'var(--topic-' + node.topic + ')');
+    $('preview-topic').textContent = topicName(node.category);
+    $('preview-issue').href = new URL(node.current.url).pathname;
+    $('preview-issue').textContent = issueName(node.current.issue);
+    $('preview-title').href = href(node);
+    $('preview-title').title = node.domain;
     $('preview-title').textContent = title(node);
     $('preview-description').textContent = description(node);
-    $('preview-domain').textContent = `${node.domain} · ${topicName(node.category)}`;
+    preview.classList.toggle('glance', node === state.hover);
+    release.hidden = !state.selected;
+    shuffle.hidden = Boolean(state.selected) || visible.length < 2;
   }
-  function select(node, open = false) {
+
+  function pickLink(exclude) {
+    const choices = visible.filter(item => item !== exclude);
+    // Prefer a standalone title with a short description for the first visit.
+    const short = choices.filter(item => title(item).length <= 42 &&
+      description(item).length > 0 && description(item).length <= (en ? 150 : 78) &&
+      item.current.group == null);
+    const pool = short.length ? short : choices;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function select(node) {
     pendingHover = null;
-    state.selected = node; renderPreview(node); scheduleDraw();
-    if (open) window.open(node.url, '_blank', 'noopener,noreferrer');
+    state.hover = null;
+    state.selected = node;
+    renderPreview(node);
+    scheduleDraw();
   }
+  release.onclick = () => {
+    suggestion = state.selected;
+    clearPreview();
+    canvas.focus({ preventScroll: true });
+  };
+  shuffle.onclick = () => {
+    suggestion = pickLink(suggestion);
+    fit();
+    clearPreview();
+  };
   function reset() {
-    clearTimeout(searchTimer); results.ariaBusy = 'false'; state.query = ''; state.term = ''; state.topic = ''; search.value = ''; filter();
+    state.term = '';
+    search.value = '';
+    topicPicker.value = '';
+    issuePicker.value = '';
+    filter();
   }
   // Index in map coordinates so panning and zooming can reuse the same cells.
   const cellSize = 16;
@@ -606,7 +784,7 @@
     if (!data || event.button !== 0) return;
     canvasBox = canvas.getBoundingClientRect();
     if (transition) transition.cameraFrom = null;
-    clearPreview();
+    pendingHover = null;
     const p = local(event); pointers.set(event.pointerId, p); canvas.setPointerCapture(event.pointerId);
     drag = { x: p.x, y: p.y, moved: false }; canvas.classList.add('is-dragging');
     if (pointers.size === 2) {
@@ -626,10 +804,12 @@
         state.x += p.x - old.x; state.y += p.y - old.y;
         if (Math.hypot(p.x - drag.x, p.y - drag.y) > 4) drag.moved = true;
       }
-      preview.hidden = true; scheduleDraw(); return;
+      scheduleDraw(); return;
     }
-    pendingHover = p;
-    scheduleDraw(true);
+    if (!state.selected) {
+      pendingHover = p;
+      scheduleDraw(true);
+    }
   });
   function endPointer(event) {
     const p = local(event), moved = drag?.moved;
@@ -637,10 +817,8 @@
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     if (event.type === 'pointerup' && !moved) {
       const node = hit(p.x, p.y);
-      if (node) {
-        preview.classList.toggle('touch', event.pointerType === 'touch');
-        select(node, event.pointerType !== 'touch');
-      }
+      if (node && (event.metaKey || event.ctrlKey)) window.open(href(node), '_blank', 'noopener,noreferrer');
+      else if (node && node !== state.selected) select(node);
       else clearPreview();
     }
     if (!pointers.size) { drag = null; canvas.classList.remove('is-dragging'); }
@@ -648,17 +826,24 @@
   }
   canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('pointerleave', () => { pendingHover = null; state.hover = null; renderPreview(state.selected); scheduleDraw(); });
-  canvas.addEventListener('wheel', (event) => { event.preventDefault(); const p = local(event); zoom(Math.exp(-event.deltaY * .0015), p.x, p.y); }, { passive: false });
+  canvas.addEventListener('wheel', (event) => {
+    if (!event.ctrlKey && document.documentElement.scrollHeight > window.innerHeight + 1) return;
+    event.preventDefault();
+    const p = local(event);
+    zoom(Math.exp(-event.deltaY * .0015), p.x, p.y);
+  }, { passive: false });
   canvas.addEventListener('keydown', (event) => {
     if (transition) transition.cameraFrom = null;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Escape', '+', '-', '=', '0'].includes(event.key)) event.preventDefault();
-    if (event.key === 'Escape') reset();
-    else if (event.key === '+' || event.key === '=') zoom(1.3);
+    if (event.key === 'Escape') {
+      if (state.selected) clearPreview();
+      else reset();
+    } else if (event.key === '+' || event.key === '=') zoom(1.3);
     else if (event.key === '-') zoom(1 / 1.3);
     else if (event.key === '0') { clearPreview(); fit(); }
-    else if (event.key === 'Enter' && state.selected) select(state.selected, true);
+    else if (event.key === 'Enter' && (state.selected || suggestion)) $('preview-title').click();
     else if (event.key.startsWith('Arrow') && visible.length) {
-      const current = visible.findIndex((node) => node.id === state.selected?.id);
+      const current = visible.indexOf(state.selected || suggestion);
       const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
       const node = visible[(current + step + visible.length) % visible.length];
       const p = screen(node);
@@ -676,16 +861,11 @@
   reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && transition) fit(); });
   searchUI.bind(search, results, query => {
     clearTimeout(searchTimer);
+    state.term = '';
     if (!data) return;
-    if (!query) { reset(); return; }
+    if (!query) { filter(); return; }
     results.ariaBusy = 'true';
-    searchTimer = setTimeout(() => {
-      state.term = '';
-      state.topic = '';
-      state.query = query;
-      filter();
-      results.ariaBusy = 'false';
-    }, 32);
+    searchTimer = setTimeout(filter, 32);
   });
   document.addEventListener('keydown', (event) => {
     if (event.isComposing || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -693,6 +873,9 @@
       event.preventDefault(); if (data) reset(); search.blur();
     }
   });
+  new ResizeObserver(([entry]) => {
+    root.style.setProperty('--tools-height', entry.target.offsetHeight + 'px');
+  }).observe(root.querySelector('.discovery-toolbar'));
   new ResizeObserver(() => { if (!data) return; if (state.view === 'map') resize(); }).observe($('map-view'));
   new ResizeObserver(() => { if (data && state.view === 'cloud') renderCloud(); }).observe(cloud);
   new MutationObserver(() => {
@@ -708,13 +891,9 @@
       for (const link of data.links) link.cloudKeywords = en ? link.keywordsEn : link.keywordsCn;
       buildMap();
       buildLegend();
-      byDate = [...nodes].sort((a, b) => b.occurrences.at(-1).issue - a.occurrences.at(-1).issue);
+      setupFilters();
       groupToggle.disabled = false;
-      updateGroupToggle();
-      state.query = search.value;
       surface.setAttribute('aria-busy', 'false');
-      resize();
-      filter();
     } catch (error) {
       surface.setAttribute('aria-busy', 'false');
       showMessage(label('加载失败，请刷新重试。', 'Could not load links. Refresh to retry.'));
