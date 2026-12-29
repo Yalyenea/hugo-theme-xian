@@ -306,13 +306,12 @@ export function initMath() {
   };
   const formulas = new Map();
   const anchors = new Map();
-  const { addCopy, equation } = mathTools(formulas, anchors, render);
+  const equation = mathTools(formulas, anchors, render);
 
   function render(slot) {
     if (slot.firstChild) return;
     const { body, display } = formulas.get(slot);
     katex.render(body, slot, { ...options, displayMode: display });
-    if (display) addCopy(slot);
     slot.removeAttribute('aria-label');
     slot.removeAttribute('role');
   }
@@ -396,10 +395,14 @@ export function initMath() {
     if (slot) render(slot);
     const anchor = document.getElementById(id);
     if (!anchor) return;
-    for (const inner of anchor.querySelectorAll('.math-block, .math-inline')) {
+    renderIn(anchor);
+    anchor.scrollIntoView();
+  }
+
+  function renderIn(scope) {
+    for (const inner of scope.querySelectorAll('.math-block, .math-inline')) {
       if (formulas.has(inner)) render(inner);
     }
-    anchor.scrollIntoView();
   }
 
   function renderAll() {
@@ -413,5 +416,5 @@ export function initMath() {
   window.addEventListener('afterprint', () => {
     for (const slot of formulas.keys()) observe(slot);
   });
-  return { renderViewport, followEquation, equation, renderAll };
+  return { renderViewport, followEquation, equation, renderIn };
 }

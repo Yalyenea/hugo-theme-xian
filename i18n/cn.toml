@@ -85,6 +85,15 @@ other = "搜索"
 [notFound]
 other = "页面不存在。"
 
+[zoomImage]
+other = "放大图片"
+
+[closeImage]
+other = "关闭大图"
+
+[footnote]
+other = "脚注"
+
 [readingSettings]
 other = "阅读设置"
 
@@ -101,10 +110,7 @@ other = "正文宽度"
 other = "行距"
 
 [exportPDF]
-other = "导出 PDF"
-
-[exportPDFHint]
-other = "导出 PDF（打印预览）"
+other = "打开带书签的 PDF"
 
 [postNavigation]
 other = "文章导航"

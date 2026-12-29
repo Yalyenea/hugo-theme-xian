@@ -3,7 +3,7 @@
 {{ $article := partial "article-content.html" . }}
 {{ $prev := .PrevInSection }}
 {{ $next := .NextInSection }}
-<article id="article" class="post{{ if eq .TranslationKey "about" }} profile{{ end }}"
+<article id="article" class="post{{ if eq .Section "weekly" }} weekly-issue{{ end }}{{ if eq .TranslationKey "about" }} profile{{ end }}"
   data-copy="{{ i18n "codeCopy" }}" data-copied="{{ i18n "codeCopied" }}"
   data-plain="{{ i18n "codePlainText" }}" data-section="{{ i18n "copySection" }}"
   {{ if $post }}
@@ -22,11 +22,14 @@
             <path d="M1 19 6.5 5 12 19M3 14h7m5-4q1.4-1 3.3-1 3.7 0 3.7 3.6V19m0-5.5h-3.7q-4 0-4 3 0 2.5 3.2 2.5 2.9 0 4.5-2.7"/>
           </svg>
         </button>
-        <button type="button" hidden id="export-pdf" aria-label="{{ i18n "exportPDF" }}" title="{{ i18n "exportPDFHint" }}">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/>
-          </svg>
-        </button>
+        {{ if .Site.Params.publishPDF }}
+          <a id="export-pdf" href="{{ strings.TrimSuffix "/" .RelPermalink }}.pdf" type="application/pdf"
+            target="_blank" rel="noopener" aria-label="{{ i18n "exportPDF" }}" title="{{ i18n "exportPDF" }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/>
+            </svg>
+          </a>
+        {{ end }}
         <button type="button" hidden id="resume-reading">{{ if eq .Site.Language.Lang "en" }}Continue reading{{ else }}继续阅读{{ end }}</button>
         <a class="post-source" href="{{ .Permalink }}">{{ .Permalink }}</a>
       </div>
@@ -76,5 +79,10 @@
       {{ partial "giscus.html" . }}
     {{ end }}
   </div>
+  {{ if and $post (strings.Contains $article.content "<img") }}
+    <dialog id="image-zoom" aria-label="{{ i18n "zoomImage" }}" data-pagefind-ignore>
+      <button type="button" aria-label="{{ i18n "closeImage" }}"></button>
+    </dialog>
+  {{ end }}
 </article>
 {{ end }}

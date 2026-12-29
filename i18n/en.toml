@@ -85,6 +85,15 @@ other = "Search"
 [notFound]
 other = "Page not found."
 
+[zoomImage]
+other = "Enlarge image"
+
+[closeImage]
+other = "Close image"
+
+[footnote]
+other = "Footnote"
+
 [readingSettings]
 other = "Reading settings"
 
@@ -101,10 +110,7 @@ other = "Text width"
 other = "Line height"
 
 [exportPDF]
-other = "Export PDF"
-
-[exportPDFHint]
-other = "Export PDF (print preview)"
+other = "Open PDF with bookmarks"
 
 [postNavigation]
 other = "Article navigation"

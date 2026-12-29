@@ -3,7 +3,9 @@
 ## 2026-12-30
 
 - Readers can adjust font size, text width and line height beside the article date. The browser remembers these settings across posts and Weekly issues.
-- The printer icon opens print preview for PDF export. The theme prepares images and equations, expands folded sections for printing and restores them afterward.
+- Enable `params.publishPDF` and run `scripts/build_pdfs.py` after Hugo to publish PDFs with nested bookmarks, a linked contents list and page numbers. The printer icon opens the PDF in a new tab.
+- Click an illustration to enlarge it. Hover over a footnote number or tap it to preview the note. Weekly dims visited links.
+- Equation copy controls now appear only on click or tap. Moving the pointer over inline or display math leaves the article unchanged.
 
 ## 2026-12-28
 

@@ -15,6 +15,7 @@
 {{ end }}
 <aside id="reading-pane" popover aria-label="{{ if $en }}Preview{{ else }}预览{{ end }}" data-pagefind-ignore>
   <div class="preview-bar">
+    <a id="read-footnote" data-label="{{ i18n "footnote" }}" hidden></a>
     <strong id="reading-title"></strong>
     <a id="read-source">{{ if $en }}Open full page{{ else }}打开原文{{ end }}</a>
     <a id="read-equation">{{ if $en }}Go to equation{{ else }}跳到公式{{ end }}</a>

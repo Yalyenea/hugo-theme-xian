@@ -1,4 +1,5 @@
 import { previewPosition } from './preview-position.js';
+import { restore } from './rag/paragraph.js';
 
 export function initReading(math) {
   const content = document.getElementById('post-content');
@@ -14,7 +15,8 @@ export function initReading(math) {
   }
 
   previews(content, pane, math);
-  initPrint(content, math);
+  initImages(content);
+  initPrint(content);
   initTypography(content);
 
   const resume = document.getElementById('resume-reading');
@@ -88,6 +90,33 @@ export function initReading(math) {
   window.addEventListener('pagehide', () => { if (timer) save(); });
 }
 
+function initImages(content) {
+  const zoom = document.getElementById('image-zoom');
+  if (!zoom) return;
+  const large = new Image();
+  zoom.querySelector('button').append(large);
+  zoom.onclick = () => zoom.close();
+  zoom.onclose = () => large.removeAttribute('src');
+
+  for (const image of content.querySelectorAll('img')) {
+    if (image.closest('a, button')) continue;
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+    image.setAttribute('aria-label', [zoom.ariaLabel, image.alt].filter(Boolean).join(' · '));
+    image.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      image.click();
+    });
+    image.addEventListener('click', () => {
+      large.alt = image.alt;
+      large.src = image.dataset.originalSrc || image.src;
+      zoom.showModal();
+    });
+  }
+}
+
 function initTypography(content) {
   const settings = document.getElementById('reading-settings');
   if (!settings) return;
@@ -156,10 +185,7 @@ function initTypography(content) {
   toggle.hidden = false;
 }
 
-function initPrint(content, math) {
-  const button = document.getElementById('export-pdf');
-  if (!button) return;
-
+function initPrint(content) {
   window.addEventListener('beforeprint', () => {
     const closed = content.querySelectorAll('details:not([open])');
     for (const detail of closed) detail.open = true;
@@ -167,29 +193,13 @@ function initPrint(content, math) {
       for (const detail of closed) detail.open = false;
     }, { once: true });
   });
-
-  button.hidden = false;
-  button.onclick = async () => {
-    button.disabled = true;
-    try {
-      // beforeprint cannot wait for offscreen images and KaTeX fonts.
-      await Promise.allSettled(Array.from(content.querySelectorAll('img'), image => {
-        image.loading = 'eager';
-        return image.decode();
-      }));
-      math?.renderAll();
-      await document.fonts.ready;
-      window.print();
-    } finally {
-      button.disabled = false;
-    }
-  };
 }
 
 function previews(content, pane, math) {
   const article = document.getElementById('article');
   const source = document.getElementById('read-source');
   const jump = document.getElementById('read-equation');
+  const noteLink = document.getElementById('read-footnote');
   const title = document.getElementById('reading-title');
   const excerpt = document.getElementById('reading-excerpt');
   const paths = new Set([...document.querySelectorAll('.connections a')].map(a => a.pathname));
@@ -201,7 +211,7 @@ function previews(content, pane, math) {
     if (a) {
       if (a.origin !== location.origin || a.target || a.hasAttribute('download')) return;
       if (a.closest('.connections') || content.contains(a) &&
-          (a.matches('.wikilink, [href^="#eq-"]') || paths.has(a.pathname))) return a;
+          (a.matches('.wikilink, .footnote-ref, [href^="#eq-"]') || paths.has(a.pathname))) return a;
     } else if (target.closest('.katex-html .base, .katex-html .tag')) {
       return target.closest('#post-content :is(.math-inline, .math-block)');
     }
@@ -215,14 +225,28 @@ function previews(content, pane, math) {
     const equation = !anchor.href || anchor.matches('[href^="#eq-"]');
     const contentMath = equation && math?.equation(anchor);
     if (equation && !contentMath) return;
+    const note = anchor.matches('.footnote-ref') && document.getElementById(anchor.hash.slice(1));
     active = anchor;
-    source.hidden = equation;
+    source.hidden = equation || !!note;
+    noteLink.hidden = !note;
     jump.hidden = !equation || !anchor.hash;
     title.replaceChildren();
     if (equation) {
       if (anchor.hash) jump.href = anchor.hash;
       title.append(contentMath.button);
       excerpt.replaceChildren(contentMath.scroll);
+    } else if (note) {
+      noteLink.href = anchor.hash;
+      noteLink.textContent = noteLink.dataset.label + ' ' + anchor.textContent + ' ↗';
+      math?.renderIn(note);
+      const copy = note.cloneNode(true);
+      restore(copy);
+      for (const el of copy.querySelectorAll('[id]')) el.removeAttribute('id');
+      for (const el of copy.querySelectorAll('.footnote-backref, .code-block-toolbar')) el.remove();
+      const text = document.createElement('div');
+      text.className = 'footnote-preview markdown-body';
+      text.append(...copy.childNodes);
+      excerpt.replaceChildren(text);
     } else {
       source.href = anchor.href;
       title.textContent = anchor.textContent;
@@ -251,7 +275,7 @@ function previews(content, pane, math) {
   }
   function enter(event) {
     const anchor = trigger(event.target);
-    if (!anchor) return;
+    if (!anchor?.href || anchor.hash.startsWith('#eq-')) return;
     clearTimeout(closeTimer);
     clearTimeout(openTimer);
     openTimer = setTimeout(() => {
@@ -263,7 +287,7 @@ function previews(content, pane, math) {
   });
   article.addEventListener('pointerout', event => {
     const anchor = trigger(event.target);
-    if (anchor && !anchor.contains(event.relatedTarget)) leave();
+    if (anchor?.href && !anchor.contains(event.relatedTarget)) leave();
   });
   article.addEventListener('focusin', event => {
     if (event.target.matches('a:focus-visible') && !pane.contains(event.target)) enter(event);
@@ -277,10 +301,12 @@ function previews(content, pane, math) {
     const anchor = trigger(event.target);
     if (!anchor) return;
     clearTimeout(openTimer);
-    if (event.pointerType === 'touch' || matchMedia('(hover: none)').matches) {
+    if (!anchor.href) {
+      if (getSelection().isCollapsed) show(anchor, event);
+    } else if (event.pointerType === 'touch' || matchMedia('(hover: none)').matches) {
       event.preventDefault();
       show(anchor, event);
-    } else if (anchor.href) hide();
+    } else hide();
   });
   pane.addEventListener('pointerenter', () => clearTimeout(closeTimer));
   pane.addEventListener('pointerleave', event => {
@@ -290,7 +316,7 @@ function previews(content, pane, math) {
   pane.addEventListener('focusout', event => {
     if (event.relatedTarget && !pane.contains(event.relatedTarget) && !pane.matches(':hover')) leave();
   });
-  pane.querySelector('.preview-bar > button').onclick = source.onclick = jump.onclick = hide;
+  pane.querySelector('.preview-bar > button').onclick = source.onclick = jump.onclick = noteLink.onclick = hide;
   pane.addEventListener('beforetoggle', event => {
     if (event.newState === 'closed') {
       clearTimeout(closeTimer);

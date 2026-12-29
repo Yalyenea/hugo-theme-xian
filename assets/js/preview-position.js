@@ -58,7 +58,7 @@ export function previewPosition(pane, content) {
       : Math.min(boundary - edge, math ? clamp(math.scrollWidth + 4, 226, 720) : 386);
     pane.style.width = width + 'px';
 
-    const natural = math ? pane.offsetHeight : Infinity;
+    const natural = math || anchor.matches('.footnote-ref') ? pane.offsetHeight : Infinity;
     grip.hidden = natural <= 175;
     preferred = Math.min(natural + grip.offsetHeight, 390);
     const saved = Number(localStorage.getItem(storageKey)) || preferred;

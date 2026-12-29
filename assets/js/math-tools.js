@@ -19,11 +19,7 @@ export function mathTools(formulas, anchors, render) {
     return button;
   }
 
-  function addCopy(slot) {
-    slot.append(copyButton(slot));
-  }
-
-  function equation(trigger) {
+  return function equation(trigger) {
     const slot = trigger.hash ? anchors.get(trigger.hash.slice(1)) : trigger;
     if (!formulas.has(slot)) return;
     render(slot);
@@ -33,7 +29,5 @@ export function mathTools(formulas, anchors, render) {
     scroll.className = 'formula-scroll';
     scroll.append(image);
     return { scroll, button: copyButton(slot) };
-  }
-
-  return { addCopy, equation };
+  };
 }
