@@ -85,6 +85,27 @@ other = "Search"
 [notFound]
 other = "Page not found."
 
+[readingSettings]
+other = "Reading settings"
+
+[readingReset]
+other = "Reset"
+
+[readingSize]
+other = "Font size"
+
+[readingWidth]
+other = "Text width"
+
+[readingLeading]
+other = "Line height"
+
+[exportPDF]
+other = "Export PDF"
+
+[exportPDFHint]
+other = "Export PDF (print preview)"
+
 [postNavigation]
 other = "Article navigation"
 

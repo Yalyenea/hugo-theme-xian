@@ -14,8 +14,38 @@
   <header class="post-header">
     <h1 class="post-title" data-pagefind-meta="title">{{ .Title }}</h1>
     {{ if $post }}
-      <time data-pagefind-meta="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-      <button type="button" hidden id="resume-reading">{{ if eq .Site.Language.Lang "en" }}Continue reading{{ else }}继续阅读{{ end }}</button>
+      <div class="post-meta">
+        <time data-pagefind-meta="date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <button type="button" hidden id="reading-toggle" aria-controls="reading-settings" aria-expanded="false"
+          aria-label="{{ i18n "readingSettings" }}" title="{{ i18n "readingSettings" }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M1 19 6.5 5 12 19M3 14h7m5-4q1.4-1 3.3-1 3.7 0 3.7 3.6V19m0-5.5h-3.7q-4 0-4 3 0 2.5 3.2 2.5 2.9 0 4.5-2.7"/>
+          </svg>
+        </button>
+        <button type="button" hidden id="export-pdf" aria-label="{{ i18n "exportPDF" }}" title="{{ i18n "exportPDFHint" }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/>
+          </svg>
+        </button>
+        <button type="button" hidden id="resume-reading">{{ if eq .Site.Language.Lang "en" }}Continue reading{{ else }}继续阅读{{ end }}</button>
+        <a class="post-source" href="{{ .Permalink }}">{{ .Permalink }}</a>
+      </div>
+      <div id="reading-settings" hidden role="group" aria-label="{{ i18n "readingSettings" }}" data-pagefind-ignore>
+        <div class="reading-controls">
+          <label for="reading-size">{{ i18n "readingSize" }}</label>
+          <input type="range" id="reading-size" min="80" max="150" step="5" value="100">
+          <output for="reading-size"></output>
+          <label for="reading-width">{{ i18n "readingWidth" }}</label>
+          <input type="range" id="reading-width" min="75" max="125" value="100">
+          <output for="reading-width"></output>
+          <label for="reading-leading">{{ i18n "readingLeading" }}</label>
+          <input type="range" id="reading-leading" min="1.4" max="2.4" step="0.05">
+          <output for="reading-leading"></output>
+          <button type="button" id="reading-reset" title="{{ i18n "readingReset" }}" aria-label="{{ i18n "readingReset" }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>
+          </button>
+        </div>
+      </div>
     {{ end }}
   </header>
   {{ if findRE "<li>" $article.toc }}

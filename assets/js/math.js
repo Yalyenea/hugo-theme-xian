@@ -402,13 +402,16 @@ export function initMath() {
     anchor.scrollIntoView();
   }
 
+  function renderAll() {
+    for (const slot of formulas.keys()) render(slot);
+  }
   window.addEventListener('beforeprint', () => {
     preload.disconnect();
     release.disconnect();
-    for (const slot of formulas.keys()) render(slot);
+    renderAll();
   });
   window.addEventListener('afterprint', () => {
     for (const slot of formulas.keys()) observe(slot);
   });
-  return { renderViewport, followEquation, equation };
+  return { renderViewport, followEquation, equation, renderAll };
 }

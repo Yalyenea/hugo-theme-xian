@@ -14,6 +14,8 @@ export function initReading(math) {
   }
 
   previews(content, pane, math);
+  initPrint(content, math);
+  initTypography(content);
 
   const resume = document.getElementById('resume-reading');
   if (!resume) return;
@@ -84,6 +86,104 @@ export function initReading(math) {
     timer = setTimeout(save, 300);
   }, { passive: true });
   window.addEventListener('pagehide', () => { if (timer) save(); });
+}
+
+function initTypography(content) {
+  const settings = document.getElementById('reading-settings');
+  if (!settings) return;
+
+  const article = document.getElementById('article');
+  const toggle = document.getElementById('reading-toggle');
+  const inputs = settings.querySelectorAll('input');
+  const leading = settings.querySelector('#reading-leading');
+  const width = settings.querySelector('#reading-width');
+  const maxWidth = Number(width.max);
+  leading.defaultValue = getComputedStyle(content).getPropertyValue('--leading').trim();
+
+  function apply(input) {
+    const value = input.valueAsNumber;
+    const label = input === leading ? value.toFixed(2) : value + '%';
+    input.nextElementSibling.value = label;
+    input.setAttribute('aria-valuetext', label);
+    article.style.setProperty('--' + input.id, input === leading ? value : value / 100);
+  }
+
+  function sync() {
+    for (const input of inputs) {
+      input.value = localStorage.getItem('xian-' + input.id) ?? input.defaultValue;
+      apply(input);
+    }
+  }
+  settings.addEventListener('input', event => apply(event.target));
+  settings.addEventListener('change', ({ target }) => {
+    localStorage.setItem('xian-' + target.id, target.value);
+  });
+  document.getElementById('reading-reset').onclick = () => {
+    for (const input of inputs) localStorage.removeItem('xian-' + input.id);
+    sync();
+  };
+
+  toggle.onclick = () => {
+    settings.hidden = !settings.hidden;
+    toggle.setAttribute('aria-expanded', !settings.hidden);
+  };
+  settings.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    toggle.click();
+    toggle.focus();
+  });
+
+  // Keep the range under the pointer even if a new column width rewraps the title.
+  width.addEventListener('pointerdown', () => {
+    settings.parentElement.style.setProperty('--drag-columns', getComputedStyle(article).gridTemplateColumns);
+  });
+
+  const base = parseFloat(getComputedStyle(article).getPropertyValue('--reading'));
+  new ResizeObserver(([entry]) => {
+    const limit = Math.floor(100 * entry.contentRect.width / base);
+    const max = Math.min(maxWidth, Math.max(100, limit));
+    if (+width.max !== max) {
+      width.max = max;
+      sync();
+    }
+  }).observe(article);
+
+  window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key.startsWith('xian-reading-')) sync();
+  });
+  sync();
+  toggle.hidden = false;
+}
+
+function initPrint(content, math) {
+  const button = document.getElementById('export-pdf');
+  if (!button) return;
+
+  window.addEventListener('beforeprint', () => {
+    const closed = content.querySelectorAll('details:not([open])');
+    for (const detail of closed) detail.open = true;
+    window.addEventListener('afterprint', () => {
+      for (const detail of closed) detail.open = false;
+    }, { once: true });
+  });
+
+  button.hidden = false;
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      // beforeprint cannot wait for offscreen images and KaTeX fonts.
+      await Promise.allSettled(Array.from(content.querySelectorAll('img'), image => {
+        image.loading = 'eager';
+        return image.decode();
+      }));
+      math?.renderAll();
+      await document.fonts.ready;
+      window.print();
+    } finally {
+      button.disabled = false;
+    }
+  };
 }
 
 function previews(content, pane, math) {

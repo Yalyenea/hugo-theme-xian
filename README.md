@@ -67,6 +67,8 @@ The example serves Chinese at `/` and English at `/en/`. Paths below are relativ
 
 - **Projects** live in [data/projects.toml](exampleSite/data/projects.toml). Give each item a name and localized descriptions (inline Markdown links are supported). Add `url`, `icon`, `cover` or a Hugo page reference such as `article = "/posts/rhythm"` as needed. Tags accept text and links, as in `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`.
 - **RSS** includes full feeds for Home, Blog and Weekly in each language.
+- **Reading settings** are available on articles in `params.mainSections`. Select **Aa** beside the date to adjust font size, text width and line height in place. The browser remembers these preferences. The reset arrow restores the defaults.
+- **PDF export** opens the browser’s print dialog. Select the printer icon beside the date, then choose **Save as PDF**. The print layout keeps the title, date and source URL, expands collapsed sections and hides navigation and reading controls. Screen preferences do not affect the print layout.
 - **Paragraph layout** adapts to the font and column width. Good Rag prepares nearby paragraphs as you scroll and waits until you clear a text selection before reflowing that passage. Copied text keeps its original spaces, and printed text wraps to the paper width.
 - **Wordmark** — Set `params.wordmarkIcon` to a square image path such as `"/favicon.svg"` to replace the period in the header and homepage title. Click the icon in the title to shuffle the signal.
 - **Feedback** appears below blog posts when you set `params.feedbackEmail` in `hugo.toml`. Weekly issues omit the link.

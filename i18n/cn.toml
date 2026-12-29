@@ -85,6 +85,27 @@ other = "搜索"
 [notFound]
 other = "页面不存在。"
 
+[readingSettings]
+other = "阅读设置"
+
+[readingReset]
+other = "恢复默认"
+
+[readingSize]
+other = "字号"
+
+[readingWidth]
+other = "正文宽度"
+
+[readingLeading]
+other = "行距"
+
+[exportPDF]
+other = "导出 PDF"
+
+[exportPDFHint]
+other = "导出 PDF（打印预览）"
+
 [postNavigation]
 other = "文章导航"
 

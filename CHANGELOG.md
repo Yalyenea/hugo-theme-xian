@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30
+
+- Readers can adjust font size, text width and line height beside the article date. The browser remembers these settings across posts and Weekly issues.
+- The printer icon opens print preview for PDF export. The theme prepares images and equations, expands folded sections for printing and restores them afterward.
+
 ## 2026-12-28
 
 - The homepage, archives and articles share cached styles and scripts. Blog thumbnails reserve space before loading, and the homepage loads only the configured gallery scenes as readers approach the footer.

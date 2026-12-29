@@ -1,6 +1,7 @@
 .markdown-body {
     max-width: 100%;
-    line-height: 1.75;
+    --leading: 1.75;
+    line-height: var(--leading);
 }
 
 .markdown-body a {
@@ -48,12 +49,6 @@
 /* An example can follow its static illustration for print. */
 @media screen {
   .markdown-body p:has(+ .article-demo) > img:last-child {
-    display: none;
-  }
-}
-
-@media print {
-  .article-demo {
     display: none;
   }
 }
@@ -277,7 +272,7 @@
 
 html[lang^="zh"] .markdown-body,
 .lang-cn .markdown-body {
-    line-height: 1.85;
+    --leading: 1.85;
 }
 
 /* Article pages */
@@ -299,9 +294,43 @@ html[lang^="zh"] .markdown-body,
     margin-bottom: 2rem;
 }
 
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: .25rem;
+}
+.post-meta time { margin-right: .7rem; }
+.post-meta button, #reading-reset {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--secondary-text);
+}
+.post-header button svg {
+    width: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+.post-header button:is(:hover, :focus-visible, [aria-expanded=true]) { color: var(--link-color); }
+.post-meta button:disabled { cursor: progress; opacity: .65; }
+#resume-reading {
+    width: auto;
+    margin-left: .7rem;
+    font-size: .82rem;
+    color: var(--link-color);
+}
+#resume-reading:hover { text-decoration: underline; }
+.post-source { display: none; }
+
 .post .post-title {
     margin: 0;
     font-size: 1.9rem;
+    overflow-wrap: anywhere;
     font-weight: 600;
     line-height: 1.25;
 }
@@ -478,11 +507,18 @@ html[lang^="zh"] .markdown-body,
 .post-nav a { display: block; }
 .post {
   --post-top: 22px;
+  --column: min(var(--reading), 100%);
   display: grid;
-  grid-template-columns: minmax(0,1fr) min(var(--reading),100%) minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr) min(100%, var(--column) * var(--reading-width, 1)) minmax(var(--toc-space, 0px),1fr);
   padding: var(--post-top) var(--gutter) 48px;
 }
 .post-header, .post-body { grid-column: 2; min-width: 0; }
+.post-header:has(#reading-width:active) {
+  grid-area: 1 / 1 / 2 / -1;
+  display: grid;
+  grid-template-columns: var(--drag-columns);
+}
+.post-header > * { grid-column: 2; }
 .post-body { grid-row: 2; }
 .post-content img { max-width: 100%; height: auto; }
 .post-content { overflow-wrap: anywhere; }
@@ -491,7 +527,13 @@ html[lang^="zh"] .markdown-body,
 .math-block { display: block; margin-block: 1em; }
 .math-block:empty { height: var(--math-height); }
 .math-inline:empty { display: inline-block; width: var(--math-width); max-width: 100%; height: 1em; }
-.post-content :is(p, li) .math-inline:not(:empty) { display: inline-block; width: max-content; max-width: 100%; }
+.post-content :is(p, li) .math-inline:not(:empty) {
+  display: inline-flex;
+  align-items: baseline;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
 .math-block [id^="eq-"] { scroll-margin-top: var(--anchor-offset); }
 .post-content .katex-display { margin: 0; overflow-x: auto; overflow-y: hidden; padding-block: .3em; }
 .post-content pre code { white-space: pre; }
@@ -551,6 +593,9 @@ html[lang^="zh"] .markdown-body,
 .toc nav a:is([aria-current], :hover, :focus-visible)::before {
   background: var(--signal-rose);
   border-color: var(--signal-rose);
+}
+@media (min-width: 1200px) {
+  .post:has(.toc) { --toc-space: 180px; }
 }
 @media (max-width: 1199px) {
   .post:has(.toc) { padding-right: max(32px, var(--gutter)); }
@@ -642,4 +687,34 @@ html[lang^="zh"] .markdown-body,
   margin-top: 8px;
   padding-block: 6px;
   text-underline-offset: .32em;
+}
+
+@media print {
+  @page article { margin: 16mm; }
+  :root:has(.post) { color-scheme: light; }
+  body:has(.post) {
+    page: article;
+    display: block;
+    min-height: auto;
+    --bg-color: white;
+    --text-color: #222;
+    --secondary-text: #555;
+    --blockquote-color: #444;
+    --link-color: #286983;
+    --border-color: #ccc;
+    --code-text: #222;
+  }
+  body:has(.post) > :not(main),
+  .post :is(.toc, .post-meta button, #reading-settings, .section-link, .code-block-toolbar, .article-demo,
+            .connections, .post-nav, .post-feedback, .post-comments) { display: none; }
+  #article.post { display: block; padding: 0; font-size: 11pt; }
+  .post .post-header { margin-bottom: 1.5rem; }
+  .post .post-title { font-size: 20pt; }
+  .post-source { display: block; font-size: 9pt; overflow-wrap: anywhere; }
+  .post :is(.post-header, h2, h3, h4, h5, h6, .callout-title) { break-after: avoid; }
+  .post :is(.math-block, figure, tr, .pseudocode-row) { break-inside: avoid; }
+  .post-content img { max-height: 80vh; object-fit: contain; }
+  .post-content table { display: table; width: auto; }
+  .post-content pre, .post-content pre code { white-space: pre-wrap; overflow: visible; }
+  .post-content .chroma span { color: inherit !important; }
 }

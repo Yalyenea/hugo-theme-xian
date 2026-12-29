@@ -9,8 +9,53 @@
 .connections h2 { margin: 0 0 12px; font-size: .88rem; font-weight: 500; color: var(--secondary-text); }
 .connections h2 span { font: .8rem var(--font-mono); margin-left: .35em; }
 .connections a { display: block; margin-top: .6em; line-height: 1.5; }
-#resume-reading { margin-left: 1.2rem; color: var(--link-color); font-size: .82rem; }
-#resume-reading:hover { text-decoration: underline; }
+@media screen {
+  #post-content {
+    font-size: calc(1em * var(--reading-size, 1));
+    line-height: var(--reading-leading, var(--leading));
+  }
+}
+#reading-settings { container-type: inline-size; }
+.reading-controls {
+  display: grid;
+  grid-template-columns: repeat(3, auto minmax(0, 1fr) 2.3rem) auto;
+  align-items: center;
+  column-gap: .55rem;
+  margin-top: .4rem;
+  color: var(--secondary-text);
+  font-size: .8rem;
+}
+.reading-controls output { font: .76rem var(--font-mono); text-align: right; }
+.reading-controls output + label { margin-left: .9rem; }
+.reading-controls input {
+  appearance: none;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  background: linear-gradient(var(--border-color) 0 0) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+.reading-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--link-color);
+}
+.reading-controls input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background: var(--link-color);
+}
+@container (max-width: 40rem) {
+  .reading-controls { grid-template-columns: auto 1fr 2.3rem auto; }
+  .reading-controls output + label { margin-left: 0; }
+  #reading-reset { grid-area: 1 / 4 / 4 / 5; }
+}
+
 #reading-pane {
   position: fixed;
   margin: 0;
@@ -74,8 +119,8 @@
 
 .post-content .math-block { position: relative; }
 /* The spacer and its negative margin cancel in layout, but not in scrollWidth. */
-.katex-display .katex .vlist-s { width: 0; min-width: 0; }
-.katex-display .katex .vlist-t2 { margin-right: 0; }
+:is(.katex-display, .math-inline) .katex .vlist-s { width: 0; min-width: 0; }
+:is(.katex-display, .math-inline) .katex .vlist-t2 { margin-right: 0; }
 .katex-display > .katex { width: max-content; min-width: 100%; }
 .katex-display > .katex > .katex-html:has(> .tag) { display: flex; align-items: baseline; }
 .katex-display > .katex > .katex-html:has(> .tag)::before { content: ""; flex: 1; }
@@ -98,4 +143,4 @@
 @media (hover: hover) {
   .math-block:not(:hover, :focus-within) .formula-copy { opacity: 0; }
 }
-@media print { .formula-copy, #reading-pane, #resume-reading { display: none; } }
+@media print { .formula-copy, #reading-pane { display: none; } }
