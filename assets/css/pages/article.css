@@ -301,14 +301,14 @@ html[lang^="zh"] .markdown-body,
     margin-top: .25rem;
 }
 .post-meta time { margin-right: .7rem; }
-.post-meta button, #export-pdf, #reading-reset {
+.post-meta button, #reading-reset {
     display: grid;
     place-items: center;
     width: 2rem;
     height: 2rem;
     color: var(--secondary-text);
 }
-.post-header svg {
+.post-header button svg {
     width: 18px;
     fill: none;
     stroke: currentColor;
@@ -316,7 +316,8 @@ html[lang^="zh"] .markdown-body,
     stroke-linejoin: round;
     stroke-linecap: round;
 }
-.post-header :is(button, #export-pdf):is(:hover, :focus-visible, [aria-expanded=true]) { color: var(--link-color); }
+.post-header button:is(:hover, :focus-visible, [aria-expanded=true]) { color: var(--link-color); }
+.post-meta button:disabled { cursor: progress; opacity: .65; }
 #resume-reading {
     width: auto;
     margin-left: .7rem;
@@ -718,7 +719,7 @@ html[lang^="zh"] .markdown-body,
     --code-text: #222;
   }
   body:has(.post) > :not(main),
-  .post :is(.toc-toggle, #image-zoom, #export-pdf, .post-meta button, #reading-settings, .section-link, .code-block-toolbar, .article-demo,
+  .post :is(.toc-toggle, #image-zoom, .post-meta button, #reading-settings, .section-link, .code-block-toolbar, .article-demo,
             .connections, .post-nav, .post-feedback, .post-comments) { display: none; }
   #article.post { display: block; padding: 0; font-size: 11pt; }
   .post .post-header { margin-bottom: 1.5rem; }

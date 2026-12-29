@@ -110,7 +110,10 @@ other = "Text width"
 other = "Line height"
 
 [exportPDF]
-other = "Open PDF with bookmarks"
+other = "Export PDF"
+
+[exportPDFHint]
+other = "Export PDF (print preview)"
 
 [postNavigation]
 other = "Article navigation"

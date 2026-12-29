@@ -68,7 +68,7 @@ uv run python -m http.server 1313 --bind 127.0.0.1 --directory public
 - **项目**维护在 [data/projects.toml](exampleSite/data/projects.toml)，填写名称和双语简介（支持行内 Markdown 链接）。可用 `url` 添加网址，用 `icon`、`cover` 配图，用 Hugo 内容路径关联文章，如 `article = "/posts/rhythm"`。技术标签支持纯文本和链接，如 `tags = ["Go", { name = "Hugo", url = "https://gohugo.io/" }]`。
 - **RSS** 按语言为首页、博客和周刊提供全文订阅。
 - **阅读设置**适用于 `params.mainSections` 中的文章。点击日期旁的 **Aa**，在原处调整字号、正文宽度和行距。浏览器会记住偏好，点击回转箭头可恢复默认值。
-- **PDF 预览**需要设置 `params.publishPDF = true`。在站点根目录运行 Hugo 后，用 `uv run themes/xian/scripts/build_pdfs.py` 为 `public/` 下的文章生成带分级书签和页码的 PDF。本地构建使用 Ardia CLI，GitHub Actions 构建时需通过 `uv run --with playwright` 运行脚本，并预装 Chromium 和中文字体。点击日期旁的打印机图标打开 PDF，按 ⌘P 或 Ctrl+P 可自定义打印。
+- **导出 PDF** 时，点击日期旁的打印机图标，在浏览器打印预览中选择「另存为 PDF」。打印时会展开折叠内容，并保留可跳转的正文目录。页码和阅读器侧栏书签取决于浏览器。
 - **阅读交互**支持点击插图放大、悬停或轻触脚注编号预览，以及点击公式复制 LaTeX。Weekly 会淡化浏览器已标记为访问过的链接。
 - **段落排版**随字体和栏宽调整。Good Rag 会在滚动时提前排好附近的段落，选中的段落等取消选择后再重新排版。复制时保留原文空格，打印时按纸张宽度换行。
 - **字标** 在 `hugo.toml` 中将 `params.wordmarkIcon` 设为正方形图片路径 (如 `"/favicon.svg"`)，即可替换页眉和首页大标题末尾的句点。点击大标题旁的图标可变换弦的形状。

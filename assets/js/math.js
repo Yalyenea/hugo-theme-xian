@@ -416,5 +416,5 @@ export function initMath() {
   window.addEventListener('afterprint', () => {
     for (const slot of formulas.keys()) observe(slot);
   });
-  return { renderViewport, followEquation, equation, renderIn };
+  return { renderViewport, followEquation, equation, renderIn, renderAll };
 }

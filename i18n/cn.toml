@@ -110,7 +110,10 @@ other = "正文宽度"
 other = "行距"
 
 [exportPDF]
-other = "打开带书签的 PDF"
+other = "导出 PDF"
+
+[exportPDFHint]
+other = "导出 PDF（打印预览）"
 
 [postNavigation]
 other = "文章导航"

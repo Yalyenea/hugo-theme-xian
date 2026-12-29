@@ -108,7 +108,7 @@
 #reading-pane.resizing #reading-frame { pointer-events: none; }
 @media (pointer: coarse) { #preview-grip { height: 26px; } }
 .reading-preview { --anchor-offset: 14px; }
-.reading-preview :is(#mast, #export-pdf, .site-signal, .toc, .connections, .post-nav, .post-feedback, #post-comments, .skip) { display: none; }
+.reading-preview :is(#mast, .site-signal, .toc, .connections, .post-nav, .post-feedback, #post-comments, .skip) { display: none; }
 .reading-preview .post { padding: 16px 5%; font-size: .9rem; }
 .reading-preview .post .post-title { font-size: 1.15rem; }
 .reading-preview .post-content h2 { font-size: 1.05rem; }

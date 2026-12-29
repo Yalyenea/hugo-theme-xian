@@ -3,7 +3,7 @@
 ## 2026-12-30
 
 - Readers can adjust font size, text width and line height beside the article date. The browser remembers these settings across posts and Weekly issues.
-- Enable `params.publishPDF` and run `scripts/build_pdfs.py` after Hugo to publish PDFs with nested bookmarks, a linked contents list and page numbers. The printer icon opens the PDF in a new tab.
+- The printer icon opens the browser’s print dialog on demand. The site no longer generates or hosts a PDF copy of every article. Print styles keep the linked contents list and page counters.
 - Click an illustration to enlarge it. Hover over a footnote number or tap it to preview the note. Weekly dims visited links.
 - Equation copy controls now appear only on click or tap. Moving the pointer over inline or display math leaves the article unchanged.
 

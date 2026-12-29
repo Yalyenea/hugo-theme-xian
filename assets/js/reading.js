@@ -16,7 +16,7 @@ export function initReading(math) {
 
   previews(content, pane, math);
   initImages(content);
-  initPrint(content);
+  initPrint(content, math);
   initTypography(content);
 
   const resume = document.getElementById('resume-reading');
@@ -185,7 +185,10 @@ function initTypography(content) {
   toggle.hidden = false;
 }
 
-function initPrint(content) {
+function initPrint(content, math) {
+  const button = document.getElementById('export-pdf');
+  if (!button) return;
+
   window.addEventListener('beforeprint', () => {
     const closed = content.querySelectorAll('details:not([open])');
     for (const detail of closed) detail.open = true;
@@ -193,6 +196,23 @@ function initPrint(content) {
       for (const detail of closed) detail.open = false;
     }, { once: true });
   });
+
+  button.hidden = false;
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      // beforeprint cannot wait for offscreen images and KaTeX fonts.
+      await Promise.allSettled(Array.from(content.querySelectorAll('img'), image => {
+        image.loading = 'eager';
+        return image.decode();
+      }));
+      math?.renderAll();
+      await document.fonts.ready;
+      window.print();
+    } finally {
+      button.disabled = false;
+    }
+  };
 }
 
 function previews(content, pane, math) {
